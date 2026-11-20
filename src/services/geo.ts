@@ -1,0 +1,58 @@
+import type { Lokasi } from '@/types';
+import { getJson } from './http';
+import { cariKota } from './lokasi';
+
+export interface Koordinat {
+  lat: number;
+  lng: number;
+}
+
+export function getPosisi(): Promise<Koordinat> {
+  return new Promise((resolve, reject) => {
+    if (!('geolocation' in navigator)) {
+      reject(new Error('Perangkat tidak mendukung GPS'));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      (e) =>
+        reject(
+          new Error(
+            e.code === e.PERMISSION_DENIED ? 'Izin lokasi ditolak' : 'Lokasi tidak dapat ditentukan',
+          ),
+        ),
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 10 * 60 * 1000 },
+    );
+  });
+}
+
+interface NominatimResponse {
+  address?: Record<string, string>;
+}
+
+const bersihkan = (s: string) =>
+  s
+    .replace(/^(kota administrasi|kota|kabupaten|kab\.)\s+/i, '')
+    .replace(/^daerah khusus ibukota\s+/i, '')
+    .trim();
+
+export async function cariLokasiDariKoordinat({ lat, lng }: Koordinat): Promise<Lokasi | null> {
+  const res = await getJson<NominatimResponse>(
+    `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=id&lat=${lat}&lon=${lng}`,
+  );
+  const a = res.address ?? {};
+  const kandidat = [a.city, a.county, a.city_district, a.state_district, a.state]
+    .filter((v): v is string => Boolean(v))
+    .map(bersihkan);
+
+  for (const nama of kandidat) {
+    for (const kata of [nama, nama.split(/\s+/)[0]]) {
+      const hasil = await cariKota(kata);
+      if (hasil.length === 0) continue;
+      const kota = /^kota\b/i.test(a.city ?? '');
+      const cocok = hasil.find((h) => (kota ? h.lokasi.startsWith('KOTA') : h.lokasi.startsWith('KAB')));
+      return cocok ?? hasil[0];
+    }
+  }
+  return null;
+}
