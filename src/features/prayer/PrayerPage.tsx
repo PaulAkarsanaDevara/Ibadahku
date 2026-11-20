@@ -9,6 +9,7 @@ import EmptyState from '@/components/EmptyState';
 import Loader from '@/components/Loader';
 import LocationPicker from '@/features/setting/LocationPicker';
 import { setLokasi } from '@/features/setting/settingSlice';
+import { formatHijriah, keHijriah } from '@/utils/hijri';
 import { kunciHari, WAKTU_TAMPIL } from '@/utils/time';
 import CountdownCard from './CountdownCard';
 import MonthlyTable from './MonthlyTable';
@@ -22,7 +23,9 @@ export default function PrayerPage() {
   return (
     <section>
       <SubNav tabs={tabSholat} />
-      <p className="text-sm text-stone-500">{format(now, 'EEEE, d MMMM yyyy', { locale: id })}</p>
+      <p className="text-sm text-stone-500">
+        {format(now, 'EEEE, d MMMM yyyy', { locale: id })} · {formatHijriah(keHijriah(now))}
+      </p>
       <div className="mt-1 flex items-start justify-between gap-3">
         <h1 className="font-display text-2xl sm:text-3xl">Jadwal Sholat</h1>
         <button

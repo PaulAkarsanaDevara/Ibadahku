@@ -9,6 +9,7 @@ import { mainNav, pintasan } from '@/components/navItems';
 import { getAllSurah, getLastRead, hadisPertamaSetelah, listKitabTersimpan } from '@/db/queries';
 import { useJadwal } from '@/features/prayer/useJadwal';
 import type { Hadis, KitabHadis, LastRead, Surah } from '@/types';
+import { formatHijriah, infoHari, keHijriah } from '@/utils/hijri';
 import { formatHitungMundur } from '@/utils/time';
 
 const items = mainNav.slice(1);
@@ -125,14 +126,27 @@ function HadisHarian() {
   );
 }
 
+function TanggalHariIni() {
+  const sekarang = new Date();
+  const hijriah = keHijriah(sekarang);
+  const info = infoHari(sekarang, hijriah);
+  return (
+    <div>
+      <p className="text-sm text-stone-500">
+        {format(sekarang, 'EEEE, d MMMM yyyy', { locale: id })}
+      </p>
+      <p className="text-sm text-brand-700 dark:text-brand-300">{formatHijriah(hijriah)}</p>
+      {info.length > 0 && <p className="mt-1 text-xs text-stone-500">{info.join(' · ')}</p>}
+    </div>
+  );
+}
+
 export default function HomePage() {
   return (
     <>
       <Welcome />
       <section>
-        <p className="text-sm text-stone-500">
-          {format(new Date(), 'EEEE, d MMMM yyyy', { locale: id })}
-        </p>
+        <TanggalHariIni />
         <h1 className="mt-1 font-display text-3xl">Ibadahku</h1>
 
         <div className="mt-6">
