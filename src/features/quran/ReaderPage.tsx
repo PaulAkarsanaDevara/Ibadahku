@@ -1,7 +1,163 @@
-import { useParams } from 'react-router-dom';
-import PagePlaceholder from '@/components/PagePlaceholder';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { useWindowVirtualizer } from '@tanstack/react-virtual';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useAppSelector } from '@/app/hooks';
+import EmptyState from '@/components/EmptyState';
+import Loader from '@/components/Loader';
+import { getAyatBySurah, getSurah, putLastRead } from '@/db/queries';
+import type { Ayat, Surah } from '@/types';
+import AyahItem from './AyahItem';
+import ReaderSettings from './ReaderSettings';
+
+const TANPA_BASMALAH = [1, 9];
 
 export default function ReaderPage() {
-  const { surahId } = useParams();
-  return <PagePlaceholder title={`Surah ${surahId}`} />;
+  const surahId = Number(useParams().surahId);
+  const [params] = useSearchParams();
+  const ayatTujuan = Number(params.get('ayat')) || 1;
+
+  if (!Number.isInteger(surahId) || surahId < 1 || surahId > 114) {
+    return <EmptyState title="Surah tidak ditemukan" />;
+  }
+  return <ReaderData key={surahId} surahId={surahId} ayatTujuan={ayatTujuan} />;
+}
+
+function ReaderData({ surahId, ayatTujuan }: { surahId: number; ayatTujuan: number }) {
+  const [surah, setSurah] = useState<Surah | null>(null);
+  const [ayat, setAyat] = useState<Ayat[] | null>(null);
+  const { fontSizeArab, showLatin, showTerjemah } = useAppSelector((s) => s.setting);
+
+  useEffect(() => {
+    let batal = false;
+    Promise.all([getSurah(surahId), getAyatBySurah(surahId)]).then(([s, a]) => {
+      if (batal) return;
+      setSurah(s ?? null);
+      setAyat(a);
+    });
+    return () => {
+      batal = true;
+    };
+  }, [surahId]);
+
+  if (!surah || !ayat) return <Loader />;
+  if (ayat.length === 0) return <EmptyState title="Data surah belum tersedia" />;
+
+  return (
+    <Reader
+      surah={surah}
+      ayat={ayat}
+      ayatTujuan={ayatTujuan}
+      tampilan={{ fontSize: fontSizeArab, showLatin, showTerjemah }}
+    />
+  );
+}
+
+interface ReaderProps {
+  surah: Surah;
+  ayat: Ayat[];
+  ayatTujuan: number;
+  tampilan: { fontSize: number; showLatin: boolean; showTerjemah: boolean };
+}
+
+function Reader({ surah, ayat, ayatTujuan, tampilan }: ReaderProps) {
+  const listRef = useRef<HTMLDivElement>(null);
+  const [offset, setOffset] = useState(0);
+
+  const virtualizer = useWindowVirtualizer({
+    count: ayat.length,
+    estimateSize: () => 220,
+    overscan: 4,
+    scrollMargin: offset,
+  });
+
+  useEffect(() => {
+    setOffset(listRef.current?.offsetTop ?? 0);
+  }, []);
+
+  useEffect(() => {
+    const idx = ayat.findIndex((a) => a.nomorAyat === ayatTujuan);
+    if (idx > 0) virtualizer.scrollToIndex(idx, { align: 'start' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const simpan = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const mulai = virtualizer.range?.startIndex ?? 0;
+        putLastRead(surah.id, ayat[mulai].nomorAyat);
+      }, 800);
+    };
+    window.addEventListener('scroll', simpan, { passive: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('scroll', simpan);
+    };
+  }, [virtualizer, surah.id, ayat]);
+
+  return (
+    <section>
+      <Link to="/quran" className="-ml-2 inline-flex min-h-[44px] items-center gap-1 px-2 text-sm text-stone-500">
+        <ChevronLeft size={16} /> Daftar surah
+      </Link>
+
+      <header className="border-b border-stone-300/70 pb-5 text-center dark:border-stone-800">
+        <p className="font-arab text-4xl text-brand-700 dark:text-brand-300" dir="rtl">
+          {surah.nama}
+        </p>
+        <h1 className="mt-1 font-display text-2xl">{surah.namaLatin}</h1>
+        <p className="text-sm text-stone-500">
+          {surah.arti} · {surah.jumlahAyat} ayat · {surah.tempatTurun}
+        </p>
+        {!TANPA_BASMALAH.includes(surah.id) && (
+          <p className="mt-4 font-arab text-3xl" dir="rtl" lang="ar">
+            بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ
+          </p>
+        )}
+      </header>
+
+      <ReaderSettings />
+
+      <div ref={listRef} style={{ height: virtualizer.getTotalSize(), position: 'relative' }}>
+        {virtualizer.getVirtualItems().map((v) => (
+          <div
+            key={v.key}
+            ref={virtualizer.measureElement}
+            data-index={v.index}
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              transform: `translateY(${v.start - virtualizer.options.scrollMargin}px)`,
+            }}
+          >
+            <AyahItem
+              ayat={ayat[v.index]}
+              fontSize={tampilan.fontSize}
+              showLatin={tampilan.showLatin}
+              showTerjemah={tampilan.showTerjemah}
+            />
+          </div>
+        ))}
+      </div>
+
+      <nav className="mt-6 flex justify-between">
+        {surah.id > 1 ? (
+          <Link to={`/quran/${surah.id - 1}`} className="flex min-h-[44px] items-center gap-1 text-sm text-brand-700 dark:text-brand-300">
+            <ChevronLeft size={16} /> Surah sebelumnya
+          </Link>
+        ) : (
+          <span />
+        )}
+        {surah.id < 114 && (
+          <Link to={`/quran/${surah.id + 1}`} className="flex min-h-[44px] items-center gap-1 text-sm text-brand-700 dark:text-brand-300">
+            Surah berikutnya <ChevronRight size={16} />
+          </Link>
+        )}
+      </nav>
+    </section>
+  );
 }

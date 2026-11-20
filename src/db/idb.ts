@@ -1,10 +1,10 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import type { JadwalCache } from '@/types';
+import type { Ayat, JadwalCache, LastRead, Surah, Tafsir } from '@/types';
 
 interface IbadahkuDB extends DBSchema {
-  surah: { key: number; value: Record<string, unknown> };
-  ayat: { key: number; value: Record<string, unknown>; indexes: { surahId: number } };
-  tafsir: { key: [number, number]; value: Record<string, unknown>; indexes: { surahId: number } };
+  surah: { key: number; value: Surah };
+  ayat: { key: number; value: Ayat; indexes: { surahId: number } };
+  tafsir: { key: [number, number]; value: Tafsir; indexes: { surahId: number } };
   kitabHadis: { key: string; value: Record<string, unknown> };
   hadis: {
     key: string;
@@ -16,7 +16,7 @@ interface IbadahkuDB extends DBSchema {
     value: Record<string, unknown>;
     indexes: { tipe: string; createdAt: number };
   };
-  lastRead: { key: string; value: Record<string, unknown> };
+  lastRead: { key: string; value: LastRead };
   jadwalCache: { key: [string, string]; value: JadwalCache };
   setting: { key: string; value: unknown };
 }

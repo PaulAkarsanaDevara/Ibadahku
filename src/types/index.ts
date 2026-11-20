@@ -27,3 +27,36 @@ export interface JadwalCache {
   data: JadwalBulan;
   fetchedAt: number;
 }
+
+export interface Surah {
+  id: number;
+  nama: string;
+  namaLatin: string;
+  arti: string;
+  jumlahAyat: number;
+  tempatTurun: string;
+  deskripsi: string;
+}
+
+export interface Ayat {
+  id: number;
+  surahId: number;
+  nomorAyat: number;
+  teksArab: string;
+  teksLatin: string;
+  terjemahan: string;
+  audioUrl: string;
+}
+
+export interface Tafsir {
+  surahId: number;
+  ayat: number;
+  teks: string;
+}
+
+export interface LastRead {
+  id: 'current';
+  surahId: number;
+  nomorAyat: number;
+  updatedAt: number;
+}

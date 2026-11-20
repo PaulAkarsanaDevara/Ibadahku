@@ -9,10 +9,11 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
-    "seed:fetch": "echo \"seed:fetch belum diimplementasi\"",
+    "seed:fetch": "node scripts/seed-fetch.mjs",
     "format": "prettier --write ."
   },
   "dependencies": {
+    "@fontsource/amiri": "^5.3.0",
     "@reduxjs/toolkit": "^2.15.0",
     "@tanstack/react-virtual": "^3.14.26",
     "date-fns": "^4.4.0",

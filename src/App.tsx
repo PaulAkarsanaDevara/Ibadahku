@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import Layout from '@/components/Layout';
+import RequireSeed from '@/components/RequireSeed';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import HomePage from '@/pages/HomePage';
 import OnboardingPage from '@/pages/OnboardingPage';
@@ -22,8 +23,10 @@ export default function App() {
             <Route index element={<HomePage />} />
             <Route path="onboarding" element={<OnboardingPage />} />
             <Route path="sholat" element={<PrayerPage />} />
-            <Route path="quran" element={<SurahListPage />} />
-            <Route path="quran/:surahId" element={<ReaderPage />} />
+            <Route element={<RequireSeed />}>
+              <Route path="quran" element={<SurahListPage />} />
+              <Route path="quran/:surahId" element={<ReaderPage />} />
+            </Route>
             <Route path="hadis" element={<KitabListPage />} />
             <Route path="hadis/:kitabId" element={<HadithListPage />} />
             <Route path="hadis/:kitabId/:nomor" element={<HadithDetailPage />} />
