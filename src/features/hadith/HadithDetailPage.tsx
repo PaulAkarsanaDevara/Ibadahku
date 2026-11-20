@@ -4,6 +4,7 @@ import { Bookmark, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import EmptyState from '@/components/EmptyState';
 import Loader from '@/components/Loader';
+import ShareButton from '@/components/ShareButton';
 import { getHadis, hadisPertamaSetelah, hadisSebelum } from '@/db/queries';
 import { toggleBookmark } from '@/features/bookmark/bookmarkSlice';
 import type { Hadis } from '@/types';
@@ -76,32 +77,37 @@ function Detail({ kitab, nomor }: { kitab: InfoKitab; nomor: number }) {
 
       <div className="flex items-center justify-between">
         <h1 className="font-display text-2xl">Hadis No. {hadis.nomor}</h1>
-        <button
-          aria-label={tersimpan ? 'Hapus bookmark' : 'Bookmark hadis ini'}
-          aria-pressed={tersimpan}
-          onClick={() =>
-            dispatch(
-              toggleBookmark({
-                tipe: 'hadis',
-                refId,
-                label: `${kitab.nama} No. ${hadis.nomor}`,
-              }),
-            )
-          }
-          className={`-mr-2 flex h-11 w-11 items-center justify-center ${
-            tersimpan ? 'text-brand-700 dark:text-brand-300' : 'text-stone-500'
-          }`}
-        >
-          <Bookmark size={20} strokeWidth={1.75} fill={tersimpan ? 'currentColor' : 'none'} />
-        </button>
+        <div className="-mr-2 flex">
+          <ShareButton
+            judul={`${kitab.nama} No. ${hadis.nomor}`}
+            getTeks={() =>
+              [hadis.arab, hadis.indo, `${kitab.nama} No. ${hadis.nomor}`].join('\n\n')
+            }
+            size={20}
+            className="flex h-11 w-11 items-center justify-center text-stone-500"
+          />
+          <button
+            aria-label={tersimpan ? 'Hapus bookmark' : 'Bookmark hadis ini'}
+            aria-pressed={tersimpan}
+            onClick={() =>
+              dispatch(
+                toggleBookmark({
+                  tipe: 'hadis',
+                  refId,
+                  label: `${kitab.nama} No. ${hadis.nomor}`,
+                }),
+              )
+            }
+            className={`flex h-11 w-11 items-center justify-center ${
+              tersimpan ? 'text-brand-700 dark:text-brand-300' : 'text-stone-500'
+            }`}
+          >
+            <Bookmark size={20} strokeWidth={1.75} fill={tersimpan ? 'currentColor' : 'none'} />
+          </button>
+        </div>
       </div>
 
-      <p
-        dir="rtl"
-        lang="ar"
-        className="mt-5 font-arab"
-        style={{ fontSize, lineHeight: 2 }}
-      >
+      <p dir="rtl" lang="ar" className="mt-5 font-arab" style={{ fontSize, lineHeight: 2 }}>
         {hadis.arab}
       </p>
 

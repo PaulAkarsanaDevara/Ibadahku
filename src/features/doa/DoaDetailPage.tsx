@@ -4,6 +4,7 @@ import { Bookmark, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import EmptyState from '@/components/EmptyState';
 import Loader from '@/components/Loader';
+import ShareButton from '@/components/ShareButton';
 import { toggleBookmark } from '@/features/bookmark/bookmarkSlice';
 import type { Doa } from '@/types';
 import { muatDoa } from './doaData';
@@ -61,18 +62,26 @@ export default function DoaDetailPage() {
       <p className="text-sm text-stone-500">{doa.grup}</p>
       <div className="mt-1 flex items-start justify-between gap-3">
         <h1 className="font-display text-2xl">{doa.nama}</h1>
-        <button
-          aria-label={tersimpan ? 'Hapus bookmark' : 'Bookmark doa ini'}
-          aria-pressed={tersimpan}
-          onClick={() =>
-            dispatch(toggleBookmark({ tipe: 'doa', refId: String(doa.id), label: doa.nama }))
-          }
-          className={`-mr-2 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center ${
-            tersimpan ? 'text-brand-700 dark:text-brand-300' : 'text-stone-500'
-          }`}
-        >
-          <Bookmark size={20} strokeWidth={1.75} fill={tersimpan ? 'currentColor' : 'none'} />
-        </button>
+        <div className="-mr-2 -mt-1 flex shrink-0">
+          <ShareButton
+            judul={doa.nama}
+            getTeks={() => [doa.nama, doa.arab, doa.latin, doa.indo].filter(Boolean).join('\n\n')}
+            size={20}
+            className="flex h-11 w-11 items-center justify-center text-stone-500"
+          />
+          <button
+            aria-label={tersimpan ? 'Hapus bookmark' : 'Bookmark doa ini'}
+            aria-pressed={tersimpan}
+            onClick={() =>
+              dispatch(toggleBookmark({ tipe: 'doa', refId: String(doa.id), label: doa.nama }))
+            }
+            className={`flex h-11 w-11 items-center justify-center ${
+              tersimpan ? 'text-brand-700 dark:text-brand-300' : 'text-stone-500'
+            }`}
+          >
+            <Bookmark size={20} strokeWidth={1.75} fill={tersimpan ? 'currentColor' : 'none'} />
+          </button>
+        </div>
       </div>
 
       <p dir="rtl" lang="ar" className="mt-5 font-arab" style={{ fontSize, lineHeight: 2 }}>

@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { Bookmark, BookText, Pause, Play } from 'lucide-react';
+import ShareButton from '@/components/ShareButton';
 import type { Ayat } from '@/types';
 
 interface Props {
@@ -13,6 +14,8 @@ interface Props {
   onPlay: (nomorAyat: number) => void;
   onTafsir: (nomorAyat: number) => void;
   onBookmark: (nomorAyat: number) => void;
+  buatTeks: (nomorAyat: number) => string;
+  judul: string;
 }
 
 const tombol =
@@ -29,6 +32,8 @@ function AyahItem({
   onPlay,
   onTafsir,
   onBookmark,
+  buatTeks,
+  judul,
 }: Props) {
   const n = ayat.nomorAyat;
 
@@ -48,8 +53,13 @@ function AyahItem({
             aria-label={playing ? `Jeda ayat ${n}` : `Putar ayat ${n}`}
             onClick={() => onPlay(n)}
           >
-            {playing ? <Pause size={18} strokeWidth={1.75} /> : <Play size={18} strokeWidth={1.75} />}
+            {playing ? (
+              <Pause size={18} strokeWidth={1.75} />
+            ) : (
+              <Play size={18} strokeWidth={1.75} />
+            )}
           </button>
+          <ShareButton judul={`${judul}: ${n}`} getTeks={() => buatTeks(n)} className={tombol} />
           <button className={tombol} aria-label={`Tafsir ayat ${n}`} onClick={() => onTafsir(n)}>
             <BookText size={18} strokeWidth={1.75} />
           </button>

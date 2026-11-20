@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { addBookmark, deleteBookmark, listBookmark } from '@/db/queries';
+import { addBookmark, deleteBookmark, listBookmark, updateCatatanBookmark } from '@/db/queries';
 import type { Bookmark } from '@/types';
 
 interface BookmarkState {
@@ -32,6 +32,15 @@ export const hapusBookmark = createAsyncThunk('bookmark/hapus', async (id: numbe
   return id;
 });
 
+export const simpanCatatan = createAsyncThunk(
+  'bookmark/catatan',
+  async ({ id, catatan }: { id: number; catatan: string }) => {
+    const bersih = catatan.trim();
+    await updateCatatanBookmark(id, bersih);
+    return { id, catatan: bersih };
+  },
+);
+
 const bookmarkSlice = createSlice({
   name: 'bookmark',
   initialState: { items: [], dimuat: false } as BookmarkState,
@@ -47,6 +56,10 @@ const bookmarkSlice = createSlice({
         const id = a.payload.hapusId;
         state.items = state.items.filter((x) => x.id !== id);
       }
+    });
+    b.addCase(simpanCatatan.fulfilled, (state, a) => {
+      const item = state.items.find((x) => x.id === a.payload.id);
+      if (item) item.catatan = a.payload.catatan || undefined;
     });
     b.addCase(hapusBookmark.fulfilled, (state, a) => {
       state.items = state.items.filter((x) => x.id !== a.payload);

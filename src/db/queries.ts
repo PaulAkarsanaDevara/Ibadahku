@@ -116,3 +116,12 @@ export async function hadisSebelum(kitabId: string, nomor: number) {
   const cursor = await (await getDb()).transaction('hadis').store.openCursor(range, 'prev');
   return cursor?.value;
 }
+
+export async function updateCatatanBookmark(id: number, catatan: string) {
+  const db = await getDb();
+  const b = await db.get('bookmark', id);
+  if (!b) return;
+  if (catatan) b.catatan = catatan;
+  else delete b.catatan;
+  await db.put('bookmark', b);
+}

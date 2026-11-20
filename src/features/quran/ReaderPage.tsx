@@ -81,7 +81,9 @@ function Reader({ surah, ayat, ayatTujuan, tampilan }: ReaderProps) {
     scrollMargin: offset,
   });
 
-  const [audio, audioRef] = useAyatAudio(ayat, tampilan.qariId, (i) => virtualizer.scrollToIndex(i, { align: 'center' }));
+  const [audio, audioRef] = useAyatAudio(ayat, tampilan.qariId, (i) =>
+    virtualizer.scrollToIndex(i, { align: 'center' }),
+  );
   const { tekan } = audio;
 
   const bookmarkAyat = useCallback(
@@ -96,6 +98,16 @@ function Reader({ surah, ayat, ayatTujuan, tampilan }: ReaderProps) {
     [dispatch, surah],
   );
   const putar = useCallback((n: number) => tekan(n - 1), [tekan]);
+  const buatTeks = useCallback(
+    (n: number) => {
+      const a = ayat.find((x) => x.nomorAyat === n);
+      if (!a) return '';
+      return [a.teksArab, a.teksLatin, `"${a.terjemahan}"`, `QS. ${surah.namaLatin}: ${n}`]
+        .filter(Boolean)
+        .join('\n\n');
+    },
+    [ayat, surah.namaLatin],
+  );
 
   useEffect(() => {
     setOffset(listRef.current?.offsetTop ?? 0);
@@ -125,7 +137,10 @@ function Reader({ surah, ayat, ayatTujuan, tampilan }: ReaderProps) {
 
   return (
     <section>
-      <Link to="/quran" className="-ml-2 inline-flex min-h-[44px] items-center gap-1 px-2 text-sm text-stone-500">
+      <Link
+        to="/quran"
+        className="-ml-2 inline-flex min-h-[44px] items-center gap-1 px-2 text-sm text-stone-500"
+      >
         <ChevronLeft size={16} /> Daftar surah
       </Link>
 
@@ -171,6 +186,8 @@ function Reader({ surah, ayat, ayatTujuan, tampilan }: ReaderProps) {
               onPlay={putar}
               onTafsir={setTafsirAyat}
               onBookmark={bookmarkAyat}
+              buatTeks={buatTeks}
+              judul={surah.namaLatin}
             />
           </div>
         ))}
@@ -180,14 +197,20 @@ function Reader({ surah, ayat, ayatTujuan, tampilan }: ReaderProps) {
 
       <nav className="mt-6 flex justify-between">
         {surah.id > 1 ? (
-          <Link to={`/quran/${surah.id - 1}`} className="flex min-h-[44px] items-center gap-1 text-sm text-brand-700 dark:text-brand-300">
+          <Link
+            to={`/quran/${surah.id - 1}`}
+            className="flex min-h-[44px] items-center gap-1 text-sm text-brand-700 dark:text-brand-300"
+          >
             <ChevronLeft size={16} /> Surah sebelumnya
           </Link>
         ) : (
           <span />
         )}
         {surah.id < 114 && (
-          <Link to={`/quran/${surah.id + 1}`} className="flex min-h-[44px] items-center gap-1 text-sm text-brand-700 dark:text-brand-300">
+          <Link
+            to={`/quran/${surah.id + 1}`}
+            className="flex min-h-[44px] items-center gap-1 text-sm text-brand-700 dark:text-brand-300"
+          >
             Surah berikutnya <ChevronRight size={16} />
           </Link>
         )}
