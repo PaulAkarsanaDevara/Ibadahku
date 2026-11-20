@@ -1,5 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import type { Ayat, JadwalCache, LastRead, Surah, Tafsir } from '@/types';
+import type { Ayat, Bookmark, JadwalCache, LastRead, Surah, Tafsir } from '@/types';
 
 interface IbadahkuDB extends DBSchema {
   surah: { key: number; value: Surah };
@@ -13,7 +13,7 @@ interface IbadahkuDB extends DBSchema {
   };
   bookmark: {
     key: number;
-    value: Record<string, unknown>;
+    value: Bookmark;
     indexes: { tipe: string; createdAt: number };
   };
   lastRead: { key: string; value: LastRead };

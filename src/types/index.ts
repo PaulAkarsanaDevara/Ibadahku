@@ -60,3 +60,12 @@ export interface LastRead {
   nomorAyat: number;
   updatedAt: number;
 }
+
+export interface Bookmark {
+  id?: number;
+  tipe: 'ayat' | 'hadis';
+  refId: string;
+  label: string;
+  catatan?: string;
+  createdAt: number;
+}

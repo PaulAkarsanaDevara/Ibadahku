@@ -1,14 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useAppSelector } from '@/app/hooks';
+import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import EmptyState from '@/components/EmptyState';
 import Loader from '@/components/Loader';
 import { getAyatBySurah, getSurah, putLastRead } from '@/db/queries';
+import { toggleBookmark } from '@/features/bookmark/bookmarkSlice';
 import type { Ayat, Surah } from '@/types';
+import AudioPlayer, { useAyatAudio } from './AudioPlayer';
 import AyahItem from './AyahItem';
 import ReaderSettings from './ReaderSettings';
+import TafsirSheet from './TafsirSheet';
 
 const TANPA_BASMALAH = [1, 9];
 
@@ -63,6 +66,13 @@ interface ReaderProps {
 function Reader({ surah, ayat, ayatTujuan, tampilan }: ReaderProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const [offset, setOffset] = useState(0);
+  const [tafsirAyat, setTafsirAyat] = useState<number | null>(null);
+  const dispatch = useAppDispatch();
+  const bookmarks = useAppSelector((s) => s.bookmark.items);
+  const tersimpan = useMemo(
+    () => new Set(bookmarks.filter((b) => b.tipe === 'ayat').map((b) => b.refId)),
+    [bookmarks],
+  );
 
   const virtualizer = useWindowVirtualizer({
     count: ayat.length,
@@ -70,6 +80,22 @@ function Reader({ surah, ayat, ayatTujuan, tampilan }: ReaderProps) {
     overscan: 4,
     scrollMargin: offset,
   });
+
+  const [audio, audioRef] = useAyatAudio(ayat, (i) => virtualizer.scrollToIndex(i, { align: 'center' }));
+  const { tekan } = audio;
+
+  const bookmarkAyat = useCallback(
+    (n: number) =>
+      dispatch(
+        toggleBookmark({
+          tipe: 'ayat',
+          refId: `${surah.id}:${n}`,
+          label: `${surah.namaLatin}: ${n}`,
+        }),
+      ),
+    [dispatch, surah],
+  );
+  const putar = useCallback((n: number) => tekan(n - 1), [tekan]);
 
   useEffect(() => {
     setOffset(listRef.current?.offsetTop ?? 0);
@@ -139,10 +165,18 @@ function Reader({ surah, ayat, ayatTujuan, tampilan }: ReaderProps) {
               fontSize={tampilan.fontSize}
               showLatin={tampilan.showLatin}
               showTerjemah={tampilan.showTerjemah}
+              aktif={audio.index === v.index}
+              playing={audio.index === v.index && audio.playing}
+              bookmarked={tersimpan.has(`${surah.id}:${ayat[v.index].nomorAyat}`)}
+              onPlay={putar}
+              onTafsir={setTafsirAyat}
+              onBookmark={bookmarkAyat}
             />
           </div>
         ))}
       </div>
+
+      {audio.index !== null && <div className="h-16" />}
 
       <nav className="mt-6 flex justify-between">
         {surah.id > 1 ? (
@@ -158,6 +192,17 @@ function Reader({ surah, ayat, ayatTujuan, tampilan }: ReaderProps) {
           </Link>
         )}
       </nav>
+
+      <AudioPlayer audio={audio} audioRef={audioRef} ayat={ayat} namaSurah={surah.namaLatin} />
+
+      {tafsirAyat !== null && (
+        <TafsirSheet
+          surahId={surah.id}
+          nomorAyat={tafsirAyat}
+          namaSurah={surah.namaLatin}
+          onTutup={() => setTafsirAyat(null)}
+        />
+      )}
     </section>
   );
 }

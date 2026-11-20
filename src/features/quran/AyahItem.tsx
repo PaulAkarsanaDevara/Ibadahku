@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { Bookmark, BookText, Pause, Play } from 'lucide-react';
 import type { Ayat } from '@/types';
 
 interface Props {
@@ -6,20 +7,63 @@ interface Props {
   fontSize: number;
   showLatin: boolean;
   showTerjemah: boolean;
+  aktif: boolean;
+  playing: boolean;
+  bookmarked: boolean;
+  onPlay: (nomorAyat: number) => void;
+  onTafsir: (nomorAyat: number) => void;
+  onBookmark: (nomorAyat: number) => void;
 }
 
-function AyahItem({ ayat, fontSize, showLatin, showTerjemah }: Props) {
+const tombol =
+  'flex h-10 w-10 items-center justify-center rounded-md text-stone-500 active:bg-stone-200/60 dark:active:bg-stone-800';
+
+function AyahItem({
+  ayat,
+  fontSize,
+  showLatin,
+  showTerjemah,
+  aktif,
+  playing,
+  bookmarked,
+  onPlay,
+  onTafsir,
+  onBookmark,
+}: Props) {
+  const n = ayat.nomorAyat;
+
   return (
-    <article className="border-b border-stone-300/70 py-5 dark:border-stone-800">
-      <div className="mb-3 flex h-7 w-7 items-center justify-center rounded-full border border-stone-300 text-xs tabular-nums text-stone-500 dark:border-stone-700">
-        {ayat.nomorAyat}
+    <article
+      className={`border-b border-stone-300/70 py-4 dark:border-stone-800 ${
+        aktif ? 'bg-brand-50 dark:bg-brand-900/20' : ''
+      }`}
+    >
+      <div className="mb-2 flex items-center justify-between">
+        <span className="flex h-7 w-7 items-center justify-center rounded-full border border-stone-300 text-xs tabular-nums text-stone-500 dark:border-stone-700">
+          {n}
+        </span>
+        <div className="flex">
+          <button
+            className={`${tombol} ${aktif ? 'text-brand-700 dark:text-brand-300' : ''}`}
+            aria-label={playing ? `Jeda ayat ${n}` : `Putar ayat ${n}`}
+            onClick={() => onPlay(n)}
+          >
+            {playing ? <Pause size={18} strokeWidth={1.75} /> : <Play size={18} strokeWidth={1.75} />}
+          </button>
+          <button className={tombol} aria-label={`Tafsir ayat ${n}`} onClick={() => onTafsir(n)}>
+            <BookText size={18} strokeWidth={1.75} />
+          </button>
+          <button
+            className={`${tombol} ${bookmarked ? 'text-brand-700 dark:text-brand-300' : ''}`}
+            aria-label={bookmarked ? `Hapus bookmark ayat ${n}` : `Bookmark ayat ${n}`}
+            aria-pressed={bookmarked}
+            onClick={() => onBookmark(n)}
+          >
+            <Bookmark size={18} strokeWidth={1.75} fill={bookmarked ? 'currentColor' : 'none'} />
+          </button>
+        </div>
       </div>
-      <p
-        dir="rtl"
-        lang="ar"
-        className="font-arab"
-        style={{ fontSize, lineHeight: 2 }}
-      >
+      <p dir="rtl" lang="ar" className="font-arab" style={{ fontSize, lineHeight: 2 }}>
         {ayat.teksArab}
       </p>
       {showLatin && (

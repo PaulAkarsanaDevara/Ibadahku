@@ -1,4 +1,4 @@
-import type { JadwalCache, LastRead } from '@/types';
+import type { Bookmark, JadwalCache, LastRead } from '@/types';
 import { getDb } from './idb';
 
 export async function getJadwalCache(lokasiId: string, bulan: string) {
@@ -34,4 +34,21 @@ export async function getLastRead() {
 export async function putLastRead(surahId: number, nomorAyat: number) {
   const data: LastRead = { id: 'current', surahId, nomorAyat, updatedAt: Date.now() };
   await (await getDb()).put('lastRead', data);
+}
+
+export async function getTafsir(surahId: number, ayat: number) {
+  return (await getDb()).get('tafsir', [surahId, ayat]);
+}
+
+export async function listBookmark() {
+  const semua = await (await getDb()).getAll('bookmark');
+  return semua.sort((a, b) => b.createdAt - a.createdAt);
+}
+
+export async function addBookmark(b: Bookmark) {
+  return (await getDb()).add('bookmark', b);
+}
+
+export async function deleteBookmark(id: number) {
+  await (await getDb()).delete('bookmark', id);
 }
