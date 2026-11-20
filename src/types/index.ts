@@ -63,7 +63,7 @@ export interface LastRead {
 
 export interface Bookmark {
   id?: number;
-  tipe: 'ayat' | 'hadis';
+  tipe: 'ayat' | 'hadis' | 'doa';
   refId: string;
   label: string;
   catatan?: string;
@@ -82,4 +82,15 @@ export interface Hadis {
   nomor: number;
   arab: string;
   indo: string;
+}
+
+export interface Doa {
+  id: number;
+  grup: string;
+  nama: string;
+  arab: string;
+  latin: string;
+  indo: string;
+  tentang: string;
+  tag: string[];
 }

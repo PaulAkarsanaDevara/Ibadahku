@@ -6,9 +6,16 @@ import type { Bookmark } from '@/types';
 import { hapusBookmark } from './bookmarkSlice';
 
 function tautan(b: Bookmark) {
-  const [a, b2] = b.refId.split(':');
-  return b.tipe === 'ayat' ? `/quran/${a}?ayat=${b2}` : `/hadis/${a}/${b2}`;
+  if (b.tipe === 'doa') return `/doa/${b.refId}`;
+  const [a, n] = b.refId.split(':');
+  return b.tipe === 'ayat' ? `/quran/${a}?ayat=${n}` : `/hadis/${a}/${n}`;
 }
+
+const NAMA_TIPE: Record<Bookmark['tipe'], string> = {
+  ayat: "Al-Qur'an",
+  hadis: 'Hadis',
+  doa: 'Doa',
+};
 
 export default function BookmarkPage() {
   const dispatch = useAppDispatch();
@@ -31,7 +38,7 @@ export default function BookmarkPage() {
             <Link to={tautan(b)} className="min-h-[64px] min-w-0 flex-1 py-3 active:opacity-60">
               <span className="block text-[15px] font-medium">{b.label}</span>
               <span className="block text-sm text-stone-500">
-                {b.tipe === 'ayat' ? "Al-Qur'an" : 'Hadis'} ·{' '}
+                {NAMA_TIPE[b.tipe]} ·{' '}
                 {new Date(b.createdAt).toLocaleDateString('id-ID', {
                   day: 'numeric',
                   month: 'short',

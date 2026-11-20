@@ -15,7 +15,7 @@ export default defineConfig({
       manifest: false,
       includeAssets: ['icons/*.png', 'icons/*.svg', 'manifest.webmanifest'],
       injectManifest: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}', 'data/doa.json'],
       },
     }),
   ],

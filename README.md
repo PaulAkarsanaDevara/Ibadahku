@@ -7,6 +7,7 @@ Aplikasi web (PWA) untuk jadwal sholat, Al-Qur'an, dan hadis. Data Qur'an dan ha
 - **Jadwal sholat**: lokasi lewat GPS atau pencarian kab/kota, hitung mundur ke waktu berikutnya, tabel bulanan, dan pengingat notifikasi.
 - **Al-Qur'an**: 114 surah dengan teks Arab, latin, terjemahan Indonesia, dan tafsir. Ada audio murottal per ayat (6 qari) dengan putar otomatis, last read, bookmark, dan pencarian ayat.
 - **Hadis**: sembilan kitab imam (Bukhari, Muslim, Abu Daud, Tirmidzi, Nasa'i, Ibnu Majah, Ahmad, Darimi, Malik). Tiap kitab diunduh sekali, lalu bisa dicari, dibaca, dan di-bookmark. Ada hadis harian di beranda.
+- **Doa harian**: 227 doa dan dzikir dari Hisnul Muslim, dikelompokkan per kategori, bisa dicari dan di-bookmark.
 - **Arah kiblat**: kompas berbasis sensor perangkat.
 - **Umum**: dashboard, bookmark gabungan ayat dan hadis, mode terang/gelap/sistem, dan bisa dipasang sebagai aplikasi.
 
@@ -45,6 +46,7 @@ npm run seed:hadis
 | `npm run typecheck` | Pengecekan tipe aplikasi dan service worker |
 | `npm run seed:fetch` | Unduh data Qur'an dan hadis |
 | `npm run seed:hadis` | Unduh data hadis saja |
+| `npm run seed:doa` | Unduh data doa saja |
 | `npm run format` | Prettier |
 
 ## Variabel lingkungan
@@ -60,6 +62,7 @@ npm run seed:hadis
 
 - **Qur'an**: dibaca dari `public/data/` lalu dimasukkan ke IndexedDB saat pertama dibuka (halaman `/onboarding`).
 - **Hadis**: totalnya ± 70 MB, jadi tiap kitab diunduh sendiri saat user mengetuk "Unduh kitab".
+- **Doa**: satu file kecil (± 280 KB) yang ikut di-precache service worker, jadi bisa dibuka offline.
 - **Jadwal sholat**: diambil dari API per bulan, lalu di-cache di IndexedDB per lokasi dan bulan.
 - **Audio murottal**: di-stream, jadi butuh internet.
 
@@ -83,6 +86,7 @@ Spesifikasi lengkap (skema IndexedDB, routing, catatan implementasi, roadmap) ad
 |---|---|
 | Jadwal sholat | [api.myquran.com](https://api.myquran.com), data Kemenag Bimas Islam |
 | Qur'an, tafsir, audio | [equran.id](https://equran.id/apidev) |
+| Doa dan dzikir | [equran.id](https://equran.id/apidev/doa), bersumber dari Hisnul Muslim |
 | Hadis | [gadingnst/hadith-api](https://github.com/gadingnst/hadith-api) (MIT), teks asal tafsirq.com |
 
 Kode proyek ini berlisensi MIT. Teks Al-Qur'an, hadis, dan terjemahannya berasal dari pihak ketiga. Rujuk ketentuan masing-masing penyedia sebelum dipakai secara komersial.

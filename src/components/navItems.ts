@@ -1,4 +1,5 @@
 import {
+  BookHeart,
   BookOpen,
   Bookmark,
   Compass,
@@ -26,6 +27,7 @@ export const mainNav: NavItem[] = [
 ];
 
 export const extraNav: NavItem[] = [
-  { to: '/bookmark', label: 'Bookmark', desc: 'Ayat dan hadis tersimpan', icon: Bookmark },
+  { to: '/doa', label: 'Doa', desc: 'Doa dan dzikir sehari-hari', icon: BookHeart },
+  { to: '/bookmark', label: 'Bookmark', desc: 'Ayat, hadis, dan doa tersimpan', icon: Bookmark },
   { to: '/setting', label: 'Setelan', desc: 'Tema, lokasi, notifikasi', icon: Settings },
 ];

@@ -95,6 +95,22 @@ async function seedQuran() {
   console.log();
 }
 
+async function seedDoa() {
+  const res = await ambil('https://equran.id/api/doa');
+  const doa = res.data.map((d) => ({
+    id: d.id,
+    grup: d.grup.trim(),
+    nama: d.nama.trim(),
+    arab: d.ar,
+    latin: d.tr ?? '',
+    indo: d.idn ?? '',
+    tentang: d.tentang ?? '',
+    tag: d.tag ?? [],
+  }));
+  await tulis(path.join(OUT, 'doa.json'), doa);
+  console.log(`Doa: ${doa.length}`);
+}
+
 async function seedHadis() {
   for (const id of KITAB_HADIS) {
     const data = await ambil(`${HADIS_BASE}/${id}.json`);
@@ -106,4 +122,5 @@ async function seedHadis() {
 
 if (!only || only === 'quran') await seedQuran();
 if (!only || only === 'hadis') await seedHadis();
+if (!only || only === 'doa') await seedDoa();
 console.log('Selesai. Data tersimpan di public/data/');
