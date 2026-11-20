@@ -10,9 +10,11 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: false,
+      includeAssets: ['icons/*.png', 'icons/*.svg', 'manifest.webmanifest'],
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
         navigateFallback: '/index.html',
+        cleanupOutdatedCaches: true,
       },
     }),
   ],

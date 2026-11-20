@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ChevronRight, MapPin } from 'lucide-react';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
+import InstallCard from '@/components/InstallCard';
 import { extraNav, mainNav } from '@/components/navItems';
 import { getAllSurah, getLastRead } from '@/db/queries';
 import { useJadwal } from '@/features/prayer/useJadwal';
@@ -99,6 +100,7 @@ export default function HomePage() {
       <div className="mt-6">
         <SholatBerikutnya />
         <LanjutBaca />
+        <InstallCard />
       </div>
 
       <ul className="mt-8 divide-y divide-stone-300/70 border-y border-stone-300/70 dark:divide-stone-800 dark:border-stone-800">
