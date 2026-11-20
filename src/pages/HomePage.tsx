@@ -18,7 +18,7 @@ function SholatBerikutnya() {
   return (
     <Link
       to="/sholat"
-      className="block rounded-md bg-brand-700 px-5 py-5 text-white active:opacity-90 dark:bg-brand-800"
+      className="block rounded-md bg-brand-700 px-5 py-5 text-white active:opacity-90 dark:bg-stone-800"
     >
       {berikutnya ? (
         <>

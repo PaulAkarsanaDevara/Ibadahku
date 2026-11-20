@@ -8,7 +8,7 @@ export default function Sorot({ teks, kata }: { teks: string; kata: string }) {
     <>
       {bagian.map((b, i) =>
         i % 2 === 1 ? (
-          <mark key={i} className="rounded-sm bg-brand-200 text-inherit dark:bg-brand-800">
+          <mark key={i} className="rounded-sm bg-brand-200 text-inherit dark:bg-stone-800">
             {b}
           </mark>
         ) : (

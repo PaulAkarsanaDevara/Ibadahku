@@ -61,7 +61,7 @@ export default function SurahListPage() {
       {terakhir && lastRead && !kata && (
         <Link
           to={`/quran/${terakhir.id}?ayat=${lastRead.nomorAyat}`}
-          className="mt-5 flex min-h-[64px] items-center justify-between rounded-md bg-brand-700 px-4 text-white dark:bg-brand-800"
+          className="mt-5 flex min-h-[64px] items-center justify-between rounded-md bg-brand-700 px-4 text-white dark:bg-stone-800"
         >
           <span>
             <span className="block text-xs text-brand-100">Lanjut membaca</span>

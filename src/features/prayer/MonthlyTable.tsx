@@ -29,7 +29,7 @@ export default function MonthlyTable({ data, hariIni }: Props) {
               <tr
                 key={tgl}
                 aria-current={aktif ? 'date' : undefined}
-                className={aktif ? 'bg-brand-100 font-semibold dark:bg-brand-900/50' : undefined}
+                className={aktif ? 'bg-brand-100 font-semibold dark:bg-stone-800/60' : undefined}
               >
                 <td className="px-3 py-2 text-left">{Number(tgl.slice(8))}</td>
                 {WAKTU_TAMPIL.map((w) => (

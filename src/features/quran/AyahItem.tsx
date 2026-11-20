@@ -40,7 +40,7 @@ function AyahItem({
   return (
     <article
       className={`border-b border-stone-300/70 py-4 dark:border-stone-800 ${
-        aktif ? 'bg-brand-50 dark:bg-brand-900/20' : ''
+        aktif ? 'bg-brand-50 dark:bg-stone-800/40' : ''
       }`}
     >
       <div className="mb-2 flex items-center justify-between">

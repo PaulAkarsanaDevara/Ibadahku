@@ -132,7 +132,7 @@ function Daftar({ kitab, jumlah }: { kitab: InfoKitab; jumlah: number }) {
       {nomor !== null && (
         <Link
           to={`/hadis/${kitab.id}/${nomor}`}
-          className="mt-3 flex min-h-[48px] items-center rounded-md bg-brand-700 px-4 text-sm text-white dark:bg-brand-800"
+          className="mt-3 flex min-h-[48px] items-center rounded-md bg-brand-700 px-4 text-sm text-white dark:bg-stone-800"
         >
           Buka hadis nomor {nomor}
         </Link>

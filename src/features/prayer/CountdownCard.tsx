@@ -10,7 +10,7 @@ export default function CountdownCard({ berikutnya, now }: Props) {
   if (!berikutnya) return null;
 
   return (
-    <div className="rounded-md bg-brand-700 px-5 py-6 text-white sm:px-8 sm:py-8 dark:bg-brand-800">
+    <div className="rounded-md bg-brand-700 px-5 py-6 text-white sm:px-8 sm:py-8 dark:bg-stone-800">
       <p className="text-sm text-brand-100">
         Menuju {berikutnya.label}
         {berikutnya.besok && ' (besok)'}
