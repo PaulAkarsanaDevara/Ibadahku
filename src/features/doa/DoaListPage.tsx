@@ -3,6 +3,7 @@ import { tabDoa } from '@/components/navItems';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search } from 'lucide-react';
+import Pilihan from '@/components/Pilihan';
 import EmptyState from '@/components/EmptyState';
 import Loader from '@/components/Loader';
 import Sorot from '@/components/Sorot';
@@ -80,21 +81,17 @@ export default function DoaListPage() {
             />
           </label>
 
-          <select
-            aria-label="Kategori doa"
+          <Pilihan
+            className="mt-3"
+            label="Kategori doa"
+            bisaCari
             value={grup}
-            onChange={(e) => setGrup(e.target.value)}
-            className="mt-3 min-h-[44px] w-full rounded-md border border-stone-300 bg-transparent px-3 text-sm dark:border-neutral-700"
-          >
-            <option value="" className="text-ink">
-              Semua kategori
-            </option>
-            {daftarGrup.map((g) => (
-              <option key={g} value={g} className="text-ink">
-                {g}
-              </option>
-            ))}
-          </select>
+            onChange={setGrup}
+            opsi={[
+              { value: '', label: 'Semua kategori' },
+              ...daftarGrup.map((g) => ({ value: g, label: g })),
+            ]}
+          />
 
           {tampil.length === 0 && <EmptyState title="Doa tidak ditemukan" />}
 

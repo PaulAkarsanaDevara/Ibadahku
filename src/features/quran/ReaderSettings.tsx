@@ -1,3 +1,4 @@
+import Pilihan from '@/components/Pilihan';
 import { Minus, Plus } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import {
@@ -56,20 +57,19 @@ export default function ReaderSettings({ tanpaQari = false }: { tanpaQari?: bool
         </button>
       </div>
       <Toggle label="Latin" aktif={showLatin} onChange={(v) => dispatch(setShowLatin(v))} />
-      <Toggle label="Terjemah" aktif={showTerjemah} onChange={(v) => dispatch(setShowTerjemah(v))} />
+      <Toggle
+        label="Terjemah"
+        aktif={showTerjemah}
+        onChange={(v) => dispatch(setShowTerjemah(v))}
+      />
       {!tanpaQari && (
-        <select
-          aria-label="Qari murottal"
+        <Pilihan
+          className="min-w-[200px]"
+          label="Qari murottal"
           value={qariId}
-          onChange={(e) => dispatch(setQari(e.target.value))}
-          className="min-h-[40px] max-w-full rounded-md border border-stone-300 bg-transparent px-2 text-sm dark:border-neutral-700"
-        >
-          {QARI.map((q) => (
-            <option key={q.id} value={q.id} className="text-ink">
-              {q.nama}
-            </option>
-          ))}
-        </select>
+          onChange={(v) => dispatch(setQari(v))}
+          opsi={QARI.map((q) => ({ value: q.id, label: q.nama }))}
+        />
       )}
     </div>
   );
