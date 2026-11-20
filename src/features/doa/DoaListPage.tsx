@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import { ChevronRight, Search } from 'lucide-react';
 import EmptyState from '@/components/EmptyState';
 import Loader from '@/components/Loader';
 import Sorot from '@/components/Sorot';
@@ -51,6 +51,17 @@ export default function DoaListPage() {
       <p className="mt-1 text-sm text-stone-500">
         {data ? `${data.length} doa dan dzikir dari Hisnul Muslim.` : ' '}
       </p>
+
+      <Link
+        to="/dzikir"
+        className="mt-5 flex min-h-[56px] items-center justify-between rounded-md border border-stone-300 px-4 active:bg-stone-200/50 dark:border-stone-700 dark:active:bg-stone-900"
+      >
+        <span>
+          <span className="block text-[15px] font-medium">Dzikir pagi dan petang</span>
+          <span className="block text-xs text-stone-500">Al-Ma&apos;tsurat Sugro dan Kubro</span>
+        </span>
+        <ChevronRight size={18} className="text-stone-400" />
+      </Link>
 
       {error && (
         <EmptyState

@@ -8,7 +8,7 @@ export default function TopBar() {
         Ibadahku
       </Link>
       <div className="-mr-2 flex">
-        {extraNav.map(({ to, label, icon: Icon }) => (
+        {extraNav.filter((i) => !i.sembunyiDiTopBar).map(({ to, label, icon: Icon }) => (
           <Link
             key={to}
             to={to}

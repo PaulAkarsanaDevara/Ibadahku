@@ -12,6 +12,7 @@
     "seed:fetch": "node scripts/seed-fetch.mjs",
     "seed:hadis": "node scripts/seed-fetch.mjs --only=hadis",
     "seed:doa": "node scripts/seed-fetch.mjs --only=doa",
+    "seed:dzikir": "node scripts/seed-fetch.mjs --only=dzikir",
     "format": "prettier --write ."
   },
   "dependencies": {

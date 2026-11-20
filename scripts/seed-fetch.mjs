@@ -111,6 +111,32 @@ async function seedDoa() {
   console.log(`Doa: ${doa.length}`);
 }
 
+async function seedDzikir() {
+  const base = 'https://raw.githubusercontent.com/trianbasofi/almatsurat-json/main';
+  for (const id of ['sugro-pagi', 'sugro-petang', 'kubro-pagi', 'kubro-petang']) {
+    const j = await ambil(`${base}/data/${id}.json`);
+    const item = j.data.map((x) => ({
+      judul: x.title,
+      ulang: x.repeat,
+      arab: x.arabic,
+      latin: x.latin,
+      arti: x.translation,
+      ...(x.type === 'parent'
+        ? {
+            ayat: x.data.map((a) => ({
+              judul: a.title,
+              arab: a.arabic,
+              latin: a.latin,
+              arti: a.translation,
+            })),
+          }
+        : {}),
+    }));
+    await tulis(path.join(OUT, 'dzikir', `${id}.json`), { id, item });
+    console.log(`Dzikir: ${id} (${item.length})`);
+  }
+}
+
 async function seedHadis() {
   for (const id of KITAB_HADIS) {
     const data = await ambil(`${HADIS_BASE}/${id}.json`);
@@ -123,4 +149,5 @@ async function seedHadis() {
 if (!only || only === 'quran') await seedQuran();
 if (!only || only === 'hadis') await seedHadis();
 if (!only || only === 'doa') await seedDoa();
+if (!only || only === 'dzikir') await seedDzikir();
 console.log('Selesai. Data tersimpan di public/data/');

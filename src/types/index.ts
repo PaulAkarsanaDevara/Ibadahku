@@ -94,3 +94,24 @@ export interface Doa {
   tentang: string;
   tag: string[];
 }
+
+export interface AyatDzikir {
+  judul: string;
+  arab: string;
+  latin: string;
+  arti: string;
+}
+
+export interface ItemDzikir {
+  judul: string;
+  ulang: number;
+  arab: string;
+  latin: string;
+  arti: string;
+  ayat?: AyatDzikir[];
+}
+
+export interface PaketDzikir {
+  id: string;
+  item: ItemDzikir[];
+}

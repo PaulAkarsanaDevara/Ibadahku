@@ -32,7 +32,7 @@ function Toggle({
   );
 }
 
-export default function ReaderSettings() {
+export default function ReaderSettings({ tanpaQari = false }: { tanpaQari?: boolean }) {
   const dispatch = useAppDispatch();
   const { fontSizeArab, showLatin, showTerjemah, qariId } = useAppSelector((s) => s.setting);
 
@@ -57,18 +57,20 @@ export default function ReaderSettings() {
       </div>
       <Toggle label="Latin" aktif={showLatin} onChange={(v) => dispatch(setShowLatin(v))} />
       <Toggle label="Terjemah" aktif={showTerjemah} onChange={(v) => dispatch(setShowTerjemah(v))} />
-      <select
-        aria-label="Qari murottal"
-        value={qariId}
-        onChange={(e) => dispatch(setQari(e.target.value))}
-        className="min-h-[40px] max-w-full rounded-md border border-stone-300 bg-transparent px-2 text-sm dark:border-stone-700"
-      >
-        {QARI.map((q) => (
-          <option key={q.id} value={q.id} className="text-ink">
-            {q.nama}
-          </option>
-        ))}
-      </select>
+      {!tanpaQari && (
+        <select
+          aria-label="Qari murottal"
+          value={qariId}
+          onChange={(e) => dispatch(setQari(e.target.value))}
+          className="min-h-[40px] max-w-full rounded-md border border-stone-300 bg-transparent px-2 text-sm dark:border-stone-700"
+        >
+          {QARI.map((q) => (
+            <option key={q.id} value={q.id} className="text-ink">
+              {q.nama}
+            </option>
+          ))}
+        </select>
+      )}
     </div>
   );
 }

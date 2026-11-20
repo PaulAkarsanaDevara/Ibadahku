@@ -8,6 +8,7 @@ import {
   Moon,
   ScrollText,
   Settings,
+  Sunrise,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -17,6 +18,7 @@ export interface NavItem {
   desc: string;
   icon: LucideIcon;
   end?: boolean;
+  sembunyiDiTopBar?: boolean;
 }
 
 export const mainNav: NavItem[] = [
@@ -29,6 +31,13 @@ export const mainNav: NavItem[] = [
 
 export const extraNav: NavItem[] = [
   { to: '/doa', label: 'Doa', desc: 'Doa dan dzikir sehari-hari', icon: BookHeart },
+  {
+    to: '/dzikir',
+    label: 'Dzikir',
+    desc: 'Dzikir pagi dan petang',
+    icon: Sunrise,
+    sembunyiDiTopBar: true,
+  },
   { to: '/tasbih', label: 'Tasbih', desc: 'Penghitung dzikir', icon: CircleDot },
   { to: '/bookmark', label: 'Bookmark', desc: 'Ayat, hadis, dan doa tersimpan', icon: Bookmark },
   { to: '/setting', label: 'Setelan', desc: 'Tema, lokasi, notifikasi', icon: Settings },

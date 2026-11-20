@@ -1,0 +1,46 @@
+# Data dan pemberitahuan pihak ketiga
+
+Kode proyek ini berlisensi MIT (lihat `LICENSE`). Data di bawah ini berasal dari pihak ketiga dan tunduk pada ketentuan masing-masing.
+
+## Dzikir pagi dan petang (Al-Ma'tsurat)
+
+- Sumber: [trianbasofi/almatsurat-json](https://github.com/trianbasofi/almatsurat-json), folder `data/` (Sugro dan Kubro, pagi dan petang).
+- Al-Ma'tsurat disusun oleh Imam Hasan Al-Banna. Repositori di atas memuat teks Arab, latin, dan terjemahan Indonesia dalam format JSON.
+- Isi dipakai tanpa perubahan. Berkas JSON hanya diubah bentuknya (nama field) oleh `scripts/seed-fetch.mjs`.
+- Repositori sumber tidak menjelaskan asal teks Arab dan terjemahannya. Verifikasi oleh orang yang paham diperlukan sebelum dipakai untuk hal penting.
+
+Lisensi repositori sumber:
+
+```
+MIT License
+
+Copyright (c) 2025 Trian Basofi Rohman
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Sumber data lain
+
+| Data | Sumber | Catatan |
+|---|---|---|
+| Qur'an, tafsir, audio, doa harian | [equran.id](https://equran.id/apidev) | Doa harian bersumber dari Hisnul Muslim |
+| Hadis | [gadingnst/hadith-api](https://github.com/gadingnst/hadith-api) (MIT) | Teks asal tafsirq.com |
+| Jadwal sholat | [api.myquran.com](https://api.myquran.com) | Data Kemenag Bimas Islam |
+
+Rujuk ketentuan masing-masing penyedia sebelum memakai data ini secara komersial.
