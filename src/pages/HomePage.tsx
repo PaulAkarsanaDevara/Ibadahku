@@ -1,16 +1,105 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, MapPin } from 'lucide-react';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { extraNav, mainNav } from '@/components/navItems';
+import { getAllSurah, getLastRead } from '@/db/queries';
+import { useJadwal } from '@/features/prayer/useJadwal';
+import type { LastRead, Surah } from '@/types';
+import { formatHitungMundur } from '@/utils/time';
 
 const items = [...mainNav.slice(1), ...extraNav];
+
+function SholatBerikutnya() {
+  const { now, lokasiNama, berikutnya, error, isLoading } = useJadwal();
+
+  return (
+    <Link
+      to="/sholat"
+      className="block rounded-md bg-brand-700 px-5 py-5 text-white active:opacity-90 dark:bg-brand-800"
+    >
+      {berikutnya ? (
+        <>
+          <p className="text-sm text-brand-100">
+            Sholat berikutnya{berikutnya.besok && ' (besok)'}
+          </p>
+          <div className="mt-1 flex items-end justify-between gap-4">
+            <p className="font-display text-3xl">
+              {berikutnya.label}{' '}
+              <span className="tabular-nums">
+                {format(berikutnya.at, 'HH:mm')}
+              </span>
+            </p>
+            <p className="font-display text-xl tabular-nums text-brand-100">
+              {formatHitungMundur(berikutnya.at.getTime() - now.getTime())}
+            </p>
+          </div>
+          <p className="mt-3 flex items-center gap-1.5 text-xs text-brand-100">
+            <MapPin size={13} strokeWidth={1.75} /> {lokasiNama}
+          </p>
+        </>
+      ) : (
+        <p className="text-sm">
+          {isLoading
+            ? 'Memuat jadwal sholat…'
+            : error
+              ? 'Jadwal sholat belum tersedia. Ketuk untuk mencoba lagi.'
+              : 'Lihat jadwal sholat'}
+        </p>
+      )}
+    </Link>
+  );
+}
+
+function LanjutBaca() {
+  const [lastRead, setLastRead] = useState<LastRead | null>(null);
+  const [surah, setSurah] = useState<Surah | null>(null);
+
+  useEffect(() => {
+    let batal = false;
+    Promise.all([getLastRead(), getAllSurah()]).then(([l, s]) => {
+      if (batal || !l) return;
+      setLastRead(l);
+      setSurah(s.find((x) => x.id === l.surahId) ?? null);
+    });
+    return () => {
+      batal = true;
+    };
+  }, []);
+
+  if (!lastRead || !surah) return null;
+
+  return (
+    <Link
+      to={`/quran/${surah.id}?ayat=${lastRead.nomorAyat}`}
+      className="mt-3 flex min-h-[64px] items-center justify-between rounded-md border border-stone-300 px-4 active:bg-stone-200/50 dark:border-stone-700 dark:active:bg-stone-900"
+    >
+      <span>
+        <span className="block text-xs text-stone-500">Lanjut membaca</span>
+        <span className="block font-medium">
+          {surah.namaLatin}, ayat {lastRead.nomorAyat}
+        </span>
+      </span>
+      <span className="font-arab text-2xl text-brand-700 dark:text-brand-300" dir="rtl">
+        {surah.nama}
+      </span>
+    </Link>
+  );
+}
 
 export default function HomePage() {
   return (
     <section>
-      <p className="text-sm text-stone-500">{format(new Date(), 'EEEE, d MMMM yyyy', { locale: id })}</p>
+      <p className="text-sm text-stone-500">
+        {format(new Date(), 'EEEE, d MMMM yyyy', { locale: id })}
+      </p>
       <h1 className="mt-1 font-display text-3xl">Ibadahku</h1>
+
+      <div className="mt-6">
+        <SholatBerikutnya />
+        <LanjutBaca />
+      </div>
 
       <ul className="mt-8 divide-y divide-stone-300/70 border-y border-stone-300/70 dark:divide-stone-800 dark:border-stone-800">
         {items.map(({ to, label, desc, icon: Icon }) => (

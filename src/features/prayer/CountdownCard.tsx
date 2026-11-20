@@ -1,3 +1,4 @@
+import { format } from 'date-fns';
 import { formatHitungMundur, type WaktuBerikutnya } from '@/utils/time';
 
 interface Props {
@@ -18,7 +19,7 @@ export default function CountdownCard({ berikutnya, now }: Props) {
         {formatHitungMundur(berikutnya.at.getTime() - now.getTime())}
       </p>
       <p className="mt-2 text-sm text-brand-100">
-        pukul {berikutnya.at.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
+        pukul {format(berikutnya.at, 'HH:mm')}
       </p>
     </div>
   );

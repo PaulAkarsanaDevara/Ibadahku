@@ -1,37 +1,21 @@
 import { useState } from 'react';
 import { MapPin } from 'lucide-react';
-import { addDays, format } from 'date-fns';
+import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
-import { useAppDispatch, useAppSelector } from '@/app/hooks';
+import { useAppDispatch } from '@/app/hooks';
 import EmptyState from '@/components/EmptyState';
 import Loader from '@/components/Loader';
 import LocationPicker from '@/features/setting/LocationPicker';
 import { setLokasi } from '@/features/setting/settingSlice';
-import { ambilHari, cariWaktuBerikutnya, kunciBulan, kunciHari, WAKTU_TAMPIL } from '@/utils/time';
+import { kunciHari, WAKTU_TAMPIL } from '@/utils/time';
 import CountdownCard from './CountdownCard';
 import MonthlyTable from './MonthlyTable';
-import { useGetJadwalBulanQuery } from './prayerApi';
-import { useNow } from './useNow';
+import { useJadwal } from './useJadwal';
 
 export default function PrayerPage() {
   const dispatch = useAppDispatch();
-  const { lokasiId, lokasiNama } = useAppSelector((s) => s.setting);
   const [pilihLokasi, setPilihLokasi] = useState(false);
-  const now = useNow();
-
-  const besokDate = addDays(now, 1);
-  const bulanIni = kunciBulan(now);
-  const bulanBesok = kunciBulan(besokDate);
-
-  const { data, error, isLoading, refetch } = useGetJadwalBulanQuery({ lokasiId, bulan: bulanIni });
-  const { data: dataBesok } = useGetJadwalBulanQuery(
-    { lokasiId, bulan: bulanBesok },
-    { skip: bulanBesok === bulanIni },
-  );
-
-  const hariIni = ambilHari(data, now);
-  const besok = ambilHari(bulanBesok === bulanIni ? data : dataBesok, besokDate);
-  const berikutnya = cariWaktuBerikutnya(hariIni, besok, now);
+  const { now, lokasiNama, data, hariIni, berikutnya, error, isLoading, refetch } = useJadwal();
 
   return (
     <section>
