@@ -2,9 +2,11 @@ import { Minus, Plus } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import {
   setFontSizeArab,
+  setQari,
   setShowLatin,
   setShowTerjemah,
 } from '@/features/setting/settingSlice';
+import { QARI } from './qari';
 
 function Toggle({
   label,
@@ -32,7 +34,7 @@ function Toggle({
 
 export default function ReaderSettings() {
   const dispatch = useAppDispatch();
-  const { fontSizeArab, showLatin, showTerjemah } = useAppSelector((s) => s.setting);
+  const { fontSizeArab, showLatin, showTerjemah, qariId } = useAppSelector((s) => s.setting);
 
   return (
     <div className="flex flex-wrap items-center gap-2 py-3">
@@ -55,6 +57,18 @@ export default function ReaderSettings() {
       </div>
       <Toggle label="Latin" aktif={showLatin} onChange={(v) => dispatch(setShowLatin(v))} />
       <Toggle label="Terjemah" aktif={showTerjemah} onChange={(v) => dispatch(setShowTerjemah(v))} />
+      <select
+        aria-label="Qari murottal"
+        value={qariId}
+        onChange={(e) => dispatch(setQari(e.target.value))}
+        className="min-h-[40px] max-w-full rounded-md border border-stone-300 bg-transparent px-2 text-sm dark:border-stone-700"
+      >
+        {QARI.map((q) => (
+          <option key={q.id} value={q.id} className="text-ink">
+            {q.nama}
+          </option>
+        ))}
+      </select>
     </div>
   );
 }

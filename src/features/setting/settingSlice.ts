@@ -1,5 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { config } from '@/config';
+import { QARI, QARI_AWAL } from '@/features/quran/qari';
 import type { Lokasi, Tema, WaktuSholat } from '@/types';
 
 type NotifAktif = Record<WaktuSholat, boolean>;
@@ -12,6 +13,7 @@ interface SettingState {
   showLatin: boolean;
   showTerjemah: boolean;
   notifAktif: NotifAktif;
+  qariId: string;
 }
 
 interface Tampilan {
@@ -43,6 +45,7 @@ function muat(): SettingState {
   const lokasi = baca<Lokasi>('lokasi');
   const tampilan = baca<Tampilan>('tampilan') ?? tampilanAwal;
   const notif = baca<Partial<NotifAktif>>('notifAktif') ?? {};
+  const qari = localStorage.getItem('qariId');
   return {
     tema: (localStorage.getItem('tema') as Tema | null) ?? 'system',
     lokasiId: lokasi?.id ?? config.defaultLokasiId,
@@ -50,6 +53,7 @@ function muat(): SettingState {
     ...tampilanAwal,
     ...tampilan,
     notifAktif: { ...notifAwal, ...notif },
+    qariId: QARI.some((q) => q.id === qari) ? (qari as string) : QARI_AWAL,
   };
 }
 
@@ -88,6 +92,10 @@ const settingSlice = createSlice({
       state.showTerjemah = action.payload;
       simpanTampilan(state);
     },
+    setQari(state, action: PayloadAction<string>) {
+      state.qariId = action.payload;
+      localStorage.setItem('qariId', action.payload);
+    },
     setNotifAktif(state, action: PayloadAction<{ key: WaktuSholat; aktif: boolean }>) {
       state.notifAktif[action.payload.key] = action.payload.aktif;
       localStorage.setItem('notifAktif', JSON.stringify(state.notifAktif));
@@ -102,5 +110,6 @@ export const {
   setShowLatin,
   setShowTerjemah,
   setNotifAktif,
+  setQari,
 } = settingSlice.actions;
 export default settingSlice.reducer;

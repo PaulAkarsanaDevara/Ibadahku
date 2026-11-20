@@ -29,7 +29,7 @@ export default function ReaderPage() {
 function ReaderData({ surahId, ayatTujuan }: { surahId: number; ayatTujuan: number }) {
   const [surah, setSurah] = useState<Surah | null>(null);
   const [ayat, setAyat] = useState<Ayat[] | null>(null);
-  const { fontSizeArab, showLatin, showTerjemah } = useAppSelector((s) => s.setting);
+  const { fontSizeArab, showLatin, showTerjemah, qariId } = useAppSelector((s) => s.setting);
 
   useEffect(() => {
     let batal = false;
@@ -51,7 +51,7 @@ function ReaderData({ surahId, ayatTujuan }: { surahId: number; ayatTujuan: numb
       surah={surah}
       ayat={ayat}
       ayatTujuan={ayatTujuan}
-      tampilan={{ fontSize: fontSizeArab, showLatin, showTerjemah }}
+      tampilan={{ fontSize: fontSizeArab, showLatin, showTerjemah, qariId }}
     />
   );
 }
@@ -60,7 +60,7 @@ interface ReaderProps {
   surah: Surah;
   ayat: Ayat[];
   ayatTujuan: number;
-  tampilan: { fontSize: number; showLatin: boolean; showTerjemah: boolean };
+  tampilan: { fontSize: number; showLatin: boolean; showTerjemah: boolean; qariId: string };
 }
 
 function Reader({ surah, ayat, ayatTujuan, tampilan }: ReaderProps) {
@@ -81,7 +81,7 @@ function Reader({ surah, ayat, ayatTujuan, tampilan }: ReaderProps) {
     scrollMargin: offset,
   });
 
-  const [audio, audioRef] = useAyatAudio(ayat, (i) => virtualizer.scrollToIndex(i, { align: 'center' }));
+  const [audio, audioRef] = useAyatAudio(ayat, tampilan.qariId, (i) => virtualizer.scrollToIndex(i, { align: 'center' }));
   const { tekan } = audio;
 
   const bookmarkAyat = useCallback(
@@ -193,7 +193,13 @@ function Reader({ surah, ayat, ayatTujuan, tampilan }: ReaderProps) {
         )}
       </nav>
 
-      <AudioPlayer audio={audio} audioRef={audioRef} ayat={ayat} namaSurah={surah.namaLatin} />
+      <AudioPlayer
+        audio={audio}
+        audioRef={audioRef}
+        ayat={ayat}
+        namaSurah={surah.namaLatin}
+        qariId={tampilan.qariId}
+      />
 
       {tafsirAyat !== null && (
         <TafsirSheet

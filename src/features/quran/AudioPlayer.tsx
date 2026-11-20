@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { Pause, Play, SkipBack, SkipForward, X } from 'lucide-react';
 import type { Ayat } from '@/types';
+import { cariQari, urlAudio } from './qari';
 
 export interface AyatAudio {
   index: number | null;
@@ -18,6 +19,7 @@ export interface AyatAudio {
 
 export function useAyatAudio(
   ayat: Ayat[],
+  qariId: string,
   onIndexChange?: (i: number) => void,
 ): [AyatAudio, RefObject<HTMLAudioElement>] {
   const ref = useRef<HTMLAudioElement>(null);
@@ -36,14 +38,14 @@ export function useAyatAudio(
       if (!el || i < 0 || i >= ayat.length) return;
       setIndex(i);
       setError(null);
-      el.src = ayat[i].audioUrl;
+      el.src = urlAudio(qariId, ayat[i].surahId, ayat[i].nomorAyat);
       el.play().catch((e: unknown) => {
         if (e instanceof DOMException && e.name === 'AbortError') return;
         setError('Audio tidak dapat diputar. Periksa koneksi internet.');
       });
       callback.current?.(i);
     },
-    [ayat],
+    [ayat, qariId],
   );
 
   const stop = useCallback(() => {
@@ -89,9 +91,10 @@ interface Props {
   audioRef: RefObject<HTMLAudioElement>;
   ayat: Ayat[];
   namaSurah: string;
+  qariId: string;
 }
 
-export default function AudioPlayer({ audio, audioRef, ayat, namaSurah }: Props) {
+export default function AudioPlayer({ audio, audioRef, ayat, namaSurah, qariId }: Props) {
   const aktif = audio.index !== null ? ayat[audio.index] : null;
 
   return (
@@ -112,7 +115,7 @@ export default function AudioPlayer({ audio, audioRef, ayat, namaSurah }: Props)
                 {namaSurah}, ayat {aktif.nomorAyat}
               </p>
               <p className="truncate text-xs text-stone-500">
-                {audio.error ?? 'Misyari Rasyid Al-Afasi'}
+                {audio.error ?? cariQari(qariId).nama}
               </p>
             </div>
             <button
