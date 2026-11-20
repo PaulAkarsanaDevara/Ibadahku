@@ -1,0 +1,88 @@
+# Ibadahku
+
+Aplikasi web (PWA) untuk jadwal sholat, Al-Qur'an, dan hadis. Data Qur'an dan hadis disimpan di perangkat (IndexedDB), jadi setelah diunduh bisa dibaca tanpa internet.
+
+## Fitur
+
+- **Jadwal sholat**: lokasi lewat GPS atau pencarian kab/kota, hitung mundur ke waktu berikutnya, tabel bulanan, dan pengingat notifikasi.
+- **Al-Qur'an**: 114 surah dengan teks Arab, latin, terjemahan Indonesia, dan tafsir. Ada audio murottal per ayat (6 qari) dengan putar otomatis, last read, bookmark, dan pencarian ayat.
+- **Hadis**: sembilan kitab imam (Bukhari, Muslim, Abu Daud, Tirmidzi, Nasa'i, Ibnu Majah, Ahmad, Darimi, Malik). Tiap kitab diunduh sekali, lalu bisa dicari, dibaca, dan di-bookmark. Ada hadis harian di beranda.
+- **Arah kiblat**: kompas berbasis sensor perangkat.
+- **Umum**: dashboard, bookmark gabungan ayat dan hadis, mode terang/gelap/sistem, dan bisa dipasang sebagai aplikasi.
+
+## Teknologi
+
+React 18, TypeScript, Vite, Redux Toolkit (RTK Query), Tailwind CSS 3, React Router 6, `idb`, `@tanstack/react-virtual`, `vite-plugin-pwa` (Workbox), dan `date-fns`.
+
+## Menjalankan di lokal
+
+Prasyarat: Node.js 20 atau lebih baru.
+
+```bash
+npm install
+cp .env.example .env
+npm run seed:fetch    # unduh data Qur'an dan hadis ke public/data/
+npm run dev
+```
+
+Buka `http://localhost:5173`. Kalau port itu terpakai, Vite memakai port berikutnya.
+
+Folder `public/data/` tidak ikut Git (± 85 MB), jadi `seed:fetch` wajib dijalankan setelah clone. Untuk salah satunya saja:
+
+```bash
+node scripts/seed-fetch.mjs --only=quran
+npm run seed:hadis
+```
+
+## Perintah
+
+| Perintah | Fungsi |
+|---|---|
+| `npm run dev` | Dev server Vite |
+| `npm run build` | Build produksi ke `dist/` |
+| `npm run preview` | Menjalankan hasil build. Service worker dan PWA hanya aktif di mode ini |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Pengecekan tipe aplikasi dan service worker |
+| `npm run seed:fetch` | Unduh data Qur'an dan hadis |
+| `npm run seed:hadis` | Unduh data hadis saja |
+| `npm run format` | Prettier |
+
+## Variabel lingkungan
+
+| Variabel | Fungsi |
+|---|---|
+| `VITE_PRAYER_API_BASE` | Basis API jadwal sholat (myquran v3) |
+| `VITE_QURAN_API_BASE` | Basis API Qur'an, dipakai script `seed:fetch` |
+| `VITE_DEFAULT_LOKASI_ID` | ID kota awal (hash myquran v3, bukan angka) sebelum user memilih lokasi |
+| `VITE_DEFAULT_LOKASI_NAMA` | Nama kota awal |
+
+## Cara kerja data
+
+- **Qur'an**: dibaca dari `public/data/` lalu dimasukkan ke IndexedDB saat pertama dibuka (halaman `/onboarding`).
+- **Hadis**: totalnya ± 70 MB, jadi tiap kitab diunduh sendiri saat user mengetuk "Unduh kitab".
+- **Jadwal sholat**: diambil dari API per bulan, lalu di-cache di IndexedDB per lokasi dan bulan.
+- **Audio murottal**: di-stream, jadi butuh internet.
+
+## Deploy
+
+Repo ini sudah menyertakan `vercel.json`. Impor repo ke Vercel tanpa mengubah pengaturan build. Build menjalankan `seed:fetch` terlebih dahulu, jadi butuh akses internet dan waktunya lebih lama. Output ± 85 MB karena data ikut ke `dist/`.
+
+## Batasan
+
+- **Notifikasi sholat** tepat waktu saat aplikasi terbuka atau berjalan di latar belakang. Browser tidak punya penjadwal notifikasi yang andal, jadi jika browser ditutup penuh, pengingat bisa terlambat atau tidak muncul. Untuk yang benar-benar andal, aplikasi perlu dibungkus native (Capacitor).
+- **Kompas kiblat** butuh sensor orientasi. Di iPhone, izin sensor diminta lewat tombol "Aktifkan kompas".
+- **Pilih lokasi lewat GPS** mengirim koordinat ke Nominatim (OpenStreetMap) untuk mengetahui nama kota.
+
+## Dokumentasi
+
+Spesifikasi lengkap (skema IndexedDB, routing, catatan implementasi, roadmap) ada di [`docs/ibadahku.md`](docs/ibadahku.md).
+
+## Sumber data dan lisensi
+
+| Data | Sumber |
+|---|---|
+| Jadwal sholat | [api.myquran.com](https://api.myquran.com), data Kemenag Bimas Islam |
+| Qur'an, tafsir, audio | [equran.id](https://equran.id/apidev) |
+| Hadis | [gadingnst/hadith-api](https://github.com/gadingnst/hadith-api) (MIT), teks asal tafsirq.com |
+
+Kode proyek ini berlisensi MIT. Teks Al-Qur'an, hadis, dan terjemahannya berasal dari pihak ketiga. Rujuk ketentuan masing-masing penyedia sebelum dipakai secara komersial.
