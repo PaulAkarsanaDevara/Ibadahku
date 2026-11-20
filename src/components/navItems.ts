@@ -18,27 +18,58 @@ export interface NavItem {
   desc: string;
   icon: LucideIcon;
   end?: boolean;
-  sembunyiDiTopBar?: boolean;
+  cocok?: string[];
+}
+
+export interface TabItem {
+  to: string;
+  label: string;
 }
 
 export const mainNav: NavItem[] = [
   { to: '/', label: 'Beranda', desc: 'Ringkasan hari ini', icon: Home, end: true },
-  { to: '/sholat', label: 'Sholat', desc: 'Jadwal dan hitung mundur', icon: Moon },
+  {
+    to: '/sholat',
+    label: 'Sholat',
+    desc: 'Jadwal, hitung mundur, dan arah kiblat',
+    icon: Moon,
+    cocok: ['/sholat', '/kiblat'],
+  },
   { to: '/quran', label: "Qur'an", desc: '114 surah, tafsir, audio', icon: BookOpen },
   { to: '/hadis', label: 'Hadis', desc: 'Sembilan kitab imam', icon: ScrollText },
-  { to: '/kiblat', label: 'Kiblat', desc: "Arah menuju Ka'bah", icon: Compass },
+  {
+    to: '/doa',
+    label: 'Doa',
+    desc: 'Doa harian, dzikir, dan tasbih',
+    icon: BookHeart,
+    cocok: ['/doa', '/dzikir', '/tasbih'],
+  },
 ];
 
 export const extraNav: NavItem[] = [
-  { to: '/doa', label: 'Doa', desc: 'Doa dan dzikir sehari-hari', icon: BookHeart },
-  {
-    to: '/dzikir',
-    label: 'Dzikir',
-    desc: 'Dzikir pagi dan petang',
-    icon: Sunrise,
-    sembunyiDiTopBar: true,
-  },
-  { to: '/tasbih', label: 'Tasbih', desc: 'Penghitung dzikir', icon: CircleDot },
   { to: '/bookmark', label: 'Bookmark', desc: 'Ayat, hadis, dan doa tersimpan', icon: Bookmark },
   { to: '/setting', label: 'Setelan', desc: 'Tema, lokasi, notifikasi', icon: Settings },
 ];
+
+export const pintasan: NavItem[] = [
+  { to: '/kiblat', label: 'Kiblat', desc: "Arah menuju Ka'bah", icon: Compass },
+  { to: '/dzikir', label: 'Dzikir', desc: 'Dzikir pagi dan petang', icon: Sunrise },
+  { to: '/tasbih', label: 'Tasbih', desc: 'Penghitung dzikir', icon: CircleDot },
+  extraNav[0],
+];
+
+export const tabSholat: TabItem[] = [
+  { to: '/sholat', label: 'Jadwal' },
+  { to: '/kiblat', label: 'Kiblat' },
+];
+
+export const tabDoa: TabItem[] = [
+  { to: '/doa', label: 'Doa' },
+  { to: '/dzikir', label: 'Dzikir' },
+  { to: '/tasbih', label: 'Tasbih' },
+];
+
+export function menuAktif(item: NavItem, pathname: string) {
+  if (item.end) return pathname === item.to;
+  return (item.cocok ?? [item.to]).some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}

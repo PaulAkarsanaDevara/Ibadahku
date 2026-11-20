@@ -4,13 +4,13 @@ import { ChevronRight, MapPin } from 'lucide-react';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import InstallCard from '@/components/InstallCard';
-import { extraNav, mainNav } from '@/components/navItems';
+import { mainNav, pintasan } from '@/components/navItems';
 import { getAllSurah, getLastRead, hadisPertamaSetelah, listKitabTersimpan } from '@/db/queries';
 import { useJadwal } from '@/features/prayer/useJadwal';
 import type { Hadis, KitabHadis, LastRead, Surah } from '@/types';
 import { formatHitungMundur } from '@/utils/time';
 
-const items = [...mainNav.slice(1), ...extraNav];
+const items = mainNav.slice(1);
 
 function SholatBerikutnya() {
   const { now, lokasiNama, berikutnya, error, isLoading } = useJadwal();
@@ -28,9 +28,7 @@ function SholatBerikutnya() {
           <div className="mt-1 flex items-end justify-between gap-4">
             <p className="font-display text-3xl">
               {berikutnya.label}{' '}
-              <span className="tabular-nums">
-                {format(berikutnya.at, 'HH:mm')}
-              </span>
+              <span className="tabular-nums">{format(berikutnya.at, 'HH:mm')}</span>
             </p>
             <p className="font-display text-xl tabular-nums text-brand-100">
               {formatHitungMundur(berikutnya.at.getTime() - now.getTime())}
@@ -148,7 +146,11 @@ export default function HomePage() {
               to={to}
               className="flex min-h-[64px] items-center gap-4 py-3 active:bg-stone-200/50 dark:active:bg-stone-900"
             >
-              <Icon size={22} strokeWidth={1.5} className="shrink-0 text-brand-600 dark:text-brand-300" />
+              <Icon
+                size={22}
+                strokeWidth={1.5}
+                className="shrink-0 text-brand-600 dark:text-brand-300"
+              />
               <span className="min-w-0 flex-1">
                 <span className="block text-[15px] font-medium">{label}</span>
                 <span className="block truncate text-sm text-stone-500">{desc}</span>
@@ -158,6 +160,24 @@ export default function HomePage() {
           </li>
         ))}
       </ul>
+
+      <h2 className="mb-2 mt-8 text-sm text-stone-500">Pintasan</h2>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {pintasan.map(({ to, label, icon: Icon }) => (
+          <Link
+            key={to}
+            to={to}
+            className="flex min-h-[48px] items-center gap-2.5 rounded-md border border-stone-300 px-3 text-sm active:bg-stone-200/50 dark:border-stone-700 dark:active:bg-stone-900"
+          >
+            <Icon
+              size={18}
+              strokeWidth={1.5}
+              className="shrink-0 text-brand-600 dark:text-brand-300"
+            />
+            {label}
+          </Link>
+        ))}
+      </div>
     </section>
   );
 }

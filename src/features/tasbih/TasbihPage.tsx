@@ -1,3 +1,5 @@
+import SubNav from '@/components/SubNav';
+import { tabDoa } from '@/components/navItems';
 import { useEffect, useState } from 'react';
 import { RotateCcw, Undo2, Vibrate, VibrateOff } from 'lucide-react';
 import { useAppSelector } from '@/app/hooks';
@@ -51,9 +53,10 @@ export default function TasbihPage() {
 
   return (
     <section>
+      <SubNav tabs={tabDoa} />
       <h1 className="font-display text-2xl sm:text-3xl">Tasbih</h1>
 
-      <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:px-0">
+      <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-4 pb-2 sm:mx-0 sm:flex-wrap sm:px-0">
         {PRESET.map((p) => (
           <button
             key={p.id}

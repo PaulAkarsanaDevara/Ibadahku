@@ -1,3 +1,5 @@
+import SubNav from '@/components/SubNav';
+import { tabSholat } from '@/components/navItems';
 import { useState } from 'react';
 import { Crosshair } from 'lucide-react';
 import { getPosisi, type Koordinat } from '@/services/geo';
@@ -41,6 +43,7 @@ export default function QiblaPage() {
 
   return (
     <section>
+      <SubNav tabs={tabSholat} />
       <h1 className="font-display text-2xl sm:text-3xl">Arah Kiblat</h1>
 
       {bearing === null ? (

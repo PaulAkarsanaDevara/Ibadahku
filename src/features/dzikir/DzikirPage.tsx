@@ -1,3 +1,5 @@
+import SubNav from '@/components/SubNav';
+import { tabDoa } from '@/components/navItems';
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Circle } from 'lucide-react';
 import { useAppSelector } from '@/app/hooks';
@@ -69,7 +71,9 @@ function Teks({
       <p dir="rtl" lang="ar" className="font-arab" style={{ fontSize, lineHeight: 2 }}>
         {arab}
       </p>
-      {showLatin && <p className="mt-2 text-sm italic text-brand-700 dark:text-brand-300">{latin}</p>}
+      {showLatin && (
+        <p className="mt-2 text-sm italic text-brand-700 dark:text-brand-300">{latin}</p>
+      )}
       {showTerjemah && <p className="mt-2 text-[15px] leading-relaxed">{arti}</p>}
     </>
   );
@@ -109,9 +113,11 @@ export default function DzikirPage() {
 
   return (
     <section>
+      <SubNav tabs={tabDoa} />
       <h1 className="font-display text-2xl sm:text-3xl">Dzikir Pagi dan Petang</h1>
       <p className="mt-1 text-sm text-stone-500">
-        Al-Ma&apos;tsurat karya Imam Hasan Al-Banna. Sugro adalah versi ringkas, Kubro versi lengkap.
+        Al-Ma&apos;tsurat karya Imam Hasan Al-Banna. Sugro adalah versi ringkas, Kubro versi
+        lengkap.
       </p>
 
       <div className="mt-5 flex flex-wrap gap-3">
@@ -195,7 +201,9 @@ export default function DzikirPage() {
                     <button
                       onClick={() => toggle(i)}
                       aria-pressed={done}
-                      aria-label={done ? `Batalkan selesai ${item.judul}` : `Tandai selesai ${item.judul}`}
+                      aria-label={
+                        done ? `Batalkan selesai ${item.judul}` : `Tandai selesai ${item.judul}`
+                      }
                       className={`-mr-2 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center ${
                         done ? 'text-brand-700 dark:text-brand-300' : 'text-stone-400'
                       }`}

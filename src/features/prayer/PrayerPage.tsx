@@ -1,3 +1,5 @@
+import SubNav from '@/components/SubNav';
+import { tabSholat } from '@/components/navItems';
 import { useState } from 'react';
 import { MapPin } from 'lucide-react';
 import { format } from 'date-fns';
@@ -19,6 +21,7 @@ export default function PrayerPage() {
 
   return (
     <section>
+      <SubNav tabs={tabSholat} />
       <p className="text-sm text-stone-500">{format(now, 'EEEE, d MMMM yyyy', { locale: id })}</p>
       <div className="mt-1 flex items-start justify-between gap-3">
         <h1 className="font-display text-2xl sm:text-3xl">Jadwal Sholat</h1>
