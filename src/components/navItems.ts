@@ -56,6 +56,7 @@ export const pintasan: NavItem[] = [
   { to: '/dzikir', label: 'Dzikir', desc: 'Dzikir pagi dan petang', icon: Sunrise },
   { to: '/tasbih', label: 'Tasbih', desc: 'Penghitung dzikir', icon: CircleDot },
   extraNav[0],
+  extraNav[1],
 ];
 
 export const tabSholat: TabItem[] = [

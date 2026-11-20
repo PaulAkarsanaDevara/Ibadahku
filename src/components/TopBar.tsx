@@ -1,5 +1,38 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { extraNav } from './navItems';
+import { Moon, Sun } from 'lucide-react';
+import { useAppDispatch, useAppSelector } from '@/app/hooks';
+import { setTema } from '@/features/setting/settingSlice';
+
+function useSistemGelap() {
+  const [gelap, setGelap] = useState(
+    () => window.matchMedia('(prefers-color-scheme: dark)').matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const ubah = () => setGelap(mq.matches);
+    mq.addEventListener('change', ubah);
+    return () => mq.removeEventListener('change', ubah);
+  }, []);
+  return gelap;
+}
+
+function GantiTema() {
+  const dispatch = useAppDispatch();
+  const tema = useAppSelector((s) => s.setting.tema);
+  const sistemGelap = useSistemGelap();
+  const gelap = tema === 'dark' || (tema === 'system' && sistemGelap);
+
+  return (
+    <button
+      onClick={() => dispatch(setTema(gelap ? 'light' : 'dark'))}
+      aria-label={gelap ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'}
+      className="-mr-2 flex h-12 w-12 items-center justify-center text-stone-600 active:opacity-60 dark:text-neutral-400"
+    >
+      {gelap ? <Sun size={20} strokeWidth={1.75} /> : <Moon size={20} strokeWidth={1.75} />}
+    </button>
+  );
+}
 
 export default function TopBar() {
   return (
@@ -10,18 +43,7 @@ export default function TopBar() {
       >
         Ibadahku
       </Link>
-      <div className="-mr-2 flex">
-        {extraNav.map(({ to, label, icon: Icon }) => (
-          <Link
-            key={to}
-            to={to}
-            aria-label={label}
-            className="flex h-12 w-12 items-center justify-center text-stone-600 active:opacity-60 dark:text-neutral-400"
-          >
-            <Icon size={20} strokeWidth={1.75} />
-          </Link>
-        ))}
-      </div>
+      <GantiTema />
     </header>
   );
 }
