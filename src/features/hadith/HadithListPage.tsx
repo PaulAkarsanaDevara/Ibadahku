@@ -7,6 +7,7 @@ import Sorot from '@/components/Sorot';
 import { ambilHadis, listKitabTersimpan } from '@/db/queries';
 import { unduhKitab, type FaseUnduh } from '@/db/seedHadis';
 import type { Hadis, KitabHadis } from '@/types';
+import { useSeo } from '@/lib/seo';
 import { cariKitab, type InfoKitab } from './kitab';
 
 export default function HadithListPage() {
@@ -16,6 +17,10 @@ export default function HadithListPage() {
 }
 
 function Halaman({ kitab }: { kitab: InfoKitab }) {
+  useSeo({
+    title: kitab.nama,
+    description: `Baca hadis ${kitab.nama} dengan teks Arab dan terjemah Indonesia, bisa dicari dan dibaca tanpa internet.`,
+  });
   const [info, setInfo] = useState<KitabHadis | null | undefined>(undefined);
 
   useEffect(() => {

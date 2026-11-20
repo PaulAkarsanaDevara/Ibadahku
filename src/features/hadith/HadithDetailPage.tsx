@@ -7,6 +7,7 @@ import Loader from '@/components/Loader';
 import ShareButton from '@/components/ShareButton';
 import { getHadis, hadisPertamaSetelah, hadisSebelum } from '@/db/queries';
 import { toggleBookmark } from '@/features/bookmark/bookmarkSlice';
+import { useSeo } from '@/lib/seo';
 import type { Hadis } from '@/types';
 import { cariKitab, type InfoKitab } from './kitab';
 
@@ -33,6 +34,10 @@ function Detail({ kitab, nomor }: { kitab: InfoKitab; nomor: number }) {
     s.bookmark.items.some((b) => b.tipe === 'hadis' && b.refId === refId),
   );
   const [data, setData] = useState<Data | null>(null);
+  useSeo({
+    title: `Hadis ${kitab.nama} No. ${nomor}`,
+    description: `Hadis ${kitab.nama} nomor ${nomor} dengan teks Arab dan terjemah Indonesia.`,
+  });
 
   useEffect(() => {
     let batal = false;

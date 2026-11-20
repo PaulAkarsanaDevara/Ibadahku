@@ -6,6 +6,7 @@ import EmptyState from '@/components/EmptyState';
 import Loader from '@/components/Loader';
 import ShareButton from '@/components/ShareButton';
 import { toggleBookmark } from '@/features/bookmark/bookmarkSlice';
+import { useSeo } from '@/lib/seo';
 import type { Doa } from '@/types';
 import { muatDoa } from './doaData';
 
@@ -28,6 +29,17 @@ export default function DoaDetailPage() {
       batal = true;
     };
   }, []);
+
+  const doaAktif = data?.find((d) => d.id === id);
+  useSeo(
+    doaAktif
+      ? {
+          title: doaAktif.nama,
+          description:
+            `${doaAktif.nama}: teks Arab, latin, dan artinya. ${doaAktif.indo ?? ''}`.slice(0, 160),
+        }
+      : null,
+  );
 
   if (error) return <EmptyState title="Doa belum bisa dimuat" description={error} />;
   if (!data) return <Loader />;

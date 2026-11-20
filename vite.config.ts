@@ -1,22 +1,83 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-export default defineConfig({
-  resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
-  plugins: [
-    react(),
-    VitePWA({
-      strategies: 'injectManifest',
-      srcDir: 'src',
-      filename: 'sw.ts',
-      registerType: 'autoUpdate',
-      manifest: false,
-      includeAssets: ['icons/*.png', 'icons/*.svg', 'manifest.webmanifest'],
-      injectManifest: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}', 'data/doa.json', 'data/dzikir/*.json'],
-      },
-    }),
-  ],
+const HALAMAN = ['/', '/sholat', '/kiblat', '/quran', '/hadis', '/doa', '/dzikir', '/tasbih'];
+
+function bacaJson<T>(file: string): T | null {
+  const p = path.resolve(__dirname, 'public/data', file);
+  return existsSync(p) ? (JSON.parse(readFileSync(p, 'utf8')) as T) : null;
+}
+
+function seoPlugin(situs: string): Plugin {
+  const url = (rute: string) => `${situs}${rute}`;
+  return {
+    name: 'ibadahku-seo',
+    transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', situs),
+    generateBundle() {
+      const rute = [...HALAMAN];
+      for (let i = 1; i <= 114; i++) rute.push(`/quran/${i}`);
+      bacaJson<{ id: number }[]>('doa.json')?.forEach((d) => rute.push(`/doa/${d.id}`));
+
+      const hari = new Date().toISOString().slice(0, 10);
+      const entri = rute
+        .map((r) => `  <url><loc>${url(r)}</loc><lastmod>${hari}</lastmod></url>`)
+        .join('\n');
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sitemap.xml',
+        source: `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${entri}
+</urlset>
+`,
+      });
+      this.emitFile({
+        type: 'asset',
+        fileName: 'robots.txt',
+        source: `User-agent: *
+Allow: /
+Disallow: /data/
+Disallow: /bookmark
+Disallow: /setting
+Disallow: /onboarding
+
+Sitemap: ${url('/sitemap.xml')}
+`,
+      });
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const situs = (
+    env.VITE_SITE_URL || (vercel ? `https://${vercel}` : 'https://ibadahku.vercel.app')
+  ).replace(/\/$/, '');
+  return {
+    resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
+    define: { 'import.meta.env.VITE_SITE_URL': JSON.stringify(situs) },
+    plugins: [
+      seoPlugin(situs),
+      react(),
+      VitePWA({
+        strategies: 'injectManifest',
+        srcDir: 'src',
+        filename: 'sw.ts',
+        registerType: 'autoUpdate',
+        manifest: false,
+        includeAssets: ['icons/*.png', 'icons/*.svg', 'manifest.webmanifest'],
+        injectManifest: {
+          globPatterns: [
+            '**/*.{js,css,html,svg,png,woff2,webmanifest}',
+            'data/doa.json',
+            'data/dzikir/*.json',
+          ],
+        },
+      }),
+    ],
+  };
 });

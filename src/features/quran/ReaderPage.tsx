@@ -7,6 +7,7 @@ import EmptyState from '@/components/EmptyState';
 import Loader from '@/components/Loader';
 import { getAyatBySurah, getSurah, putLastRead } from '@/db/queries';
 import { toggleBookmark } from '@/features/bookmark/bookmarkSlice';
+import { useSeo } from '@/lib/seo';
 import type { Ayat, Surah } from '@/types';
 import AudioPlayer, { useAyatAudio } from './AudioPlayer';
 import AyahItem from './AyahItem';
@@ -42,6 +43,15 @@ function ReaderData({ surahId, ayatTujuan }: { surahId: number; ayatTujuan: numb
       batal = true;
     };
   }, [surahId]);
+
+  useSeo(
+    surah
+      ? {
+          title: `Surah ${surah.namaLatin} (${surah.arti}): Teks Arab, Latin, dan Terjemah`,
+          description: `Baca Surah ${surah.namaLatin} (${surah.nama}), ${surah.arti}, ${surah.jumlahAyat} ayat, turun di ${surah.tempatTurun}. Teks Arab, latin, terjemah Indonesia, tafsir, dan audio murottal.`,
+        }
+      : null,
+  );
 
   if (!surah || !ayat) return <Loader />;
   if (ayat.length === 0) return <EmptyState title="Data surah belum tersedia" />;

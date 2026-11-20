@@ -1,13 +1,16 @@
 import { useEffect } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks';
 import NotifScheduler from '@/features/prayer/NotifScheduler';
+import { seoHalaman, useSeo } from '@/lib/seo';
 import BottomNav from './BottomNav';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
 
 export default function Layout() {
   const tema = useAppSelector((s) => s.setting.tema);
+  const { pathname } = useLocation();
+  useSeo(seoHalaman[pathname.replace(/\/$/, '') || '/'] ?? null);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');

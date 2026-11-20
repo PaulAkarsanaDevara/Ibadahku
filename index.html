@@ -4,17 +4,76 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#2f5743" />
-    <meta name="description" content="Jadwal sholat, Al-Qur'an, dan hadis. Bisa dipakai tanpa internet." />
+    <meta
+      name="description"
+      content="Jadwal sholat, Al-Qur'an digital dengan terjemah dan tafsir, hadis, doa harian, dzikir, tasbih, dan arah kiblat. Gratis dan bisa dipakai tanpa internet."
+    />
+    <meta
+      name="keywords"
+      content="jadwal sholat, jadwal imsakiyah, al quran online, quran digital, terjemah quran, tafsir quran, hadis, doa harian, dzikir pagi petang, tasbih digital, arah kiblat, murottal"
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content="Farhan" />
+    <link rel="canonical" href="%SITE_URL%/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ibadahku" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:title" content="Ibadahku: Jadwal Sholat, Al-Qur'an, Hadis, dan Doa" />
+    <meta
+      property="og:description"
+      content="Jadwal sholat, Al-Qur'an digital, hadis, doa harian, dzikir, tasbih, dan arah kiblat. Gratis dan bisa dipakai tanpa internet."
+    />
+    <meta property="og:url" content="%SITE_URL%/" />
+    <meta property="og:image" content="%SITE_URL%/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Ibadahku: Jadwal Sholat, Al-Qur'an, Hadis, dan Doa" />
+    <meta
+      name="twitter:description"
+      content="Jadwal sholat, Al-Qur'an digital, hadis, doa harian, dzikir, tasbih, dan arah kiblat. Gratis dan bisa dipakai tanpa internet."
+    />
+    <meta name="twitter:image" content="%SITE_URL%/og-image.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Ibadahku" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <title>Ibadahku</title>
+    <title>Ibadahku: Jadwal Sholat, Al-Qur'an, Hadis, dan Doa</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Ibadahku",
+        "url": "%SITE_URL%/",
+        "description": "Jadwal sholat, Al-Qur'an digital dengan terjemah dan tafsir, hadis, doa harian, dzikir, tasbih, dan arah kiblat. Bisa dipakai tanpa internet.",
+        "applicationCategory": "LifestyleApplication",
+        "operatingSystem": "Web, Android, iOS",
+        "inLanguage": "id",
+        "image": "%SITE_URL%/og-image.png",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "IDR" }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>Ibadahku: Jadwal Sholat, Al-Qur'an, Hadis, dan Doa</h1>
+      <p>
+        Aplikasi ibadah harian yang bisa dipakai tanpa internet. Aktifkan JavaScript untuk
+        menggunakannya.
+      </p>
+      <ul>
+        <li><a href="/sholat">Jadwal sholat</a></li>
+        <li><a href="/quran">Al-Qur'an 114 surah</a></li>
+        <li><a href="/hadis">Hadis sembilan kitab</a></li>
+        <li><a href="/doa">Doa harian</a></li>
+        <li><a href="/dzikir">Dzikir pagi dan petang</a></li>
+        <li><a href="/tasbih">Tasbih digital</a></li>
+        <li><a href="/kiblat">Arah kiblat</a></li>
+      </ul>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
