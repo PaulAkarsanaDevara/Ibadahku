@@ -1,0 +1,38 @@
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import Layout from '@/components/Layout';
+import ErrorBoundary from '@/components/ErrorBoundary';
+import HomePage from '@/pages/HomePage';
+import OnboardingPage from '@/pages/OnboardingPage';
+import PrayerPage from '@/features/prayer/PrayerPage';
+import SurahListPage from '@/features/quran/SurahListPage';
+import ReaderPage from '@/features/quran/ReaderPage';
+import KitabListPage from '@/features/hadith/KitabListPage';
+import HadithListPage from '@/features/hadith/HadithListPage';
+import HadithDetailPage from '@/features/hadith/HadithDetailPage';
+import QiblaPage from '@/features/qibla/QiblaPage';
+import BookmarkPage from '@/features/bookmark/BookmarkPage';
+import SettingPage from '@/features/setting/SettingPage';
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<HomePage />} />
+            <Route path="onboarding" element={<OnboardingPage />} />
+            <Route path="sholat" element={<PrayerPage />} />
+            <Route path="quran" element={<SurahListPage />} />
+            <Route path="quran/:surahId" element={<ReaderPage />} />
+            <Route path="hadis" element={<KitabListPage />} />
+            <Route path="hadis/:kitabId" element={<HadithListPage />} />
+            <Route path="hadis/:kitabId/:nomor" element={<HadithDetailPage />} />
+            <Route path="kiblat" element={<QiblaPage />} />
+            <Route path="bookmark" element={<BookmarkPage />} />
+            <Route path="setting" element={<SettingPage />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </ErrorBoundary>
+  );
+}

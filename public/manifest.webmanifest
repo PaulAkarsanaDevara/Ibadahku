@@ -1,0 +1,12 @@
+{
+  "name": "Ibadahku",
+  "short_name": "Ibadahku",
+  "description": "Jadwal sholat, Al-Qur'an, dan hadis",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f3ec",
+  "theme_color": "#2f5743",
+  "icons": [
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

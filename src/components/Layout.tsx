@@ -1,0 +1,35 @@
+import { useEffect } from 'react';
+import { Outlet } from 'react-router-dom';
+import { useAppSelector } from '@/app/hooks';
+import BottomNav from './BottomNav';
+import Sidebar from './Sidebar';
+import TopBar from './TopBar';
+
+export default function Layout() {
+  const tema = useAppSelector((s) => s.setting.tema);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () =>
+      document.documentElement.classList.toggle(
+        'dark',
+        tema === 'dark' || (tema === 'system' && mq.matches),
+      );
+    apply();
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
+  }, [tema]);
+
+  return (
+    <div className="flex min-h-dvh">
+      <Sidebar />
+      <div className="min-w-0 flex-1">
+        <TopBar />
+        <main className="mx-auto w-full max-w-3xl px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 md:pb-8 md:pt-8">
+          <Outlet />
+        </main>
+        <BottomNav />
+      </div>
+    </div>
+  );
+}
