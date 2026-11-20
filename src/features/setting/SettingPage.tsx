@@ -1,5 +1,6 @@
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import type { Tema } from '@/types';
+import NotifSettings from './NotifSettings';
 import { setTema } from './settingSlice';
 
 const opsi: { value: Tema; label: string }[] = [
@@ -32,6 +33,8 @@ export default function SettingPage() {
           </button>
         ))}
       </div>
+
+      <NotifSettings />
     </section>
   );
 }

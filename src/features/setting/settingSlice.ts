@@ -1,6 +1,8 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { config } from '@/config';
-import type { Lokasi, Tema } from '@/types';
+import type { Lokasi, Tema, WaktuSholat } from '@/types';
+
+type NotifAktif = Record<WaktuSholat, boolean>;
 
 interface SettingState {
   tema: Tema;
@@ -9,6 +11,7 @@ interface SettingState {
   fontSizeArab: number;
   showLatin: boolean;
   showTerjemah: boolean;
+  notifAktif: NotifAktif;
 }
 
 interface Tampilan {
@@ -18,6 +21,15 @@ interface Tampilan {
 }
 
 const tampilanAwal: Tampilan = { fontSizeArab: 28, showLatin: true, showTerjemah: true };
+
+const notifAwal: NotifAktif = {
+  imsak: false,
+  subuh: false,
+  dzuhur: false,
+  ashar: false,
+  maghrib: false,
+  isya: false,
+};
 
 function baca<T>(key: string): T | null {
   try {
@@ -30,12 +42,14 @@ function baca<T>(key: string): T | null {
 function muat(): SettingState {
   const lokasi = baca<Lokasi>('lokasi');
   const tampilan = baca<Tampilan>('tampilan') ?? tampilanAwal;
+  const notif = baca<Partial<NotifAktif>>('notifAktif') ?? {};
   return {
     tema: (localStorage.getItem('tema') as Tema | null) ?? 'system',
     lokasiId: lokasi?.id ?? config.defaultLokasiId,
     lokasiNama: lokasi?.lokasi ?? config.defaultLokasiNama,
     ...tampilanAwal,
     ...tampilan,
+    notifAktif: { ...notifAwal, ...notif },
   };
 }
 
@@ -74,9 +88,19 @@ const settingSlice = createSlice({
       state.showTerjemah = action.payload;
       simpanTampilan(state);
     },
+    setNotifAktif(state, action: PayloadAction<{ key: WaktuSholat; aktif: boolean }>) {
+      state.notifAktif[action.payload.key] = action.payload.aktif;
+      localStorage.setItem('notifAktif', JSON.stringify(state.notifAktif));
+    },
   },
 });
 
-export const { setTema, setLokasi, setFontSizeArab, setShowLatin, setShowTerjemah } =
-  settingSlice.actions;
+export const {
+  setTema,
+  setLokasi,
+  setFontSizeArab,
+  setShowLatin,
+  setShowTerjemah,
+  setNotifAktif,
+} = settingSlice.actions;
 export default settingSlice.reducer;

@@ -1,0 +1,66 @@
+/// <reference lib="webworker" />
+import { clientsClaim } from 'workbox-core';
+import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
+import { NavigationRoute, registerRoute } from 'workbox-routing';
+import { getDb } from './db/idb';
+
+declare const self: ServiceWorkerGlobalScope & {
+  __WB_MANIFEST: Array<string | { url: string; revision: string | null }>;
+};
+
+interface ItemNotif {
+  key: string;
+  label: string;
+  at: number;
+  body: string;
+  tag: string;
+}
+
+const JENDELA_TERLAMBAT_MS = 10 * 60 * 1000;
+
+self.skipWaiting();
+clientsClaim();
+cleanupOutdatedCaches();
+precacheAndRoute(self.__WB_MANIFEST);
+registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html')));
+
+async function cekJadwal() {
+  const db = await getDb();
+  const items = ((await db.get('setting', 'notifJadwal')) ?? []) as ItemNotif[];
+  const sekarang = Date.now();
+
+  await Promise.all(
+    items
+      .filter((i) => i.at <= sekarang && sekarang - i.at < JENDELA_TERLAMBAT_MS)
+      .map((i) =>
+        self.registration.showNotification(`Waktu ${i.label}`, {
+          body: i.body,
+          tag: i.tag,
+          icon: '/icons/icon-192.png',
+          badge: '/icons/icon-192.png',
+          data: { url: '/sholat' },
+        }),
+      ),
+  );
+}
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'CEK_JADWAL') event.waitUntil(cekJadwal());
+});
+
+(self as unknown as EventTarget).addEventListener('periodicsync', (event) => {
+  const e = event as ExtendableEvent & { tag: string };
+  if (e.tag === 'cek-sholat') e.waitUntil(cekJadwal());
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = (event.notification.data as { url?: string } | undefined)?.url ?? '/';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((daftar) => {
+      const ada = daftar[0];
+      if (ada) return ada.focus().then(() => ada.navigate(url));
+      return self.clients.openWindow(url);
+    }),
+  );
+});

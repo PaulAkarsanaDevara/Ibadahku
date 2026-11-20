@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks';
+import NotifScheduler from '@/features/prayer/NotifScheduler';
 import BottomNav from './BottomNav';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
@@ -22,6 +23,7 @@ export default function Layout() {
 
   return (
     <div className="flex min-h-dvh">
+      <NotifScheduler />
       <Sidebar />
       <div className="min-w-0 flex-1">
         <TopBar />

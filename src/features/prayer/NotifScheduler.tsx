@@ -1,0 +1,66 @@
+import { useEffect, useState } from 'react';
+import { addDays } from 'date-fns';
+import { useAppSelector } from '@/app/hooks';
+import {
+  hitungItemNotif,
+  mintaServiceWorkerCek,
+  notifDidukung,
+  simpanJadwal,
+  tampilkanNotif,
+} from '@/services/notification';
+import { ambilHari, kunciBulan } from '@/utils/time';
+import { useGetJadwalBulanQuery } from './prayerApi';
+import { useNow } from './useNow';
+
+export default function NotifScheduler() {
+  const { lokasiId, lokasiNama, notifAktif } = useAppSelector((s) => s.setting);
+  const now = useNow(60_000);
+  const [tick, setTick] = useState(0);
+
+  const adaAktif = Object.values(notifAktif).some(Boolean);
+  const besokDate = addDays(now, 1);
+  const bulanIni = kunciBulan(now);
+  const bulanBesok = kunciBulan(besokDate);
+
+  const { data } = useGetJadwalBulanQuery({ lokasiId, bulan: bulanIni }, { skip: !adaAktif });
+  const { data: dataBesok } = useGetJadwalBulanQuery(
+    { lokasiId, bulan: bulanBesok },
+    { skip: !adaAktif || bulanBesok === bulanIni },
+  );
+
+  const hariIni = ambilHari(data, now);
+  const besok = ambilHari(bulanBesok === bulanIni ? data : dataBesok, besokDate);
+
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return;
+      mintaServiceWorkerCek();
+      setTick((n) => n + 1);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, []);
+
+  useEffect(() => {
+    if (!notifDidukung() || Notification.permission !== 'granted') {
+      simpanJadwal([]);
+      return;
+    }
+    const items = hitungItemNotif(hariIni, besok, notifAktif, lokasiNama, new Date());
+    simpanJadwal(items);
+
+    const berikutnya = items[0];
+    if (!berikutnya) return;
+
+    const timer = setTimeout(
+      () => {
+        tampilkanNotif(berikutnya);
+        setTick((n) => n + 1);
+      },
+      Math.max(0, berikutnya.at - Date.now()),
+    );
+    return () => clearTimeout(timer);
+  }, [hariIni, besok, notifAktif, lokasiNama, tick]);
+
+  return null;
+}
