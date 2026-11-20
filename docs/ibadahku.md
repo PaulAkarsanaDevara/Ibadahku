@@ -53,9 +53,9 @@ Aplikasi web (PWA) jadwal sholat, Al-Qur'an, dan hadis. Offline-first — data Q
 | Jadwal sholat (alternatif global) | [api.aladhan.com](https://api.aladhan.com) | Fetch by koordinat |
 | Al-Qur'an (teks, latin, terjemah, tafsir) | [equran.id/apidev](https://equran.id/apidev) | Seed sekali ke IndexedDB |
 | Audio murottal | URL audio dari equran.id | Streaming |
-| Hadis | Dataset hadis 9 imam (JSON) | Seed sekali ke IndexedDB |
+| Hadis | [gadingnst/hadith-api](https://github.com/gadingnst/hadith-api) (MIT, 9 kitab, teks asal tafsirq.com) | Diunduh per kitab ke IndexedDB saat user meminta |
 
-Data Qur'an dan hadis **tidak** di-fetch tiap buka aplikasi. Saat first load, JSON statis di `public/data/` dibaca lalu dimasukkan ke IndexedDB. Setelah itu seluruh pembacaan murni dari lokal.
+Data Qur'an dan hadis **tidak** di-fetch tiap buka aplikasi. JSON statis di `public/data/` dibaca lalu dimasukkan ke IndexedDB, dan setelah itu pembacaan murni dari lokal. Qur'an di-seed saat onboarding. Hadis totalnya ± 70 MB, jadi tiap kitab diunduh sendiri saat user mengetuk "Unduh kitab" di halaman kitab tersebut. Jalankan `npm run seed:hadis` untuk menyiapkan file hadisnya.
 
 ## Struktur Project
 
@@ -242,7 +242,8 @@ VITE_APP_NAME=Ibadahku
 | `npm run preview` | Preview hasil build (test PWA & service worker) |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm run seed:fetch` | Ambil data Qur'an & hadis dari API, tulis ke `public/data/` |
+| `npm run seed:fetch` | Ambil data Qur'an & hadis, tulis ke `public/data/` |
+| `npm run seed:hadis` | Ambil data hadis saja |
 | `npm run format` | Prettier |
 
 > `seed:fetch` hanya dijalankan saat development untuk menyiapkan dataset statis. Jangan dijalankan di runtime browser.
@@ -269,7 +270,7 @@ VITE_APP_NAME=Ibadahku
 - [ ] List surah + reader + last read
 - [ ] Audio murottal + autoplay
 - [ ] Tafsir per ayat
-- [ ] Modul hadis (kitab, list, detail, search)
+- [x] Modul hadis (kitab, list, detail, search)
 - [ ] Bookmark gabungan + halaman setting
 - [ ] Arah kiblat
 - [ ] PWA manifest + service worker + notifikasi waktu sholat

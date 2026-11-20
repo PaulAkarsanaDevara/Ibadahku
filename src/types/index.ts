@@ -69,3 +69,17 @@ export interface Bookmark {
   catatan?: string;
   createdAt: number;
 }
+
+export interface KitabHadis {
+  id: string;
+  nama: string;
+  jumlah: number;
+}
+
+export interface Hadis {
+  id: string;
+  kitabId: string;
+  nomor: number;
+  arab: string;
+  indo: string;
+}

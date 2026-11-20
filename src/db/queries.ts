@@ -1,4 +1,4 @@
-import type { Bookmark, JadwalCache, LastRead } from '@/types';
+import type { Bookmark, Hadis, JadwalCache, LastRead } from '@/types';
 import { getDb } from './idb';
 
 export async function getJadwalCache(lokasiId: string, bulan: string) {
@@ -74,4 +74,45 @@ export async function cariAyat(kata: string, batas = 50) {
     cursor = await cursor.continue();
   }
   return { hasil, terpotong: false };
+}
+
+export const idHadis = (kitabId: string, nomor: number) =>
+  `${kitabId}:${String(nomor).padStart(5, '0')}`;
+
+export async function listKitabTersimpan() {
+  return (await getDb()).getAll('kitabHadis');
+}
+
+export async function getHadis(kitabId: string, nomor: number) {
+  return (await getDb()).get('hadis', idHadis(kitabId, nomor));
+}
+
+export async function ambilHadis(
+  kitabId: string,
+  { setelah = 0, kata = '', batas = 30 }: { setelah?: number; kata?: string; batas?: number },
+) {
+  const q = kata.trim().toLowerCase();
+  const range = IDBKeyRange.bound(idHadis(kitabId, setelah + 1), idHadis(kitabId, 99999));
+  let cursor = await (await getDb()).transaction('hadis').store.openCursor(range);
+  const items: Hadis[] = [];
+
+  while (cursor) {
+    if (!q || cursor.value.indo.toLowerCase().includes(q)) {
+      if (items.length === batas) return { items, selesai: false };
+      items.push(cursor.value);
+    }
+    cursor = await cursor.continue();
+  }
+  return { items, selesai: true };
+}
+
+export async function hadisPertamaSetelah(kitabId: string, nomor: number) {
+  const range = IDBKeyRange.bound(idHadis(kitabId, nomor), idHadis(kitabId, 99999));
+  return (await (await getDb()).getAll('hadis', range, 1))[0];
+}
+
+export async function hadisSebelum(kitabId: string, nomor: number) {
+  const range = IDBKeyRange.bound(idHadis(kitabId, 0), idHadis(kitabId, nomor - 1));
+  const cursor = await (await getDb()).transaction('hadis').store.openCursor(range, 'prev');
+  return cursor?.value;
 }

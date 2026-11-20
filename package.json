@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.sw.json",
     "seed:fetch": "node scripts/seed-fetch.mjs",
+    "seed:hadis": "node scripts/seed-fetch.mjs --only=hadis",
     "format": "prettier --write ."
   },
   "dependencies": {

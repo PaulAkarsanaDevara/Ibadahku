@@ -5,9 +5,9 @@ import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import InstallCard from '@/components/InstallCard';
 import { extraNav, mainNav } from '@/components/navItems';
-import { getAllSurah, getLastRead } from '@/db/queries';
+import { getAllSurah, getLastRead, hadisPertamaSetelah, listKitabTersimpan } from '@/db/queries';
 import { useJadwal } from '@/features/prayer/useJadwal';
-import type { LastRead, Surah } from '@/types';
+import type { Hadis, KitabHadis, LastRead, Surah } from '@/types';
 import { formatHitungMundur } from '@/utils/time';
 
 const items = [...mainNav.slice(1), ...extraNav];
@@ -89,6 +89,43 @@ function LanjutBaca() {
   );
 }
 
+function HadisHarian() {
+  const [data, setData] = useState<{ kitab: KitabHadis; hadis: Hadis } | null>(null);
+
+  useEffect(() => {
+    let batal = false;
+    (async () => {
+      const daftar = await listKitabTersimpan();
+      if (daftar.length === 0) return;
+      const d = new Date();
+      const hari = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
+      const kitab = daftar[hari % daftar.length];
+      const target = ((hari * 7919) % kitab.jumlah) + 1;
+      const hadis =
+        (await hadisPertamaSetelah(kitab.id, target)) ?? (await hadisPertamaSetelah(kitab.id, 1));
+      if (!batal && hadis) setData({ kitab, hadis });
+    })();
+    return () => {
+      batal = true;
+    };
+  }, []);
+
+  if (!data) return null;
+
+  return (
+    <Link
+      to={`/hadis/${data.kitab.id}/${data.hadis.nomor}`}
+      className="mt-3 block rounded-md border border-stone-300 px-4 py-3 active:bg-stone-200/50 dark:border-stone-700 dark:active:bg-stone-900"
+    >
+      <span className="block text-xs text-stone-500">Hadis hari ini</span>
+      <span className="mt-1 line-clamp-4 block text-[15px] leading-relaxed">{data.hadis.indo}</span>
+      <span className="mt-2 block text-xs text-brand-700 dark:text-brand-300">
+        {data.kitab.nama} No. {data.hadis.nomor}
+      </span>
+    </Link>
+  );
+}
+
 export default function HomePage() {
   return (
     <section>
@@ -100,6 +137,7 @@ export default function HomePage() {
       <div className="mt-6">
         <SholatBerikutnya />
         <LanjutBaca />
+        <HadisHarian />
         <InstallCard />
       </div>
 

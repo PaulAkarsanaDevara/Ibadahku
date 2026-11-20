@@ -1,14 +1,14 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import type { Ayat, Bookmark, JadwalCache, LastRead, Surah, Tafsir } from '@/types';
+import type { Ayat, Bookmark, Hadis, JadwalCache, KitabHadis, LastRead, Surah, Tafsir } from '@/types';
 
 interface IbadahkuDB extends DBSchema {
   surah: { key: number; value: Surah };
   ayat: { key: number; value: Ayat; indexes: { surahId: number } };
   tafsir: { key: [number, number]; value: Tafsir; indexes: { surahId: number } };
-  kitabHadis: { key: string; value: Record<string, unknown> };
+  kitabHadis: { key: string; value: KitabHadis };
   hadis: {
     key: string;
-    value: Record<string, unknown>;
+    value: Hadis;
     indexes: { kitabId: string; nomor: number };
   };
   bookmark: {
