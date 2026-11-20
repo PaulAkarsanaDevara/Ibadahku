@@ -15,7 +15,7 @@ Aplikasi web (PWA) untuk jadwal sholat, Al-Qur'an, dan hadis. Data Qur'an dan ha
 
 ## Teknologi
 
-React 18, TypeScript, Vite, Redux Toolkit (RTK Query), Tailwind CSS 3, React Router 6, `idb`, `@tanstack/react-virtual`, `vite-plugin-pwa` (Workbox), dan `date-fns`.
+React 18, TypeScript, Vite, Redux Toolkit (RTK Query), Tailwind CSS 3, React Router 6, `idb`, `@tanstack/react-virtual`, `@loadable/component` (code splitting per halaman), `vite-plugin-pwa` (Workbox), dan `date-fns`.
 
 ## Menjalankan di lokal
 

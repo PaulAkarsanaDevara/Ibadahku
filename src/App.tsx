@@ -1,22 +1,24 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { halaman } from '@/app/halaman';
 import Layout from '@/components/Layout';
 import RequireSeed from '@/components/RequireSeed';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import HomePage from '@/pages/HomePage';
-import OnboardingPage from '@/pages/OnboardingPage';
-import PrayerPage from '@/features/prayer/PrayerPage';
-import SurahListPage from '@/features/quran/SurahListPage';
-import ReaderPage from '@/features/quran/ReaderPage';
-import KitabListPage from '@/features/hadith/KitabListPage';
-import HadithListPage from '@/features/hadith/HadithListPage';
-import HadithDetailPage from '@/features/hadith/HadithDetailPage';
-import DoaListPage from '@/features/doa/DoaListPage';
-import DoaDetailPage from '@/features/doa/DoaDetailPage';
-import DzikirPage from '@/features/dzikir/DzikirPage';
-import TasbihPage from '@/features/tasbih/TasbihPage';
-import QiblaPage from '@/features/qibla/QiblaPage';
-import BookmarkPage from '@/features/bookmark/BookmarkPage';
-import SettingPage from '@/features/setting/SettingPage';
+
+const OnboardingPage = halaman(() => import('@/pages/OnboardingPage'));
+const PrayerPage = halaman(() => import('@/features/prayer/PrayerPage'));
+const SurahListPage = halaman(() => import('@/features/quran/SurahListPage'));
+const ReaderPage = halaman(() => import('@/features/quran/ReaderPage'));
+const KitabListPage = halaman(() => import('@/features/hadith/KitabListPage'));
+const HadithListPage = halaman(() => import('@/features/hadith/HadithListPage'));
+const HadithDetailPage = halaman(() => import('@/features/hadith/HadithDetailPage'));
+const DoaListPage = halaman(() => import('@/features/doa/DoaListPage'));
+const DoaDetailPage = halaman(() => import('@/features/doa/DoaDetailPage'));
+const DzikirPage = halaman(() => import('@/features/dzikir/DzikirPage'));
+const TasbihPage = halaman(() => import('@/features/tasbih/TasbihPage'));
+const QiblaPage = halaman(() => import('@/features/qibla/QiblaPage'));
+const BookmarkPage = halaman(() => import('@/features/bookmark/BookmarkPage'));
+const SettingPage = halaman(() => import('@/features/setting/SettingPage'));
 
 export default function App() {
   return (
