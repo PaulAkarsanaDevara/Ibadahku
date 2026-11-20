@@ -223,12 +223,9 @@ Buka `http://localhost:5173`.
 
 ```env
 VITE_PRAYER_API_BASE=https://api.myquran.com/v3
-VITE_PRAYER_API_FALLBACK=https://api.aladhan.com/v1
 VITE_QURAN_API_BASE=https://equran.id/api/v2
 VITE_DEFAULT_LOKASI_ID=58a2fc6ed39fd083f55d4182bf88826d
 VITE_DEFAULT_LOKASI_NAMA=KOTA JAKARTA
-VITE_TIMEZONE=Asia/Jakarta
-VITE_APP_NAME=Ibadahku
 ```
 
 `VITE_DEFAULT_LOKASI_ID` dipakai kalau user menolak izin lokasi dan belum memilih kota.
