@@ -12,6 +12,7 @@ import HadithListPage from '@/features/hadith/HadithListPage';
 import HadithDetailPage from '@/features/hadith/HadithDetailPage';
 import DoaListPage from '@/features/doa/DoaListPage';
 import DoaDetailPage from '@/features/doa/DoaDetailPage';
+import TasbihPage from '@/features/tasbih/TasbihPage';
 import QiblaPage from '@/features/qibla/QiblaPage';
 import BookmarkPage from '@/features/bookmark/BookmarkPage';
 import SettingPage from '@/features/setting/SettingPage';
@@ -34,6 +35,7 @@ export default function App() {
             <Route path="hadis/:kitabId/:nomor" element={<HadithDetailPage />} />
             <Route path="doa" element={<DoaListPage />} />
             <Route path="doa/:id" element={<DoaDetailPage />} />
+            <Route path="tasbih" element={<TasbihPage />} />
             <Route path="kiblat" element={<QiblaPage />} />
             <Route path="bookmark" element={<BookmarkPage />} />
             <Route path="setting" element={<SettingPage />} />
