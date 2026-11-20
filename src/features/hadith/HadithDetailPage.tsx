@@ -111,7 +111,7 @@ function Detail({ kitab, nomor }: { kitab: InfoKitab; nomor: number }) {
         {hadis.arab}
       </p>
 
-      <p className="mt-5 whitespace-pre-line border-t border-stone-300/70 pt-5 text-[15px] leading-relaxed dark:border-stone-800">
+      <p className="mt-5 whitespace-pre-line border-t border-stone-300/70 pt-5 text-[15px] leading-relaxed dark:border-neutral-800">
         {hadis.indo}
       </p>
 

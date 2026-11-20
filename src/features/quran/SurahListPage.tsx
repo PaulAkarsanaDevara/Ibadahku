@@ -61,7 +61,7 @@ export default function SurahListPage() {
       {terakhir && lastRead && !kata && (
         <Link
           to={`/quran/${terakhir.id}?ayat=${lastRead.nomorAyat}`}
-          className="mt-5 flex min-h-[64px] items-center justify-between rounded-md bg-brand-700 px-4 text-white dark:bg-stone-800"
+          className="mt-5 flex min-h-[64px] items-center justify-between rounded-md bg-brand-700 px-4 text-white dark:bg-neutral-900"
         >
           <span>
             <span className="block text-xs text-brand-100">Lanjut membaca</span>
@@ -75,7 +75,7 @@ export default function SurahListPage() {
         </Link>
       )}
 
-      <label className="mt-5 flex min-h-[44px] items-center gap-2 rounded-md border border-stone-300 px-3 dark:border-stone-700">
+      <label className="mt-5 flex min-h-[44px] items-center gap-2 rounded-md border border-stone-300 px-3 dark:border-neutral-700">
         <Search size={18} className="text-stone-400" />
         <input
           type="search"
@@ -89,7 +89,7 @@ export default function SurahListPage() {
       {!tampil && <Loader />}
 
       {tampil && tampil.length > 0 && (
-        <ul className="mt-4 divide-y divide-stone-300/70 border-y border-stone-300/70 dark:divide-stone-800 dark:border-stone-800">
+        <ul className="mt-4 divide-y divide-stone-300/70 border-y border-stone-300/70 dark:divide-neutral-800 dark:border-neutral-800">
           {tampil.map((s) => (
             <li key={s.id}>
               <Link
@@ -128,7 +128,7 @@ export default function SurahListPage() {
                   ? `Menampilkan ${BATAS_HASIL} hasil pertama, persempit kata kunci untuk hasil lebih tepat.`
                   : `${hasilAyat.hasil.length} ayat ditemukan.`}
               </p>
-              <ul className="mt-3 divide-y divide-stone-300/70 border-y border-stone-300/70 dark:divide-stone-800 dark:border-stone-800">
+              <ul className="mt-3 divide-y divide-stone-300/70 border-y border-stone-300/70 dark:divide-neutral-800 dark:border-neutral-800">
                 {hasilAyat.hasil.map((h) => (
                   <li key={`${h.surahId}:${h.nomorAyat}`}>
                     <Link

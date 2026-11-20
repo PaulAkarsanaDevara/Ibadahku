@@ -7,7 +7,7 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Navigasi utama"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-stone-300/70 bg-paper pb-[env(safe-area-inset-bottom)] md:hidden dark:border-stone-800 dark:bg-night"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-stone-300/70 bg-paper pb-[env(safe-area-inset-bottom)] md:hidden dark:border-neutral-800 dark:bg-night"
     >
       <ul className="flex">
         {mainNav.map((item) => {

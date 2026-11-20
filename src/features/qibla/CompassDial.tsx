@@ -35,7 +35,7 @@ export default function CompassDial({ bearing, heading, searah }: Props) {
           r="82"
           fill="none"
           strokeWidth="1"
-          className="stroke-stone-400 dark:stroke-stone-600"
+          className="stroke-stone-400 dark:stroke-neutral-600"
         />
         {Array.from({ length: 36 }, (_, i) => i * 10).map((s) => (
           <line
@@ -45,7 +45,7 @@ export default function CompassDial({ bearing, heading, searah }: Props) {
             x2="100"
             y2={s % 90 === 0 ? 28 : 23}
             strokeWidth="1"
-            className="stroke-stone-400 dark:stroke-stone-600"
+            className="stroke-stone-400 dark:stroke-neutral-600"
             transform={`rotate(${s} 100 100)`}
           />
         ))}

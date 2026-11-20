@@ -39,7 +39,7 @@ export default function OnboardingPage() {
         aria-valuenow={persen}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="mt-8 h-1.5 overflow-hidden rounded-full bg-stone-300/70 dark:bg-stone-800"
+        className="mt-8 h-1.5 overflow-hidden rounded-full bg-stone-300/70 dark:bg-neutral-900"
       >
         <div className="h-full bg-brand-600 transition-[width]" style={{ width: `${persen}%` }} />
       </div>

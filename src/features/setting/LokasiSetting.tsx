@@ -14,7 +14,7 @@ export default function LokasiSetting() {
       <h2 className="mb-2 mt-8 text-sm text-stone-500">Lokasi</h2>
       <button
         onClick={() => setBuka(true)}
-        className="flex min-h-[52px] w-full items-center gap-3 border-y border-stone-300/70 text-left active:bg-stone-200/50 dark:border-stone-800 dark:active:bg-stone-900"
+        className="flex min-h-[52px] w-full items-center gap-3 border-y border-stone-300/70 text-left active:bg-stone-200/50 dark:border-neutral-800 dark:active:bg-stone-900"
       >
         <MapPin size={20} strokeWidth={1.5} className="shrink-0 text-brand-600 dark:text-brand-300" />
         <span className="min-w-0 flex-1">

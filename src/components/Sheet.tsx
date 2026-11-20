@@ -25,7 +25,7 @@ export default function Sheet({ judul, onTutup, children }: Props) {
         onClick={(e) => e.stopPropagation()}
         className="flex max-h-[85dvh] w-full flex-col rounded-t-xl bg-paper pb-[env(safe-area-inset-bottom)] sm:max-w-xl sm:rounded-xl dark:bg-night"
       >
-        <div className="flex items-center justify-between border-b border-stone-300/70 px-4 dark:border-stone-800">
+        <div className="flex items-center justify-between border-b border-stone-300/70 px-4 dark:border-neutral-800">
           <h2 className="py-3 font-display text-lg">{judul}</h2>
           <button
             onClick={onTutup}

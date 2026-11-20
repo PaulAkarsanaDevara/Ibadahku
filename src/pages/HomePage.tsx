@@ -18,7 +18,7 @@ function SholatBerikutnya() {
   return (
     <Link
       to="/sholat"
-      className="block rounded-md bg-brand-700 px-5 py-5 text-white active:opacity-90 dark:bg-stone-800"
+      className="block rounded-md bg-brand-700 px-5 py-5 text-white active:opacity-90 dark:bg-neutral-900"
     >
       {berikutnya ? (
         <>
@@ -72,7 +72,7 @@ function LanjutBaca() {
   return (
     <Link
       to={`/quran/${surah.id}?ayat=${lastRead.nomorAyat}`}
-      className="mt-3 flex min-h-[64px] items-center justify-between rounded-md border border-stone-300 px-4 active:bg-stone-200/50 dark:border-stone-700 dark:active:bg-stone-900"
+      className="mt-3 flex min-h-[64px] items-center justify-between rounded-md border border-stone-300 px-4 active:bg-stone-200/50 dark:border-neutral-700 dark:active:bg-stone-900"
     >
       <span>
         <span className="block text-xs text-stone-500">Lanjut membaca</span>
@@ -113,7 +113,7 @@ function HadisHarian() {
   return (
     <Link
       to={`/hadis/${data.kitab.id}/${data.hadis.nomor}`}
-      className="mt-3 block rounded-md border border-stone-300 px-4 py-3 active:bg-stone-200/50 dark:border-stone-700 dark:active:bg-stone-900"
+      className="mt-3 block rounded-md border border-stone-300 px-4 py-3 active:bg-stone-200/50 dark:border-neutral-700 dark:active:bg-stone-900"
     >
       <span className="block text-xs text-stone-500">Hadis hari ini</span>
       <span className="mt-1 line-clamp-4 block text-[15px] leading-relaxed">{data.hadis.indo}</span>
@@ -139,7 +139,7 @@ export default function HomePage() {
         <InstallCard />
       </div>
 
-      <ul className="mt-8 divide-y divide-stone-300/70 border-y border-stone-300/70 dark:divide-stone-800 dark:border-stone-800">
+      <ul className="mt-8 divide-y divide-stone-300/70 border-y border-stone-300/70 dark:divide-neutral-800 dark:border-neutral-800">
         {items.map(({ to, label, desc, icon: Icon }) => (
           <li key={to}>
             <Link
@@ -167,7 +167,7 @@ export default function HomePage() {
           <Link
             key={to}
             to={to}
-            className="flex min-h-[48px] items-center gap-2.5 rounded-md border border-stone-300 px-3 text-sm active:bg-stone-200/50 dark:border-stone-700 dark:active:bg-stone-900"
+            className="flex min-h-[48px] items-center gap-2.5 rounded-md border border-stone-300 px-3 text-sm active:bg-stone-200/50 dark:border-neutral-700 dark:active:bg-stone-900"
           >
             <Icon
               size={18}

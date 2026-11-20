@@ -16,7 +16,7 @@ export default function InstallCard() {
   };
 
   return (
-    <div className="mt-3 flex items-center gap-3 rounded-md border border-stone-300 py-2 pl-4 pr-1 dark:border-stone-700">
+    <div className="mt-3 flex items-center gap-3 rounded-md border border-stone-300 py-2 pl-4 pr-1 dark:border-neutral-700">
       <Download size={20} strokeWidth={1.5} className="shrink-0 text-brand-600 dark:text-brand-300" />
       <p className="min-w-0 flex-1 text-sm">
         {bisaPasang ? (

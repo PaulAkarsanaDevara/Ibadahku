@@ -144,7 +144,7 @@ function Reader({ surah, ayat, ayatTujuan, tampilan }: ReaderProps) {
         <ChevronLeft size={16} /> Daftar surah
       </Link>
 
-      <header className="border-b border-stone-300/70 pb-5 text-center dark:border-stone-800">
+      <header className="border-b border-stone-300/70 pb-5 text-center dark:border-neutral-800">
         <p className="font-arab text-4xl text-brand-700 dark:text-brand-300" dir="rtl">
           {surah.nama}
         </p>

@@ -24,7 +24,7 @@ function Toggle({
       className={`min-h-[40px] rounded-md border px-3 text-sm ${
         aktif
           ? 'border-brand-600 bg-brand-600 text-white'
-          : 'border-stone-300 text-stone-600 dark:border-stone-700 dark:text-stone-300'
+          : 'border-stone-300 text-stone-600 dark:border-neutral-700 dark:text-neutral-300'
       }`}
     >
       {label}
@@ -38,7 +38,7 @@ export default function ReaderSettings({ tanpaQari = false }: { tanpaQari?: bool
 
   return (
     <div className="flex flex-wrap items-center gap-2 py-3">
-      <div className="flex items-center rounded-md border border-stone-300 dark:border-stone-700">
+      <div className="flex items-center rounded-md border border-stone-300 dark:border-neutral-700">
         <button
           aria-label="Perkecil huruf Arab"
           onClick={() => dispatch(setFontSizeArab(fontSizeArab - 2))}
@@ -62,7 +62,7 @@ export default function ReaderSettings({ tanpaQari = false }: { tanpaQari?: bool
           aria-label="Qari murottal"
           value={qariId}
           onChange={(e) => dispatch(setQari(e.target.value))}
-          className="min-h-[40px] max-w-full rounded-md border border-stone-300 bg-transparent px-2 text-sm dark:border-stone-700"
+          className="min-h-[40px] max-w-full rounded-md border border-stone-300 bg-transparent px-2 text-sm dark:border-neutral-700"
         >
           {QARI.map((q) => (
             <option key={q.id} value={q.id} className="text-ink">

@@ -108,7 +108,7 @@ export default function AudioPlayer({ audio, audioRef, ayat, namaSurah, qariId }
         onError={audio.onError}
       />
       {aktif && (
-        <div className="fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom))] z-30 border-t border-stone-300/70 bg-paper md:bottom-0 md:left-56 lg:left-60 dark:border-stone-800 dark:bg-night">
+        <div className="fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom))] z-30 border-t border-stone-300/70 bg-paper md:bottom-0 md:left-56 lg:left-60 dark:border-neutral-800 dark:bg-night">
           <div className="mx-auto flex max-w-3xl items-center gap-1 px-3 sm:px-6">
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">

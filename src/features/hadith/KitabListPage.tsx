@@ -19,7 +19,7 @@ export default function KitabListPage() {
         Kitab diunduh satu per satu ke perangkat, lalu bisa dibaca tanpa internet.
       </p>
 
-      <ul className="mt-6 divide-y divide-stone-300/70 border-y border-stone-300/70 dark:divide-stone-800 dark:border-stone-800">
+      <ul className="mt-6 divide-y divide-stone-300/70 border-y border-stone-300/70 dark:divide-neutral-800 dark:border-neutral-800">
         {KITAB.map((k) => {
           const info = tersimpan?.get(k.id);
           return (

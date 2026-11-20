@@ -20,14 +20,14 @@ export default function SettingPage() {
       <h1 className="font-display text-2xl sm:text-3xl">Setelan</h1>
 
       <h2 className="mb-2 mt-6 text-sm text-stone-500">Tema</h2>
-      <div className="inline-flex w-full overflow-hidden rounded-md border border-stone-300 sm:w-auto dark:border-stone-700">
+      <div className="inline-flex w-full overflow-hidden rounded-md border border-stone-300 sm:w-auto dark:border-neutral-700">
         {opsi.map((o) => (
           <button
             key={o.value}
             onClick={() => dispatch(setTema(o.value))}
             aria-pressed={tema === o.value}
             className={`min-h-[44px] flex-1 px-5 text-sm sm:flex-none ${
-              tema === o.value ? 'bg-brand-600 text-white' : 'text-stone-600 dark:text-stone-300'
+              tema === o.value ? 'bg-brand-600 text-white' : 'text-stone-600 dark:text-neutral-300'
             }`}
           >
             {o.label}

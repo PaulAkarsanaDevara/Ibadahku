@@ -8,7 +8,7 @@ html {
 }
 
 body {
-  @apply bg-paper text-ink antialiased dark:bg-night dark:text-stone-200;
+  @apply bg-paper text-ink antialiased dark:bg-night dark:text-neutral-300;
   overscroll-behavior-y: none;
 }
 

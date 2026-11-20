@@ -74,7 +74,7 @@ function Unduh({ kitab, onSelesai }: { kitab: InfoKitab; onSelesai: (k: KitabHad
           <div
             role="progressbar"
             aria-valuenow={progress.fase === 'simpan' ? progress.persen : undefined}
-            className="h-1.5 overflow-hidden rounded-full bg-stone-300/70 dark:bg-stone-800"
+            className="h-1.5 overflow-hidden rounded-full bg-stone-300/70 dark:bg-neutral-900"
           >
             <div
               className={`h-full bg-brand-600 transition-[width] ${
@@ -118,7 +118,7 @@ function Daftar({ kitab, jumlah }: { kitab: InfoKitab; jumlah: number }) {
     <>
       <p className="mt-1 text-sm text-stone-500">{jumlah.toLocaleString('id-ID')} hadis</p>
 
-      <label className="mt-5 flex min-h-[44px] items-center gap-2 rounded-md border border-stone-300 px-3 dark:border-stone-700">
+      <label className="mt-5 flex min-h-[44px] items-center gap-2 rounded-md border border-stone-300 px-3 dark:border-neutral-700">
         <Search size={18} className="text-stone-400" />
         <input
           type="search"
@@ -132,7 +132,7 @@ function Daftar({ kitab, jumlah }: { kitab: InfoKitab; jumlah: number }) {
       {nomor !== null && (
         <Link
           to={`/hadis/${kitab.id}/${nomor}`}
-          className="mt-3 flex min-h-[48px] items-center rounded-md bg-brand-700 px-4 text-sm text-white dark:bg-stone-800"
+          className="mt-3 flex min-h-[48px] items-center rounded-md bg-brand-700 px-4 text-sm text-white dark:bg-neutral-900"
         >
           Buka hadis nomor {nomor}
         </Link>
@@ -191,7 +191,7 @@ function Hasil({ kitab, kata }: { kitab: InfoKitab; kata: string }) {
         <p className="mt-6 text-sm text-stone-500">Tidak ada hadis yang cocok.</p>
       )}
 
-      <ul className="mt-4 divide-y divide-stone-300/70 border-y border-stone-300/70 empty:hidden dark:divide-stone-800 dark:border-stone-800">
+      <ul className="mt-4 divide-y divide-stone-300/70 border-y border-stone-300/70 empty:hidden dark:divide-neutral-800 dark:border-neutral-800">
         {items.map((h) => (
           <li key={h.id}>
             <Link

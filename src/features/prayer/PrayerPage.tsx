@@ -49,7 +49,7 @@ export default function PrayerPage() {
           <CountdownCard berikutnya={berikutnya} now={now} />
 
           {hariIni && (
-            <ul className="divide-y divide-stone-300/70 border-y border-stone-300/70 dark:divide-stone-800 dark:border-stone-800">
+            <ul className="divide-y divide-stone-300/70 border-y border-stone-300/70 dark:divide-neutral-800 dark:border-neutral-800">
               {WAKTU_TAMPIL.map((w) => {
                 const aktif = berikutnya?.key === w.key && !berikutnya.besok;
                 return (

@@ -69,7 +69,7 @@ export default function DoaListPage() {
 
       {data && (
         <>
-          <label className="mt-5 flex min-h-[44px] items-center gap-2 rounded-md border border-stone-300 px-3 dark:border-stone-700">
+          <label className="mt-5 flex min-h-[44px] items-center gap-2 rounded-md border border-stone-300 px-3 dark:border-neutral-700">
             <Search size={18} className="text-stone-400" />
             <input
               type="search"
@@ -84,7 +84,7 @@ export default function DoaListPage() {
             aria-label="Kategori doa"
             value={grup}
             onChange={(e) => setGrup(e.target.value)}
-            className="mt-3 min-h-[44px] w-full rounded-md border border-stone-300 bg-transparent px-3 text-sm dark:border-stone-700"
+            className="mt-3 min-h-[44px] w-full rounded-md border border-stone-300 bg-transparent px-3 text-sm dark:border-neutral-700"
           >
             <option value="" className="text-ink">
               Semua kategori
@@ -101,7 +101,7 @@ export default function DoaListPage() {
           {perGrup.map(([nama, doa]) => (
             <Fragment key={nama}>
               <h2 className="mb-1 mt-7 font-display text-lg">{nama}</h2>
-              <ul className="divide-y divide-stone-300/70 border-y border-stone-300/70 dark:divide-stone-800 dark:border-stone-800">
+              <ul className="divide-y divide-stone-300/70 border-y border-stone-300/70 dark:divide-neutral-800 dark:border-neutral-800">
                 {doa.map((d) => (
                   <li key={d.id}>
                     <Link

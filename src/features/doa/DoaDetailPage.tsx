@@ -94,11 +94,11 @@ export default function DoaDetailPage() {
       {doa.indo && <p className="mt-3 text-[15px] leading-relaxed">{doa.indo}</p>}
 
       {doa.tentang && (
-        <details className="mt-6 border-t border-stone-300/70 pt-4 dark:border-stone-800">
+        <details className="mt-6 border-t border-stone-300/70 pt-4 dark:border-neutral-800">
           <summary className="min-h-[44px] cursor-pointer text-sm text-stone-500">
             Keterangan dan sumber
           </summary>
-          <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-stone-600 dark:text-stone-400">
+          <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-stone-600 dark:text-neutral-400">
             {doa.tentang}
           </p>
         </details>

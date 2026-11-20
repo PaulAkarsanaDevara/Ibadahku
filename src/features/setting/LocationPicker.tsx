@@ -84,7 +84,7 @@ export default function LocationPicker({ onPilih, onTutup }: Props) {
             <Crosshair size={18} strokeWidth={1.75} />
             Gunakan lokasi saya
           </button>
-          <label className="flex min-h-[44px] items-center gap-2 rounded-md border border-stone-300 px-3 dark:border-stone-700">
+          <label className="flex min-h-[44px] items-center gap-2 rounded-md border border-stone-300 px-3 dark:border-neutral-700">
             <Search size={18} className="text-stone-400" />
             <input
               autoFocus
@@ -96,7 +96,7 @@ export default function LocationPicker({ onPilih, onTutup }: Props) {
           </label>
         </div>
 
-        <ul className="min-h-[120px] flex-1 overflow-y-auto border-t border-stone-300/70 dark:border-stone-800">
+        <ul className="min-h-[120px] flex-1 overflow-y-auto border-t border-stone-300/70 dark:border-neutral-800">
           {memuat && <li className="p-4 text-sm text-stone-500">Memuat…</li>}
           {!memuat && pesan && <li className="p-4 text-sm text-stone-500">{pesan}</li>}
           {(kata.trim().length >= 3 ? hasil : []).map((l) => (

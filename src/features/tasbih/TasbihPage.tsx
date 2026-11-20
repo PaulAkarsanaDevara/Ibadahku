@@ -65,7 +65,7 @@ export default function TasbihPage() {
             className={`min-h-[40px] shrink-0 rounded-full border px-4 text-sm ${
               p.id === t.preset.id
                 ? 'border-brand-600 bg-brand-600 text-white'
-                : 'border-stone-300 text-stone-600 dark:border-stone-700 dark:text-stone-300'
+                : 'border-stone-300 text-stone-600 dark:border-neutral-700 dark:text-neutral-300'
             }`}
           >
             {p.nama.length > 18 ? `${p.nama.slice(0, 16)}…` : p.nama}
@@ -95,7 +95,7 @@ export default function TasbihPage() {
               r="46"
               fill="none"
               strokeWidth="3"
-              className="stroke-stone-300/70 dark:stroke-stone-800"
+              className="stroke-stone-300/70 dark:stroke-neutral-800"
             />
             <circle
               cx="50"
@@ -134,7 +134,7 @@ export default function TasbihPage() {
             className={`min-h-[40px] min-w-[52px] rounded-md border px-3 text-sm ${
               t.target === o
                 ? 'border-brand-600 bg-brand-600 text-white'
-                : 'border-stone-300 text-stone-600 dark:border-stone-700 dark:text-stone-300'
+                : 'border-stone-300 text-stone-600 dark:border-neutral-700 dark:text-neutral-300'
             }`}
           >
             {o === 0 ? '∞' : o}
@@ -146,7 +146,7 @@ export default function TasbihPage() {
         <button
           onClick={t.kurang}
           disabled={t.hitung === 0}
-          className="flex min-h-[44px] items-center gap-2 rounded-md border border-stone-300 px-4 text-sm disabled:opacity-40 dark:border-stone-700"
+          className="flex min-h-[44px] items-center gap-2 rounded-md border border-stone-300 px-4 text-sm disabled:opacity-40 dark:border-neutral-700"
         >
           <Undo2 size={16} strokeWidth={1.75} /> Kurangi
         </button>
@@ -161,7 +161,7 @@ export default function TasbihPage() {
           className={`flex min-h-[44px] items-center gap-2 rounded-md border px-4 text-sm disabled:opacity-40 ${
             konfirmasi
               ? 'border-red-700 bg-red-700 text-white'
-              : 'border-stone-300 dark:border-stone-700'
+              : 'border-stone-300 dark:border-neutral-700'
           }`}
         >
           <RotateCcw size={16} strokeWidth={1.75} />
@@ -171,7 +171,7 @@ export default function TasbihPage() {
           onClick={t.toggleGetar}
           aria-pressed={t.getar}
           aria-label={t.getar ? 'Matikan getar' : 'Aktifkan getar'}
-          className="flex h-11 w-11 items-center justify-center rounded-md border border-stone-300 dark:border-stone-700"
+          className="flex h-11 w-11 items-center justify-center rounded-md border border-stone-300 dark:border-neutral-700"
         >
           {t.getar ? (
             <Vibrate size={18} strokeWidth={1.75} />

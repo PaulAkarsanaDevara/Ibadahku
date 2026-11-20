@@ -40,7 +40,7 @@ function CatatanSheet({ bookmark, onTutup }: { bookmark: Bookmark; onTutup: () =
         maxLength={BATAS_CATATAN}
         rows={6}
         placeholder="Tulis catatan pribadi, misalnya alasan menandai atau pelajaran yang diambil"
-        className="w-full resize-none rounded-md border border-stone-300 bg-transparent p-3 text-base leading-relaxed outline-none focus:border-brand-600 dark:border-stone-700"
+        className="w-full resize-none rounded-md border border-stone-300 bg-transparent p-3 text-base leading-relaxed outline-none focus:border-brand-600 dark:border-neutral-700"
       />
       <div className="mt-1 text-right text-xs tabular-nums text-stone-500">
         {teks.length}/{BATAS_CATATAN}
@@ -48,7 +48,7 @@ function CatatanSheet({ bookmark, onTutup }: { bookmark: Bookmark; onTutup: () =
       <div className="mt-3 flex justify-end gap-2">
         <button
           onClick={onTutup}
-          className="min-h-[44px] rounded-md border border-stone-300 px-5 text-sm dark:border-stone-700"
+          className="min-h-[44px] rounded-md border border-stone-300 px-5 text-sm dark:border-neutral-700"
         >
           Batal
         </button>
@@ -80,7 +80,7 @@ export default function BookmarkPage() {
         />
       )}
 
-      <ul className="mt-6 divide-y divide-stone-300/70 border-y border-stone-300/70 empty:hidden dark:divide-stone-800 dark:border-stone-800">
+      <ul className="mt-6 divide-y divide-stone-300/70 border-y border-stone-300/70 empty:hidden dark:divide-neutral-800 dark:border-neutral-800">
         {items.map((b) => (
           <li key={b.id} className="flex items-start">
             <Link to={tautan(b)} className="min-h-[64px] min-w-0 flex-1 py-3 active:opacity-60">
@@ -94,7 +94,7 @@ export default function BookmarkPage() {
                 })}
               </span>
               {b.catatan && (
-                <span className="mt-1.5 line-clamp-3 block whitespace-pre-line border-l-2 border-brand-300 pl-3 text-sm italic text-stone-600 dark:border-brand-700 dark:text-stone-400">
+                <span className="mt-1.5 line-clamp-3 block whitespace-pre-line border-l-2 border-brand-300 pl-3 text-sm italic text-stone-600 dark:border-brand-700 dark:text-neutral-400">
                   {b.catatan}
                 </span>
               )}

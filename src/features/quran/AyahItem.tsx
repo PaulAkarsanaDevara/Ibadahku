@@ -39,12 +39,12 @@ function AyahItem({
 
   return (
     <article
-      className={`border-b border-stone-300/70 py-4 dark:border-stone-800 ${
-        aktif ? 'bg-brand-50 dark:bg-stone-800/40' : ''
+      className={`border-b border-stone-300/70 py-4 dark:border-neutral-800 ${
+        aktif ? 'bg-brand-50 dark:bg-neutral-900/60' : ''
       }`}
     >
       <div className="mb-2 flex items-center justify-between">
-        <span className="flex h-7 w-7 items-center justify-center rounded-full border border-stone-300 text-xs tabular-nums text-stone-500 dark:border-stone-700">
+        <span className="flex h-7 w-7 items-center justify-center rounded-full border border-stone-300 text-xs tabular-nums text-stone-500 dark:border-neutral-700">
           {n}
         </span>
         <div className="flex">

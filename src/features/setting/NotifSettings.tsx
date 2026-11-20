@@ -21,7 +21,7 @@ function Switch({
       aria-label={label}
       onClick={() => onChange(!aktif)}
       className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
-        aktif ? 'bg-brand-600' : 'bg-stone-300 dark:bg-stone-700'
+        aktif ? 'bg-brand-600' : 'bg-stone-300 dark:bg-neutral-700'
       }`}
     >
       <span
@@ -66,7 +66,7 @@ export default function NotifSettings() {
       )}
 
       {izin !== 'tidak-didukung' && (
-        <ul className="divide-y divide-stone-300/70 border-y border-stone-300/70 dark:divide-stone-800 dark:border-stone-800">
+        <ul className="divide-y divide-stone-300/70 border-y border-stone-300/70 dark:divide-neutral-800 dark:border-neutral-800">
           {WAKTU_TAMPIL.map((w) => (
             <li key={w.key} className="flex min-h-[52px] items-center justify-between">
               <span>{w.label}</span>

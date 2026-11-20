@@ -33,7 +33,7 @@ function Pilihan<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className="inline-flex overflow-hidden rounded-md border border-stone-300 dark:border-stone-700"
+      className="inline-flex overflow-hidden rounded-md border border-stone-300 dark:border-neutral-700"
     >
       {opsi.map((o) => (
         <button
@@ -41,7 +41,7 @@ function Pilihan<T extends string>({
           onClick={() => onChange(o.value)}
           aria-pressed={nilai === o.value}
           className={`min-h-[44px] px-5 text-sm ${
-            nilai === o.value ? 'bg-brand-600 text-white' : 'text-stone-600 dark:text-stone-300'
+            nilai === o.value ? 'bg-brand-600 text-white' : 'text-stone-600 dark:text-neutral-300'
           }`}
         >
           {o.label}
@@ -172,7 +172,7 @@ export default function DzikirPage() {
               role="progressbar"
               aria-valuenow={selesai.size}
               aria-valuemax={paket.item.length}
-              className="h-1.5 overflow-hidden rounded-full bg-stone-300/70 dark:bg-stone-800"
+              className="h-1.5 overflow-hidden rounded-full bg-stone-300/70 dark:bg-neutral-900"
             >
               <div
                 className="h-full bg-brand-600 transition-[width]"
@@ -187,7 +187,7 @@ export default function DzikirPage() {
               return (
                 <li
                   key={i}
-                  className={`border-b border-stone-300/70 py-5 dark:border-stone-800 ${
+                  className={`border-b border-stone-300/70 py-5 dark:border-neutral-800 ${
                     done ? 'opacity-60' : ''
                   }`}
                 >
