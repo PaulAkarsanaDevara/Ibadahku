@@ -3,18 +3,39 @@ import { Link } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import EmptyState from '@/components/EmptyState';
 import Loader from '@/components/Loader';
-import { getAllSurah, getLastRead } from '@/db/queries';
+import Sorot from '@/components/Sorot';
+import { cariAyat, getAllSurah, getLastRead, type HasilCariAyat } from '@/db/queries';
 import type { LastRead, Surah } from '@/types';
+
+const BATAS_HASIL = 50;
 
 export default function SurahListPage() {
   const [daftar, setDaftar] = useState<Surah[] | null>(null);
   const [lastRead, setLastRead] = useState<LastRead | null>(null);
   const [kata, setKata] = useState('');
+  const [debounced, setDebounced] = useState('');
+  const [ayat, setAyat] = useState<{ q: string; hasil: HasilCariAyat[]; terpotong: boolean } | null>(
+    null,
+  );
 
   useEffect(() => {
     getAllSurah().then(setDaftar);
     getLastRead().then((l) => setLastRead(l ?? null));
   }, []);
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebounced(kata.trim()), 300);
+    return () => clearTimeout(t);
+  }, [kata]);
+
+  useEffect(() => {
+    if (debounced.length < 3) return;
+    let batal = false;
+    cariAyat(debounced, BATAS_HASIL).then((r) => !batal && setAyat({ q: debounced, ...r }));
+    return () => {
+      batal = true;
+    };
+  }, [debounced]);
 
   const tampil = useMemo(() => {
     const q = kata.trim().toLowerCase();
@@ -27,13 +48,17 @@ export default function SurahListPage() {
     );
   }, [daftar, kata]);
 
+  const namaSurah = useMemo(() => new Map(daftar?.map((s) => [s.id, s.namaLatin])), [daftar]);
   const terakhir = lastRead && daftar?.find((s) => s.id === lastRead.surahId);
+  const mencariAyat = kata.trim().length >= 3;
+  const hasilAyat = mencariAyat && ayat?.q === debounced ? ayat : null;
+  const menunggu = mencariAyat && !hasilAyat;
 
   return (
     <section>
       <h1 className="font-display text-2xl sm:text-3xl">Al-Qur&apos;an</h1>
 
-      {terakhir && lastRead && (
+      {terakhir && lastRead && !kata && (
         <Link
           to={`/quran/${terakhir.id}?ayat=${lastRead.nomorAyat}`}
           className="mt-5 flex min-h-[64px] items-center justify-between rounded-md bg-brand-700 px-4 text-white dark:bg-brand-800"
@@ -53,39 +78,79 @@ export default function SurahListPage() {
       <label className="mt-5 flex min-h-[44px] items-center gap-2 rounded-md border border-stone-300 px-3 dark:border-stone-700">
         <Search size={18} className="text-stone-400" />
         <input
+          type="search"
           value={kata}
           onChange={(e) => setKata(e.target.value)}
-          placeholder="Cari surah atau arti"
+          placeholder="Cari surah, arti, atau isi ayat"
           className="min-w-0 flex-1 bg-transparent text-base outline-none"
         />
       </label>
 
       {!tampil && <Loader />}
-      {tampil?.length === 0 && <EmptyState title="Surah tidak ditemukan" />}
 
-      <ul className="mt-4 divide-y divide-stone-300/70 border-y border-stone-300/70 dark:divide-stone-800 dark:border-stone-800">
-        {tampil?.map((s) => (
-          <li key={s.id}>
-            <Link
-              to={`/quran/${s.id}`}
-              className="flex min-h-[64px] items-center gap-4 py-3 active:bg-stone-200/50 dark:active:bg-stone-900"
-            >
-              <span className="w-8 shrink-0 text-center text-sm tabular-nums text-stone-500">
-                {s.id}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-medium">{s.namaLatin}</span>
-                <span className="block truncate text-sm text-stone-500">
-                  {s.arti} · {s.jumlahAyat} ayat · {s.tempatTurun}
+      {tampil && tampil.length > 0 && (
+        <ul className="mt-4 divide-y divide-stone-300/70 border-y border-stone-300/70 dark:divide-stone-800 dark:border-stone-800">
+          {tampil.map((s) => (
+            <li key={s.id}>
+              <Link
+                to={`/quran/${s.id}`}
+                className="flex min-h-[64px] items-center gap-4 py-3 active:bg-stone-200/50 dark:active:bg-stone-900"
+              >
+                <span className="w-8 shrink-0 text-center text-sm tabular-nums text-stone-500">
+                  {s.id}
                 </span>
-              </span>
-              <span className="font-arab text-2xl text-brand-700 dark:text-brand-300" dir="rtl">
-                {s.nama}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15px] font-medium">{s.namaLatin}</span>
+                  <span className="block truncate text-sm text-stone-500">
+                    {s.arti} · {s.jumlahAyat} ayat · {s.tempatTurun}
+                  </span>
+                </span>
+                <span className="font-arab text-2xl text-brand-700 dark:text-brand-300" dir="rtl">
+                  {s.nama}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {mencariAyat && (
+        <div className="mt-8">
+          <h2 className="font-display text-lg">Ayat yang memuat &ldquo;{kata.trim()}&rdquo;</h2>
+          {menunggu && <Loader />}
+          {hasilAyat && hasilAyat.hasil.length === 0 && (
+            <p className="mt-2 text-sm text-stone-500">Tidak ada ayat yang cocok.</p>
+          )}
+          {hasilAyat && hasilAyat.hasil.length > 0 && (
+            <>
+              <p className="mt-1 text-sm text-stone-500">
+                {hasilAyat.terpotong
+                  ? `Menampilkan ${BATAS_HASIL} hasil pertama, persempit kata kunci untuk hasil lebih tepat.`
+                  : `${hasilAyat.hasil.length} ayat ditemukan.`}
+              </p>
+              <ul className="mt-3 divide-y divide-stone-300/70 border-y border-stone-300/70 dark:divide-stone-800 dark:border-stone-800">
+                {hasilAyat.hasil.map((h) => (
+                  <li key={`${h.surahId}:${h.nomorAyat}`}>
+                    <Link
+                      to={`/quran/${h.surahId}?ayat=${h.nomorAyat}`}
+                      className="block py-3 active:bg-stone-200/50 dark:active:bg-stone-900"
+                    >
+                      <span className="block text-sm font-medium text-brand-700 dark:text-brand-300">
+                        {namaSurah.get(h.surahId)}: {h.nomorAyat}
+                      </span>
+                      <span className="mt-0.5 block text-[15px] leading-relaxed">
+                        <Sorot teks={h.terjemahan} kata={debounced} />
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      )}
+
+      {tampil?.length === 0 && !mencariAyat && <EmptyState title="Surah tidak ditemukan" />}
     </section>
   );
 }

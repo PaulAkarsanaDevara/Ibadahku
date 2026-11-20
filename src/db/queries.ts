@@ -52,3 +52,26 @@ export async function addBookmark(b: Bookmark) {
 export async function deleteBookmark(id: number) {
   await (await getDb()).delete('bookmark', id);
 }
+
+export interface HasilCariAyat {
+  surahId: number;
+  nomorAyat: number;
+  terjemahan: string;
+}
+
+export async function cariAyat(kata: string, batas = 50) {
+  const q = kata.trim().toLowerCase();
+  const hasil: HasilCariAyat[] = [];
+  if (q.length < 3) return { hasil, terpotong: false };
+
+  let cursor = await (await getDb()).transaction('ayat').store.openCursor();
+  while (cursor) {
+    const a = cursor.value;
+    if (a.terjemahan.toLowerCase().includes(q)) {
+      if (hasil.length === batas) return { hasil, terpotong: true };
+      hasil.push({ surahId: a.surahId, nomorAyat: a.nomorAyat, terjemahan: a.terjemahan });
+    }
+    cursor = await cursor.continue();
+  }
+  return { hasil, terpotong: false };
+}
