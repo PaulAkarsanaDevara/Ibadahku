@@ -17,7 +17,9 @@
     { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Jadwal Sholat", "url": "/sholat", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Al-Qur'an", "url": "/quran", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Jadwal Sholat", "short_name": "Sholat", "description": "Waktu sholat hari ini", "url": "/sholat", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Lanjut Membaca", "short_name": "Lanjut Baca", "description": "Lanjutkan bacaan Al-Qur'an terakhir", "url": "/lanjut", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Dzikir Pagi dan Petang", "short_name": "Dzikir", "url": "/dzikir", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Arah Kiblat", "short_name": "Kiblat", "url": "/kiblat", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

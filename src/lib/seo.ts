@@ -93,4 +93,5 @@ export const seoHalaman: Record<string, Seo> = {
   '/bookmark': { title: 'Bookmark', noindex: true },
   '/setting': { title: 'Setelan', noindex: true },
   '/onboarding': { title: 'Mulai', noindex: true },
+  '/lanjut': { title: 'Lanjut Membaca', noindex: true },
 };

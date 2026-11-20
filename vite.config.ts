@@ -43,6 +43,7 @@ Disallow: /data/
 Disallow: /bookmark
 Disallow: /setting
 Disallow: /onboarding
+Disallow: /lanjut
 
 Sitemap: ${url('/sitemap.xml')}
 `,

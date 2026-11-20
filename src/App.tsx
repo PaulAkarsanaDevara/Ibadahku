@@ -4,6 +4,7 @@ import Layout from '@/components/Layout';
 import RequireSeed from '@/components/RequireSeed';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import HomePage from '@/pages/HomePage';
+import LanjutBacaPage from '@/pages/LanjutBacaPage';
 
 const OnboardingPage = halaman(() => import('@/pages/OnboardingPage'));
 const PrayerPage = halaman(() => import('@/features/prayer/PrayerPage'));
@@ -27,6 +28,7 @@ export default function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<HomePage />} />
+            <Route path="lanjut" element={<LanjutBacaPage />} />
             <Route path="onboarding" element={<OnboardingPage />} />
             <Route path="sholat" element={<PrayerPage />} />
             <Route element={<RequireSeed />}>
