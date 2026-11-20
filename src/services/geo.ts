@@ -32,7 +32,7 @@ interface NominatimResponse {
 
 const bersihkan = (s: string) =>
   s
-    .replace(/^(kota administrasi|kota|kabupaten|kab\.)\s+/i, '')
+    .replace(/^(kota administrasi|kota|kabupaten|kab\.?)\s+/i, '')
     .replace(/^daerah khusus ibukota\s+/i, '')
     .trim();
 
@@ -41,7 +41,7 @@ export async function cariLokasiDariKoordinat({ lat, lng }: Koordinat): Promise<
     `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=id&lat=${lat}&lon=${lng}`,
   );
   const a = res.address ?? {};
-  const kandidat = [a.city, a.county, a.town, a.municipality, a.city_district, a.state_district, a.district, a.state]
+  const kandidat = [a.city, a.regency, a.county, a.town, a.municipality, a.city_district, a.state_district, a.district, a.state]
     .filter((v): v is string => Boolean(v))
     .map(bersihkan);
 
@@ -49,7 +49,7 @@ export async function cariLokasiDariKoordinat({ lat, lng }: Koordinat): Promise<
     for (const kata of [nama, nama.split(/\s+/)[0]]) {
       const hasil = await cariKota(kata);
       if (hasil.length === 0) continue;
-      const kota = Boolean(a.city);
+      const kota = Boolean(a.city) && !a.regency;
       const cocok = hasil.find((h) => (kota ? h.lokasi.startsWith('KOTA') : h.lokasi.startsWith('KAB')));
       return cocok ?? hasil[0];
     }
