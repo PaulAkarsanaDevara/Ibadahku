@@ -73,6 +73,23 @@ npm run seed:hadis
 
 Repo ini sudah menyertakan `vercel.json`. Impor repo ke Vercel tanpa mengubah pengaturan build. Build menjalankan `seed:fetch` terlebih dahulu, jadi butuh akses internet dan waktunya lebih lama. Output ± 85 MB karena data ikut ke `dist/`.
 
+## Docker
+
+Image berisi hasil build statis yang disajikan nginx. Build mengunduh data Qur'an, hadis, doa, dan dzikir (`seed:fetch`), jadi butuh internet dan hasil akhirnya ± 85 MB.
+
+```bash
+docker compose up --build
+```
+
+Buka `http://localhost:8080`. Tanpa compose:
+
+```bash
+docker build -t ibadahku --build-arg VITE_SITE_URL=https://domain-kamu .
+docker run -p 8080:80 ibadahku
+```
+
+Variabel `VITE_*` (misalnya `VITE_SITE_URL` dan `VITE_VAPID_PUBLIC_KEY`) diberikan lewat `--build-arg` karena dibaca saat build. Folder `api/` (Web Push) adalah Vercel Functions dan tidak ikut dalam image, jadi pengingat Web Push tetap butuh deploy di Vercel. Service worker dan instalasi PWA hanya jalan lewat HTTPS atau `localhost`.
+
 ## Notifikasi Web Push
 
 Pengingat sholat yang tetap muncul saat aplikasi ditutup memakai Web Push. Server kecil di `api/push/` (Vercel Functions) menyimpan langganan di Upstash Redis lalu mengirim notifikasi tepat waktu. Tanpa konfigurasi ini, aplikasi otomatis memakai pengingat lokal yang hanya andal saat aplikasi terbuka.
