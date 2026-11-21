@@ -8,11 +8,12 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.sw.json",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.sw.json && tsc --noEmit -p tsconfig.api.json",
     "seed:fetch": "node scripts/seed-fetch.mjs",
     "seed:hadis": "node scripts/seed-fetch.mjs --only=hadis",
     "seed:doa": "node scripts/seed-fetch.mjs --only=doa",
     "seed:dzikir": "node scripts/seed-fetch.mjs --only=dzikir",
+    "vapid": "node scripts/gen-vapid.mjs",
     "format": "prettier --write ."
   },
   "dependencies": {
@@ -20,6 +21,7 @@
     "@loadable/component": "^5.16.7",
     "@reduxjs/toolkit": "^2.15.0",
     "@tanstack/react-virtual": "^3.14.26",
+    "@upstash/redis": "^1.41.0",
     "date-fns": "^4.4.0",
     "date-fns-tz": "^3.2.0",
     "idb": "^8.0.4",
@@ -28,7 +30,8 @@
     "react-dom": "^18.3.1",
     "react-redux": "^9.3.1",
     "react-router-dom": "^6.30.6",
-    "react-select": "^5.10.2"
+    "react-select": "^5.10.2",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -36,6 +39,7 @@
     "@types/node": "^26.6.6",
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",
+    "@types/web-push": "^3.6.4",
     "@vitejs/plugin-react": "^6.3.0",
     "autoprefixer": "^10.7.0",
     "eslint": "^10.15.0",

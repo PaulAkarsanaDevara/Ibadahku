@@ -73,9 +73,20 @@ npm run seed:hadis
 
 Repo ini sudah menyertakan `vercel.json`. Impor repo ke Vercel tanpa mengubah pengaturan build. Build menjalankan `seed:fetch` terlebih dahulu, jadi butuh akses internet dan waktunya lebih lama. Output ± 85 MB karena data ikut ke `dist/`.
 
+## Notifikasi Web Push
+
+Pengingat sholat yang tetap muncul saat aplikasi ditutup memakai Web Push. Server kecil di `api/push/` (Vercel Functions) menyimpan langganan di Upstash Redis lalu mengirim notifikasi tepat waktu. Tanpa konfigurasi ini, aplikasi otomatis memakai pengingat lokal yang hanya andal saat aplikasi terbuka.
+
+1. Buat kunci VAPID: `npm run vapid`.
+2. Buat database Redis di [Upstash](https://upstash.com) (atau lewat Vercel Marketplace), lalu salin REST URL dan token.
+3. Isi environment variables di Vercel, lalu deploy ulang. Daftarnya ada di `.env.example`: `VITE_VAPID_PUBLIC_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `CRON_SECRET`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`.
+4. Buat pemicu tiap menit di [cron-job.org](https://cron-job.org): `GET https://DOMAIN-KAMU/api/push/cron` dengan header `Authorization: Bearer <CRON_SECRET>`. Paket Vercel Hobby hanya mengizinkan cron harian, jadi pemicu menitan dari luar.
+
+Aplikasi mengirim langganan beserta lokasi, zona waktu perangkat, dan waktu sholat yang diaktifkan. Server menghitung waktunya dari jadwal lokasi itu dan mengirim dalam toleransi 2 menit, tanpa duplikat. Di iPhone, Web Push hanya jalan setelah aplikasi dipasang ke Layar Utama (iOS 16.4 atau lebih baru).
+
 ## Batasan
 
-- **Notifikasi sholat** tepat waktu saat aplikasi terbuka atau berjalan di latar belakang. Browser tidak punya penjadwal notifikasi yang andal, jadi jika browser ditutup penuh, pengingat bisa terlambat atau tidak muncul. Untuk yang benar-benar andal, aplikasi perlu dibungkus native (Capacitor).
+- **Notifikasi sholat** tanpa Web Push (belum dikonfigurasi atau tidak didukung perangkat) hanya tepat waktu saat aplikasi terbuka atau berjalan di latar belakang. Dengan Web Push, notifikasi tetap muncul saat aplikasi ditutup, tetapi pengiriman bergantung pada layanan push browser dan pemicu cron.
 - **Kompas kiblat** butuh sensor orientasi. Di iPhone, izin sensor diminta lewat tombol "Aktifkan kompas".
 - **Pilih lokasi lewat GPS** mengirim koordinat ke Nominatim (OpenStreetMap) untuk mengetahui nama kota.
 

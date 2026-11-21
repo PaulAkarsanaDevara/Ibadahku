@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks';
 import NotifScheduler from '@/features/prayer/NotifScheduler';
+import PushSync from '@/features/prayer/PushSync';
 import { seoHalaman, useSeo } from '@/lib/seo';
 import BottomNav from './BottomNav';
 import Sidebar from './Sidebar';
@@ -27,6 +28,7 @@ export default function Layout() {
   return (
     <div className="flex min-h-dvh">
       <NotifScheduler />
+      <PushSync />
       <Sidebar />
       <div className="min-w-0 flex-1">
         <TopBar />

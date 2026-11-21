@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { mintaIzin, notifDidukung } from '@/services/notification';
+import { usePushAktif } from '@/services/push';
 import { WAKTU_TAMPIL } from '@/utils/time';
 import type { WaktuSholat } from '@/types';
 import { setNotifAktif } from './settingSlice';
@@ -36,6 +37,7 @@ function Switch({
 export default function NotifSettings() {
   const dispatch = useAppDispatch();
   const notifAktif = useAppSelector((s) => s.setting.notifAktif);
+  const pushAktif = usePushAktif();
   const [izin, setIzin] = useState<NotificationPermission | 'tidak-didukung'>(
     notifDidukung() ? Notification.permission : 'tidak-didukung',
   );
@@ -81,9 +83,9 @@ export default function NotifSettings() {
       )}
 
       <p className="mt-3 text-xs leading-relaxed text-stone-500">
-        Notifikasi tepat waktu saat aplikasi terbuka atau berjalan di latar belakang. Jika browser
-        ditutup penuh, pengingat bisa terlambat atau tidak muncul. Browser web tidak menyediakan
-        penjadwal notifikasi yang andal.
+        {pushAktif
+          ? 'Pengingat dikirim lewat Web Push, jadi tetap muncul tepat waktu meski aplikasi ditutup.'
+          : 'Notifikasi tepat waktu saat aplikasi terbuka atau berjalan di latar belakang. Jika browser ditutup penuh, pengingat bisa terlambat atau tidak muncul.'}
       </p>
     </div>
   );

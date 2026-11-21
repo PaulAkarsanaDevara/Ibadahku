@@ -40,6 +40,7 @@ ${entri}
         source: `User-agent: *
 Allow: /
 Disallow: /data/
+Disallow: /api/
 Disallow: /bookmark
 Disallow: /setting
 Disallow: /onboarding

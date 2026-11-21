@@ -8,6 +8,7 @@ import {
   simpanJadwal,
   tampilkanNotif,
 } from '@/services/notification';
+import { usePushAktif } from '@/services/push';
 import { ambilHari, kunciBulan } from '@/utils/time';
 import { useGetJadwalBulanQuery } from './prayerApi';
 import { useNow } from './useNow';
@@ -16,6 +17,7 @@ export default function NotifScheduler() {
   const { lokasiId, lokasiNama, notifAktif } = useAppSelector((s) => s.setting);
   const now = useNow(60_000);
   const [tick, setTick] = useState(0);
+  const pushAktif = usePushAktif();
 
   const adaAktif = Object.values(notifAktif).some(Boolean);
   const besokDate = addDays(now, 1);
@@ -42,7 +44,7 @@ export default function NotifScheduler() {
   }, []);
 
   useEffect(() => {
-    if (!notifDidukung() || Notification.permission !== 'granted') {
+    if (pushAktif || !notifDidukung() || Notification.permission !== 'granted') {
       simpanJadwal([]);
       return;
     }
@@ -60,7 +62,7 @@ export default function NotifScheduler() {
       Math.max(0, berikutnya.at - Date.now()),
     );
     return () => clearTimeout(timer);
-  }, [hariIni, besok, notifAktif, lokasiNama, tick]);
+  }, [hariIni, besok, notifAktif, lokasiNama, tick, pushAktif]);
 
   return null;
 }

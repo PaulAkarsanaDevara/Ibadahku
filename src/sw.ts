@@ -1,6 +1,10 @@
 /// <reference lib="webworker" />
 import { clientsClaim } from 'workbox-core';
-import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
+import {
+  cleanupOutdatedCaches,
+  createHandlerBoundToURL,
+  precacheAndRoute,
+} from 'workbox-precaching';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
 import { getDb } from './db/idb';
 
@@ -51,6 +55,31 @@ self.addEventListener('message', (event) => {
 (self as unknown as EventTarget).addEventListener('periodicsync', (event) => {
   const e = event as ExtendableEvent & { tag: string };
   if (e.tag === 'cek-sholat') e.waitUntil(cekJadwal());
+});
+
+interface MuatanPush {
+  title?: string;
+  body?: string;
+  tag?: string;
+  url?: string;
+}
+
+self.addEventListener('push', (event) => {
+  let data: MuatanPush;
+  try {
+    data = (event.data?.json() ?? {}) as MuatanPush;
+  } catch {
+    data = { body: event.data?.text() };
+  }
+  event.waitUntil(
+    self.registration.showNotification(data.title ?? 'Waktu sholat', {
+      body: data.body,
+      tag: data.tag,
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
+      data: { url: data.url ?? '/sholat' },
+    }),
+  );
 });
 
 self.addEventListener('notificationclick', (event) => {
