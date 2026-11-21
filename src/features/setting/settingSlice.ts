@@ -5,6 +5,8 @@ import type { Lokasi, Tema, WaktuSholat } from '@/types';
 
 type NotifAktif = Record<WaktuSholat, boolean>;
 
+export const OPSI_SEBELUM = [0, 5, 10, 15, 30];
+
 interface SettingState {
   tema: Tema;
   lokasiId: string;
@@ -13,6 +15,8 @@ interface SettingState {
   showLatin: boolean;
   showTerjemah: boolean;
   notifAktif: NotifAktif;
+  notifSebelum: number;
+  adzanAktif: boolean;
   qariId: string;
 }
 
@@ -46,6 +50,7 @@ function muat(): SettingState {
   const tampilan = baca<Tampilan>('tampilan') ?? tampilanAwal;
   const notif = baca<Partial<NotifAktif>>('notifAktif') ?? {};
   const qari = localStorage.getItem('qariId');
+  const sebelum = localStorage.getItem('notifSebelum');
   return {
     tema: (localStorage.getItem('tema') as Tema | null) ?? 'system',
     lokasiId: lokasi?.id ?? config.defaultLokasiId,
@@ -53,6 +58,8 @@ function muat(): SettingState {
     ...tampilanAwal,
     ...tampilan,
     notifAktif: { ...notifAwal, ...notif },
+    adzanAktif: localStorage.getItem('adzanAktif') === '1',
+    notifSebelum: OPSI_SEBELUM.includes(Number(sebelum)) ? Number(sebelum) : 0,
     qariId: QARI.some((q) => q.id === qari) ? (qari as string) : QARI_AWAL,
   };
 }
@@ -96,6 +103,14 @@ const settingSlice = createSlice({
       state.qariId = action.payload;
       localStorage.setItem('qariId', action.payload);
     },
+    setNotifSebelum(state, action: PayloadAction<number>) {
+      state.notifSebelum = action.payload;
+      localStorage.setItem('notifSebelum', String(action.payload));
+    },
+    setAdzanAktif(state, action: PayloadAction<boolean>) {
+      state.adzanAktif = action.payload;
+      localStorage.setItem('adzanAktif', action.payload ? '1' : '0');
+    },
     setNotifAktif(state, action: PayloadAction<{ key: WaktuSholat; aktif: boolean }>) {
       state.notifAktif[action.payload.key] = action.payload.aktif;
       localStorage.setItem('notifAktif', JSON.stringify(state.notifAktif));
@@ -109,7 +124,9 @@ export const {
   setFontSizeArab,
   setShowLatin,
   setShowTerjemah,
+  setAdzanAktif,
   setNotifAktif,
+  setNotifSebelum,
   setQari,
 } = settingSlice.actions;
 export default settingSlice.reducer;

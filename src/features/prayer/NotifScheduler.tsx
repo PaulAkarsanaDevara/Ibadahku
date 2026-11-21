@@ -14,7 +14,7 @@ import { useGetJadwalBulanQuery } from './prayerApi';
 import { useNow } from './useNow';
 
 export default function NotifScheduler() {
-  const { lokasiId, lokasiNama, notifAktif } = useAppSelector((s) => s.setting);
+  const { lokasiId, lokasiNama, notifAktif, notifSebelum } = useAppSelector((s) => s.setting);
   const now = useNow(60_000);
   const [tick, setTick] = useState(0);
   const pushAktif = usePushAktif();
@@ -48,7 +48,7 @@ export default function NotifScheduler() {
       simpanJadwal([]);
       return;
     }
-    const items = hitungItemNotif(hariIni, besok, notifAktif, lokasiNama, new Date());
+    const items = hitungItemNotif(hariIni, besok, notifAktif, lokasiNama, new Date(), notifSebelum);
     simpanJadwal(items);
 
     const berikutnya = items[0];
@@ -62,7 +62,7 @@ export default function NotifScheduler() {
       Math.max(0, berikutnya.at - Date.now()),
     );
     return () => clearTimeout(timer);
-  }, [hariIni, besok, notifAktif, lokasiNama, tick, pushAktif]);
+  }, [hariIni, besok, notifAktif, notifSebelum, lokasiNama, tick, pushAktif]);
 
   return null;
 }

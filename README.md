@@ -84,6 +84,10 @@ Pengingat sholat yang tetap muncul saat aplikasi ditutup memakai Web Push. Serve
 
 Aplikasi mengirim langganan beserta lokasi, zona waktu perangkat, dan waktu sholat yang diaktifkan. Server menghitung waktunya dari jadwal lokasi itu dan mengirim dalam toleransi 2 menit, tanpa duplikat. Di iPhone, Web Push hanya jalan setelah aplikasi dipasang ke Layar Utama (iOS 16.4 atau lebih baru).
 
+## Suara adzan
+
+Fitur suara adzan memutar `public/audio/adzan.mp3` saat waktu sholat tiba dan aplikasi sedang terbuka. Berkas audio tidak disertakan di repo; taruh sendiri berkas yang lisensinya jelas. Opsional: `public/audio/adzan-subuh.mp3` untuk adzan Subuh (jika tidak ada, dipakai `adzan.mp3`). Berkas `.mp3` ikut di-precache sehingga bisa diputar offline.
+
 ## Batasan
 
 - **Notifikasi sholat** tanpa Web Push (belum dikonfigurasi atau tidak didukung perangkat) hanya tepat waktu saat aplikasi terbuka atau berjalan di latar belakang. Dengan Web Push, notifikasi tetap muncul saat aplikasi ditutup, tetapi pengiriman bergantung pada layanan push browser dan pemicu cron.

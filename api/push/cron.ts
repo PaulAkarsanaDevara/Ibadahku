@@ -2,6 +2,7 @@ import * as webpush from 'web-push';
 import { ambilJadwal, type JadwalBulan } from '../_lib/jadwal.js';
 import {
   json,
+  judulNotif,
   KUNCI_LANGGANAN,
   LABEL,
   redis,
@@ -20,6 +21,7 @@ interface Kiriman {
   waktu: Waktu;
   jam: string;
   tanggal: string;
+  sebelum: number;
 }
 
 const menitDari = (hhmm: string) => {
@@ -55,9 +57,10 @@ export async function GET(request: Request) {
     for (const waktu of rec.waktu) {
       const jam = hari[waktu];
       if (!jam) continue;
-      const selisih = menit - menitDari(jam);
+      const sebelum = rec.menitSebelum ?? 0;
+      const selisih = menit - (menitDari(jam) - sebelum);
       if (selisih >= 0 && selisih <= TOLERANSI_MENIT)
-        antrean.push({ id, rec, waktu, jam, tanggal });
+        antrean.push({ id, rec, waktu, jam, tanggal, sebelum });
     }
   }
 
@@ -66,7 +69,7 @@ export async function GET(request: Request) {
 
   for (let i = 0; i < antrean.length; i += PAKET) {
     await Promise.all(
-      antrean.slice(i, i + PAKET).map(async ({ id, rec, waktu, jam, tanggal }) => {
+      antrean.slice(i, i + PAKET).map(async ({ id, rec, waktu, jam, tanggal, sebelum }) => {
         const baru = await db.set(`push:terkirim:${id}:${tanggal}:${waktu}`, 1, {
           nx: true,
           ex: TTL_DEDUP_DETIK,
@@ -76,7 +79,7 @@ export async function GET(request: Request) {
           await webpush.sendNotification(
             { endpoint: rec.endpoint, keys: rec.keys },
             JSON.stringify({
-              title: `Waktu ${LABEL[waktu]}`,
+              title: judulNotif(LABEL[waktu], sebelum),
               body: `Pukul ${jam} · ${rec.lokasiNama}`,
               tag: `${waktu}-${tanggal}`,
               url: '/sholat',

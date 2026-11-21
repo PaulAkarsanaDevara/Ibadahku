@@ -15,6 +15,7 @@ declare const self: ServiceWorkerGlobalScope & {
 interface ItemNotif {
   key: string;
   label: string;
+  judul?: string;
   at: number;
   body: string;
   tag: string;
@@ -37,7 +38,7 @@ async function cekJadwal() {
     items
       .filter((i) => i.at <= sekarang && sekarang - i.at < JENDELA_TERLAMBAT_MS)
       .map((i) =>
-        self.registration.showNotification(`Waktu ${i.label}`, {
+        self.registration.showNotification(i.judul ?? `Waktu ${i.label}`, {
           body: i.body,
           tag: i.tag,
           icon: '/icons/icon-192.png',

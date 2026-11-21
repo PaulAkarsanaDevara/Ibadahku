@@ -46,7 +46,11 @@ const kirim = (path: string, body: unknown) =>
     body: JSON.stringify(body),
   });
 
-export async function sinkronPush(lokasi: Lokasi, aktif: Record<WaktuSholat, boolean>) {
+export async function sinkronPush(
+  lokasi: Lokasi,
+  aktif: Record<WaktuSholat, boolean>,
+  menitSebelum = 0,
+) {
   if (!pushDidukung()) return setStatus(false);
 
   const reg = await navigator.serviceWorker.getRegistration();
@@ -76,6 +80,7 @@ export async function sinkronPush(lokasi: Lokasi, aktif: Record<WaktuSholat, boo
       lokasiNama: lokasi.lokasi,
       tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
       waktu,
+      menitSebelum,
     });
     setStatus(res.ok);
   } catch {

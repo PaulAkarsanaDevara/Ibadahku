@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { mintaIzin, notifDidukung } from '@/services/notification';
+import { hentikanAdzan, putarAdzan, useAdzan, type HasilPutar } from '@/services/adzan';
 import { usePushAktif } from '@/services/push';
 import { WAKTU_TAMPIL } from '@/utils/time';
 import type { WaktuSholat } from '@/types';
-import { setNotifAktif } from './settingSlice';
+import Pilihan from '@/components/Pilihan';
+import { OPSI_SEBELUM, setAdzanAktif, setNotifAktif, setNotifSebelum } from './settingSlice';
 
 function Switch({
   aktif,
@@ -37,6 +39,10 @@ function Switch({
 export default function NotifSettings() {
   const dispatch = useAppDispatch();
   const notifAktif = useAppSelector((s) => s.setting.notifAktif);
+  const notifSebelum = useAppSelector((s) => s.setting.notifSebelum);
+  const adzanAktif = useAppSelector((s) => s.setting.adzanAktif);
+  const { memutar } = useAdzan();
+  const [hasilUji, setHasilUji] = useState<HasilPutar | null>(null);
   const pushAktif = usePushAktif();
   const [izin, setIzin] = useState<NotificationPermission | 'tidak-didukung'>(
     notifDidukung() ? Notification.permission : 'tidak-didukung',
@@ -49,6 +55,11 @@ export default function NotifSettings() {
       if (hasil !== 'granted') return;
     }
     dispatch(setNotifAktif({ key, aktif }));
+  }
+
+  async function ujiAdzan() {
+    if (memutar) return hentikanAdzan();
+    setHasilUji(await putarAdzan('dzuhur'));
   }
 
   return (
@@ -81,6 +92,53 @@ export default function NotifSettings() {
           ))}
         </ul>
       )}
+
+      {izin !== 'tidak-didukung' && (
+        <div className="mt-4">
+          <p className="mb-1.5 text-sm text-stone-500">Waktu pengingat</p>
+          <Pilihan
+            label="Waktu pengingat"
+            value={String(notifSebelum)}
+            onChange={(v) => dispatch(setNotifSebelum(Number(v)))}
+            opsi={OPSI_SEBELUM.map((m) => ({
+              value: String(m),
+              label: m === 0 ? 'Tepat waktu' : `${m} menit sebelum waktu sholat`,
+            }))}
+          />
+        </div>
+      )}
+
+      <h2 className="mb-1 mt-8 text-sm text-stone-500">Suara adzan</h2>
+      <div className="flex min-h-[52px] items-center justify-between border-y border-stone-300/70 dark:border-neutral-800">
+        <span className="pr-3">
+          <span className="block text-[15px]">Putar adzan saat waktu sholat</span>
+          <span className="block text-xs text-stone-500">Subuh, Dzuhur, Ashar, Maghrib, Isya</span>
+        </span>
+        <Switch
+          aktif={adzanAktif}
+          label="Suara adzan"
+          onChange={(v) => dispatch(setAdzanAktif(v))}
+        />
+      </div>
+      <button
+        onClick={ujiAdzan}
+        className="mt-2 min-h-[44px] text-sm text-brand-700 dark:text-brand-300"
+      >
+        {memutar ? 'Hentikan' : 'Tes suara adzan'}
+      </button>
+      {hasilUji === 'tidak-ada' && (
+        <p className="text-sm text-red-700 dark:text-red-400">
+          File adzan belum tersedia di aplikasi ini.
+        </p>
+      )}
+      {hasilUji === 'gagal' && (
+        <p className="text-sm text-red-700 dark:text-red-400">Adzan tidak bisa diputar.</p>
+      )}
+      <p className="mt-1 text-xs leading-relaxed text-stone-500">
+        Adzan hanya terdengar saat aplikasi sedang terbuka. Saat aplikasi tertutup, yang muncul
+        tetap notifikasi dengan nada bawaan perangkat. Ketuk &ldquo;Tes suara adzan&rdquo; sekali
+        agar browser mengizinkan suara otomatis.
+      </p>
 
       <p className="mt-3 text-xs leading-relaxed text-stone-500">
         {pushAktif

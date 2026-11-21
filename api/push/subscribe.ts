@@ -21,12 +21,13 @@ export async function POST(request: Request) {
     return json({ error: 'Permintaan tidak valid' }, 400);
   }
 
-  const { subscription, lokasiId, lokasiNama, tz, waktu } = body as {
+  const { subscription, lokasiId, lokasiNama, tz, waktu, menitSebelum } = body as {
     subscription?: { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } };
     lokasiId?: unknown;
     lokasiNama?: unknown;
     tz?: unknown;
     waktu?: unknown;
+    menitSebelum?: unknown;
   };
 
   const endpoint = subscription?.endpoint;
@@ -53,6 +54,14 @@ export async function POST(request: Request) {
   );
   if (daftarWaktu.length === 0) return json({ error: 'Pilih minimal satu waktu sholat' }, 400);
 
+  const sebelum =
+    typeof menitSebelum === 'number' &&
+    Number.isInteger(menitSebelum) &&
+    menitSebelum >= 0 &&
+    menitSebelum <= 60
+      ? menitSebelum
+      : 0;
+
   const rec: Langganan = {
     endpoint,
     keys: { p256dh, auth },
@@ -60,6 +69,7 @@ export async function POST(request: Request) {
     lokasiNama,
     tz,
     waktu: daftarWaktu,
+    menitSebelum: sebelum,
     updatedAt: Date.now(),
   };
   await redis().hset(KUNCI_LANGGANAN, { [idLangganan(endpoint)]: rec });

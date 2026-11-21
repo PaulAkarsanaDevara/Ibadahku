@@ -6,10 +6,14 @@ import { addDays } from 'date-fns';
 export interface ItemNotif {
   key: WaktuSholat;
   label: string;
+  judul: string;
   at: number;
   body: string;
   tag: string;
 }
+
+export const judulNotif = (label: string, menitSebelum: number) =>
+  menitSebelum > 0 ? `${menitSebelum} menit lagi ${label}` : `Waktu ${label}`;
 
 export const notifDidukung = () => 'Notification' in window;
 
@@ -24,6 +28,7 @@ export function hitungItemNotif(
   aktif: Record<WaktuSholat, boolean>,
   lokasi: string,
   sekarang: Date,
+  menitSebelum = 0,
 ): ItemNotif[] {
   const hari = [
     { jadwal: hariIni, dasar: sekarang },
@@ -35,11 +40,13 @@ export function hitungItemNotif(
     if (!jadwal) continue;
     for (const w of WAKTU_TAMPIL) {
       if (!aktif[w.key]) continue;
-      const at = keTanggal(dasar, jadwal[w.key]);
+      const waktuSholat = keTanggal(dasar, jadwal[w.key]);
+      const at = new Date(waktuSholat.getTime() - menitSebelum * 60_000);
       if (at.getTime() <= sekarang.getTime()) continue;
       items.push({
         key: w.key,
         label: w.label,
+        judul: judulNotif(w.label, menitSebelum),
         at: at.getTime(),
         body: `Pukul ${jadwal[w.key]} · ${lokasi}`,
         tag: `${w.key}-${at.toDateString()}`,
@@ -58,7 +65,8 @@ export async function simpanJadwal(items: ItemNotif[]) {
 
   const reg = await navigator.serviceWorker?.getRegistration();
   if (!reg) return;
-  const ps = (reg as ServiceWorkerRegistration & { periodicSync?: PeriodicSyncManager }).periodicSync;
+  const ps = (reg as ServiceWorkerRegistration & { periodicSync?: PeriodicSyncManager })
+    .periodicSync;
   if (items.length > 0 && ps) {
     try {
       await ps.register('cek-sholat', { minInterval: 15 * 60 * 1000 });
@@ -83,6 +91,6 @@ export async function tampilkanNotif(item: ItemNotif) {
     data: { url: '/sholat' },
   };
   const reg = await navigator.serviceWorker?.getRegistration();
-  if (reg) await reg.showNotification(`Waktu ${item.label}`, opsi);
-  else new Notification(`Waktu ${item.label}`, opsi);
+  if (reg) await reg.showNotification(item.judul, opsi);
+  else new Notification(item.judul, opsi);
 }

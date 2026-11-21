@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks';
+import AdzanPlayer from '@/features/prayer/AdzanPlayer';
 import NotifScheduler from '@/features/prayer/NotifScheduler';
 import PushSync from '@/features/prayer/PushSync';
 import { seoHalaman, useSeo } from '@/lib/seo';
@@ -29,6 +30,7 @@ export default function Layout() {
     <div className="flex min-h-dvh">
       <NotifScheduler />
       <PushSync />
+      <AdzanPlayer />
       <Sidebar />
       <div className="min-w-0 flex-1">
         <TopBar />

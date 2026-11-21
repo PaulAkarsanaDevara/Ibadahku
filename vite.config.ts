@@ -73,8 +73,9 @@ export default defineConfig(({ mode }) => {
         manifest: false,
         includeAssets: ['icons/*.png', 'icons/*.svg', 'manifest.webmanifest'],
         injectManifest: {
+          maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
           globPatterns: [
-            '**/*.{js,css,html,svg,png,woff2,webmanifest}',
+            '**/*.{js,css,html,svg,png,woff2,webmanifest,mp3}',
             'data/doa.json',
             'data/dzikir/*.json',
           ],

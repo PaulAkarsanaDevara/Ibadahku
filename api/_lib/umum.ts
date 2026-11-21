@@ -4,6 +4,9 @@ import { Redis } from '@upstash/redis';
 export const WAKTU = ['imsak', 'subuh', 'dzuhur', 'ashar', 'maghrib', 'isya'] as const;
 export type Waktu = (typeof WAKTU)[number];
 
+export const judulNotif = (label: string, menitSebelum: number) =>
+  menitSebelum > 0 ? `${menitSebelum} menit lagi ${label}` : `Waktu ${label}`;
+
 export const LABEL: Record<Waktu, string> = {
   imsak: 'Imsak',
   subuh: 'Subuh',
@@ -20,6 +23,7 @@ export interface Langganan {
   lokasiNama: string;
   tz: string;
   waktu: Waktu[];
+  menitSebelum?: number;
   updatedAt: number;
 }
 
