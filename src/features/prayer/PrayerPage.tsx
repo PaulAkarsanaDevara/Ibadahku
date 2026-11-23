@@ -13,6 +13,7 @@ import { formatHijriah, keHijriah } from '@/utils/hijri';
 import { KOLOM_JADWAL, kunciBulan, kunciHari } from '@/utils/time';
 import CountdownCard from './CountdownCard';
 import MonthlyTable from './MonthlyTable';
+import WaktuTerlarang from './WaktuTerlarang';
 import { useGetJadwalBulanQuery } from './prayerApi';
 import { useJadwal } from './useJadwal';
 
@@ -82,6 +83,8 @@ export default function PrayerPage() {
               })}
             </ul>
           )}
+
+          {hariIni && <WaktuTerlarang hari={hariIni} now={now} />}
 
           <div>
             <div className="mb-2 flex items-center justify-between">

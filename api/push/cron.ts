@@ -9,7 +9,13 @@ import {
   waktuLokal,
   type Langganan,
 } from '../_lib/umum.js';
-import { MENIT_PENGINGAT_MALAM, MENIT_SETELAH_SHOLAT, puasaBesok } from '../_lib/sunnah.js';
+import {
+  hariJumat,
+  MENIT_PENGINGAT_JUMAT,
+  MENIT_PENGINGAT_MALAM,
+  MENIT_SETELAH_SHOLAT,
+  puasaBesok,
+} from '../_lib/sunnah.js';
 
 const TOLERANSI_MENIT = 2;
 const TTL_DEDUP_DETIK = 26 * 3600;
@@ -101,6 +107,18 @@ export async function GET(request: Request) {
           url: '/kalender',
         });
       }
+    }
+
+    if (sunnah.has('jumat') && hariJumat(tanggal) && dalamJendela(menit, MENIT_PENGINGAT_JUMAT)) {
+      antrean.push({
+        id,
+        rec,
+        dedup: `${tanggal}:sunnah-jumat`,
+        judul: 'Hari Jumat',
+        body: 'Sunnah hari ini: baca Surah Al-Kahfi dan perbanyak sholawat.',
+        tag: `jumat-${tanggal}`,
+        url: '/quran/18',
+      });
     }
 
     if (hari) {

@@ -18,6 +18,43 @@ export const KOLOM_JADWAL: { key: WaktuSholat | 'terbit'; label: string }[] = [
 
 const WAKTU_HITUNG = WAKTU_TAMPIL.filter((w) => w.key !== 'imsak');
 
+const keMenit = (hhmm: string) => {
+  const [h, m] = hhmm.split(':').map(Number);
+  return h * 60 + m;
+};
+const keJam = (menit: number) =>
+  `${String(Math.floor(menit / 60)).padStart(2, '0')}:${String(menit % 60).padStart(2, '0')}`;
+
+export interface WaktuTerlarang {
+  label: string;
+  mulai: string;
+  selesai: string;
+}
+
+const MENIT_ISTIWA = 10;
+const MENIT_SENJA = 15;
+const MENIT_TERBIT_DEFAULT = 15;
+
+export function hitungWaktuTerlarang(hari: JadwalHari): WaktuTerlarang[] {
+  return [
+    {
+      label: 'Saat matahari terbit',
+      mulai: hari.terbit,
+      selesai: hari.dhuha || keJam(keMenit(hari.terbit) + MENIT_TERBIT_DEFAULT),
+    },
+    {
+      label: 'Tengah hari (istiwa)',
+      mulai: keJam(keMenit(hari.dzuhur) - MENIT_ISTIWA),
+      selesai: hari.dzuhur,
+    },
+    {
+      label: 'Menjelang matahari terbenam',
+      mulai: keJam(keMenit(hari.maghrib) - MENIT_SENJA),
+      selesai: hari.maghrib,
+    },
+  ];
+}
+
 export const kunciHari = (d: Date) => format(d, 'yyyy-MM-dd');
 export const kunciBulan = (d: Date) => format(d, 'yyyy-MM');
 

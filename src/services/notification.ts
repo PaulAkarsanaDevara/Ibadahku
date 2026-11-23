@@ -4,7 +4,12 @@ import { jenisHari } from '@/utils/hijri';
 import { keTanggal, WAKTU_TAMPIL } from '@/utils/time';
 import { addDays, addMinutes } from 'date-fns';
 import { POLA_GETAR } from './getar';
-import { MENIT_PENGINGAT_MALAM, MENIT_SETELAH_SHOLAT, type SunnahAktif } from './sunnah';
+import {
+  MENIT_PENGINGAT_JUMAT,
+  MENIT_PENGINGAT_MALAM,
+  MENIT_SETELAH_SHOLAT,
+  type SunnahAktif,
+} from './sunnah';
 
 export interface ItemNotif {
   key: string;
@@ -101,6 +106,20 @@ export function hitungItemSunnah(
         body: "Waktunya membaca Al-Ma'tsurat petang",
         tag: `dzikirPetang-${dasar.toDateString()}`,
         url: '/dzikir',
+      });
+    }
+
+    if (aktif.jumat && dasar.getDay() === 5) {
+      const pagi = new Date(dasar);
+      pagi.setHours(0, MENIT_PENGINGAT_JUMAT, 0, 0);
+      tambah({
+        key: 'jumat',
+        label: 'Hari Jumat',
+        judul: 'Hari Jumat',
+        at: pagi.getTime(),
+        body: 'Sunnah hari ini: baca Surah Al-Kahfi dan perbanyak sholawat.',
+        tag: `jumat-${pagi.toDateString()}`,
+        url: '/quran/18',
       });
     }
 
