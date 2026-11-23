@@ -3,7 +3,8 @@ import { RefreshCw } from 'lucide-react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import ChangelogSheet from './ChangelogSheet';
 
-const CEK_ULANG_MS = 60 * 60 * 1000;
+const CEK_ULANG_MS = 30 * 60 * 1000;
+const JEDA_CEK_MS = 60 * 1000;
 
 export default function UpdateBanner() {
   const [lihat, setLihat] = useState(false);
@@ -13,7 +14,18 @@ export default function UpdateBanner() {
     updateServiceWorker,
   } = useRegisterSW({
     onRegisteredSW(_url, reg) {
-      if (reg) setInterval(() => void reg.update(), CEK_ULANG_MS);
+      if (!reg) return;
+      let terakhir = 0;
+      const cek = () => {
+        if (Date.now() - terakhir < JEDA_CEK_MS) return;
+        terakhir = Date.now();
+        reg.update().catch(() => undefined);
+      };
+      setInterval(cek, CEK_ULANG_MS);
+      window.addEventListener('online', cek);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') cek();
+      });
     },
   });
 
