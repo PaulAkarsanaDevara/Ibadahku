@@ -125,3 +125,12 @@ export async function updateCatatanBookmark(id: number, catatan: string) {
   else delete b.catatan;
   await db.put('bookmark', b);
 }
+
+export async function hapusSemuaHadis() {
+  const tx = (await getDb()).transaction(['hadis', 'kitabHadis'], 'readwrite');
+  await Promise.all([
+    tx.objectStore('hadis').clear(),
+    tx.objectStore('kitabHadis').clear(),
+    tx.done,
+  ]);
+}

@@ -3,6 +3,7 @@ import type { Tema } from '@/types';
 import ChangelogSetting from './ChangelogSetting';
 import LokasiSetting from './LokasiSetting';
 import NotifSettings from './NotifSettings';
+import PenyimpananSetting from './PenyimpananSetting';
 import QariSetting from './QariSetting';
 import { setTema } from './settingSlice';
 
@@ -39,6 +40,7 @@ export default function SettingPage() {
       <LokasiSetting />
       <QariSetting />
       <NotifSettings />
+      <PenyimpananSetting />
       <ChangelogSetting />
     </section>
   );
