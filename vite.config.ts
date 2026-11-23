@@ -14,6 +14,7 @@ const HALAMAN = [
   '/doa',
   '/dzikir',
   '/tasbih',
+  '/asmaul-husna',
 ];
 
 function bacaJson<T>(file: string): T | null {

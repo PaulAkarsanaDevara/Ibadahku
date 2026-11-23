@@ -9,6 +9,7 @@ Aplikasi web (PWA) untuk jadwal sholat, Al-Qur'an, dan hadis. Data Qur'an dan ha
 - **Hadis**: sembilan kitab imam (Bukhari, Muslim, Abu Daud, Tirmidzi, Nasa'i, Ibnu Majah, Ahmad, Darimi, Malik). Tiap kitab diunduh sekali, lalu bisa dicari, dibaca, dan di-bookmark. Ada hadis harian di beranda.
 - **Doa harian**: 227 doa dan dzikir dari Hisnul Muslim, dikelompokkan per kategori, bisa dicari dan di-bookmark.
 - **Dzikir pagi dan petang**: Al-Ma'tsurat Sugro dan Kubro dengan Arab, latin, terjemahan, jumlah bacaan, dan checklist progres harian.
+- **Asmaul Husna**: 99 nama Allah dengan Arab, latin, dan arti, bisa dicari, plus kartu nama harian di beranda. Datanya tertanam di aplikasi sehingga bisa dibuka offline.
 - **Tasbih digital**: penghitung dzikir dengan preset (Subhanallah, Alhamdulillah, Allahu Akbar, dan lainnya), target 33/99/100/1000/tanpa batas, getar, dan layar tetap menyala.
 - **Arah kiblat**: kompas berbasis sensor perangkat.
 - **Kalender Hijriah**: kalender bulanan dengan hari besar, puasa sunnah, dan agenda bulan ini.

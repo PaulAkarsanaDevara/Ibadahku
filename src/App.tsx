@@ -19,6 +19,7 @@ const DzikirPage = halaman(() => import('@/features/dzikir/DzikirPage'));
 const TasbihPage = halaman(() => import('@/features/tasbih/TasbihPage'));
 const KalenderPage = halaman(() => import('@/features/calendar/KalenderPage'));
 const MasjidPage = halaman(() => import('@/features/masjid/MasjidPage'));
+const AsmaPage = halaman(() => import('@/features/asma/AsmaPage'));
 const QiblaPage = halaman(() => import('@/features/qibla/QiblaPage'));
 const BookmarkPage = halaman(() => import('@/features/bookmark/BookmarkPage'));
 const SettingPage = halaman(() => import('@/features/setting/SettingPage'));
@@ -44,6 +45,7 @@ export default function App() {
             <Route path="doa/:id" element={<DoaDetailPage />} />
             <Route path="dzikir" element={<DzikirPage />} />
             <Route path="tasbih" element={<TasbihPage />} />
+            <Route path="asmaul-husna" element={<AsmaPage />} />
             <Route path="kiblat" element={<QiblaPage />} />
             <Route path="kalender" element={<KalenderPage />} />
             <Route path="masjid" element={<MasjidPage />} />

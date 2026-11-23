@@ -77,6 +77,11 @@ export const seoHalaman: Record<string, Seo> = {
       'Temukan masjid dan musholla di sekitar lokasi Anda berdasarkan data OpenStreetMap, lengkap dengan jarak, arah, dan rute.',
     noindex: true,
   },
+  '/asmaul-husna': {
+    title: 'Asmaul Husna 99 Nama Allah',
+    description:
+      'Daftar 99 Asmaul Husna dengan tulisan Arab, latin, dan arti dalam bahasa Indonesia. Bisa dicari dan dibaca tanpa internet.',
+  },
   '/quran': {
     title: "Al-Qur'an Digital 30 Juz",
     description:

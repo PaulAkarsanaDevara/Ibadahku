@@ -2,6 +2,11 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+
+### Ditambahkan
+- Asmaul Husna: 99 nama Allah dengan Arab, latin, dan arti, bisa dicari, sebagai tab baru di menu Doa. Ada kartu "Asmaul Husna hari ini" di beranda.
+
 ## [0.6.1] - 2026-11-23
 
 ### Diubah

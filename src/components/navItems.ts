@@ -40,9 +40,9 @@ export const mainNav: NavItem[] = [
   {
     to: '/doa',
     label: 'Doa',
-    desc: 'Doa harian, dzikir, dan tasbih',
+    desc: 'Doa harian, dzikir, tasbih, dan Asmaul Husna',
     icon: BookHeart,
-    cocok: ['/doa', '/dzikir', '/tasbih'],
+    cocok: ['/doa', '/dzikir', '/tasbih', '/asmaul-husna'],
   },
 ];
 
@@ -70,6 +70,7 @@ export const tabDoa: TabItem[] = [
   { to: '/doa', label: 'Doa' },
   { to: '/dzikir', label: 'Dzikir' },
   { to: '/tasbih', label: 'Tasbih' },
+  { to: '/asmaul-husna', label: 'Asmaul Husna' },
 ];
 
 export function menuAktif(item: NavItem, pathname: string) {
