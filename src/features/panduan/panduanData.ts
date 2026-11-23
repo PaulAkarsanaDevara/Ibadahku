@@ -1,8 +1,20 @@
+/** Murottal yang sudah ada di aplikasi, diputar lewat pemutar Qur'an. */
+export interface AudioSurah {
+  surahId: number;
+  namaSurah: string;
+  jumlahAyat: number;
+}
+
+export const AL_FATIHAH: AudioSurah = { surahId: 1, namaSurah: 'Al-Fatihah', jumlahAyat: 7 };
+
 export interface Langkah {
   teks: string;
   arab?: string;
   latin?: string;
   arti?: string;
+  audio?: AudioSurah;
+  /** Tautan ke halaman lain di aplikasi */
+  tautan?: string;
 }
 
 export interface BagianPanduan {
@@ -186,10 +198,15 @@ export const PANDUAN: Panduan[] = [
             arti: 'Aku hadapkan wajahku kepada Allah yang menciptakan langit dan bumi dengan lurus dan berserah diri, dan aku bukan termasuk orang musyrik. Sesungguhnya sholatku, ibadahku, hidupku, dan matiku hanyalah untuk Allah, Tuhan semesta alam. Tiada sekutu bagi-Nya. Demikianlah aku diperintahkan, dan aku termasuk orang yang berserah diri.',
           },
           {
-            teks: 'Membaca ta’awudz (sunnah), lalu Surah Al-Fatihah. Membaca Al-Fatihah wajib di setiap rakaat, termasuk basmalah sebagai ayat pertamanya (menurut mazhab Syafi’i). Bacaan lengkapnya ada di halaman Qur’an surah 1.',
+            teks: 'Membaca ta’awudz (sunnah).',
             arab: 'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ',
             latin: 'A’udzu billahi minasy syaithanir rajim',
             arti: 'Aku berlindung kepada Allah dari godaan setan yang terkutuk.',
+          },
+          {
+            teks: 'Membaca Surah Al-Fatihah. Wajib di setiap rakaat, termasuk basmalah sebagai ayat pertamanya (menurut mazhab Syafi’i). Teks lengkapnya ada di halaman Qur’an surah 1.',
+            audio: AL_FATIHAH,
+            tautan: '/quran/1',
           },
           {
             teks: 'Mengucap “amin”, lalu membaca satu surah atau beberapa ayat Al-Qur’an (sunnah di dua rakaat pertama).',
@@ -285,7 +302,11 @@ export const PANDUAN: Panduan[] = [
             latin: 'Ushalli ’ala hadzal mayyiti arba’a takbiratin fardhal kifayati lillahi ta’ala.',
             arti: 'Aku sholat atas jenazah ini empat takbir, fardhu kifayah karena Allah Ta’ala.',
           },
-          { teks: 'Setelah takbir pertama, membaca Surah Al-Fatihah.' },
+          {
+            teks: 'Setelah takbir pertama, membaca Surah Al-Fatihah.',
+            audio: AL_FATIHAH,
+            tautan: '/quran/1',
+          },
           { teks: 'Takbir kedua, lalu membaca shalawat atas Nabi.' },
           SHALAWAT,
           {
