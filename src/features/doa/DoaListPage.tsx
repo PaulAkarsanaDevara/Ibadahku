@@ -108,7 +108,17 @@ export default function DoaListPage() {
                       <span className="block text-[15px] font-medium">
                         <Sorot teks={d.nama} kata={kata} />
                       </span>
-                      <span className="mt-0.5 line-clamp-2 block text-sm text-stone-500">
+                      {d.arab && (
+                        <span
+                          dir="rtl"
+                          lang="ar"
+                          className="mt-1.5 line-clamp-2 block font-arab text-xl text-brand-700 dark:text-brand-300"
+                          style={{ lineHeight: 1.9 }}
+                        >
+                          {d.arab}
+                        </span>
+                      )}
+                      <span className="mt-1 line-clamp-2 block text-sm text-stone-500">
                         {d.indo}
                       </span>
                     </Link>
