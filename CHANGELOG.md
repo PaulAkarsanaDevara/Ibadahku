@@ -2,7 +2,7 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
-## [Belum dirilis]
+## [0.10.1] - 2026-11-23
 
 ### Diperbaiki
 - Pencarian masjid terdekat memakai server Overpass lain lebih dulu dan menaruh overpass-api.de di urutan terakhir, karena server itu sering penuh atau menolak permintaan (406). Bila server Ibadahku gagal, browser mencoba langsung ke Overpass, termasuk overpass.openstreetmap.fr.
