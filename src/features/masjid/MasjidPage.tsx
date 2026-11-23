@@ -35,18 +35,19 @@ function Persetujuan({ onSetuju }: { onSetuju: () => void }) {
       <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-neutral-300">
         Untuk menampilkan masjid terdekat, aplikasi memakai lokasi perangkat Anda. Yang dikirim
         bukan posisi tepat, melainkan titik kotak berukuran sekitar 1 km. Titik itu dikirim ke
-        server Ibadahku, yang meneruskannya ke Overpass API milik komunitas OpenStreetMap. Jarak ke
-        tiap masjid dihitung di perangkat Anda.
+        server Ibadahku, yang meneruskannya ke server Overpass API, yaitu layanan data OpenStreetMap
+        yang dijalankan beberapa penyedia publik (overpass.private.coffee, overpass.kumi.systems,
+        dan overpass-api.de). Jarak ke tiap masjid dihitung di perangkat Anda.
       </p>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-stone-600 dark:text-neutral-300">
         <li>
           Server Ibadahku menyimpan hasil pencarian per kotak area sebagai cache, tanpa identitas
-          Anda. Penyedia hosting dan OpenStreetMap bisa mencatat alamat IP seperti layanan web pada
-          umumnya.
+          Anda. Penyedia hosting dan server Overpass bisa mencatat alamat IP seperti layanan web
+          pada umumnya.
         </li>
         <li>
-          Bila server Ibadahku tidak tersedia (misalnya saat dijalankan lokal), titik kotak yang
-          sama dikirim langsung ke Overpass API.
+          Bila server Ibadahku tidak tersedia atau gagal, titik kotak yang sama dikirim langsung
+          dari perangkat Anda ke server Overpass, termasuk overpass.openstreetmap.fr.
         </li>
         <li>Izin ini bisa dicabut kapan saja dari halaman ini.</li>
       </ul>

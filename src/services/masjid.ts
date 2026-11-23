@@ -2,9 +2,16 @@ import { hitungBearing } from '@/utils/bearing';
 import type { Koordinat } from './geo';
 import { HttpError, getJson } from './http';
 
-const ENDPOINT = 'https://overpass-api.de/api/interpreter';
+// Jalur langsung dari browser. overpass.openstreetmap.fr hanya melayani permintaan dari browser,
+// jadi dicoba lebih dulu di sini; overpass-api.de terakhir karena sering penuh atau menolak permintaan.
+const SERVER_OVERPASS = [
+  'https://overpass.openstreetmap.fr/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass-api.de/api/interpreter',
+];
 const TTL_CACHE_MS = 10 * 60 * 1000;
-const BATAS_HASIL = 300;
+const BATAS_HASIL = 1500;
 const PELUASAN_M = 900;
 
 export const OPSI_RADIUS = [1000, 3000, 5000];
@@ -70,23 +77,24 @@ const cache = new Map<string, { waktu: number; elemen: ElemenOverpass[] }>();
 // Titik pusat dibulatkan ke kotak ± 1 km sebelum dikirim, jarak dihitung lokal dari posisi asli.
 const snap = (x: number) => Math.round(x * 100) / 100;
 
-const sibuk = (e: unknown) =>
-  e instanceof HttpError && [429, 502, 503, 504].includes(e.status ?? 0);
+// Server menjawab tetapi menolak atau error (429, 502, 504, 406, dan sebagainya).
+const ditolak = (e: unknown) => e instanceof HttpError && e.status !== undefined;
 
 async function langsungKeOverpass(lat: number, lng: number, radius: number) {
   const kueri = `[out:json][timeout:20];nwr["amenity"="place_of_worship"]["religion"="muslim"](around:${radius + PELUASAN_M},${lat},${lng});out center tags ${BATAS_HASIL};`;
-  const minta = () =>
-    getJson<{ elements?: ElemenOverpass[] }>(ENDPOINT, {
-      method: 'POST',
-      body: new URLSearchParams({ data: kueri }),
-    });
-  try {
-    return (await minta()).elements ?? [];
-  } catch (e) {
-    if (!sibuk(e)) throw e;
-    await new Promise((selesai) => setTimeout(selesai, 2500));
-    return (await minta()).elements ?? [];
+  let terakhir: unknown;
+  for (const server of SERVER_OVERPASS) {
+    try {
+      const res = await getJson<{ elements?: ElemenOverpass[] }>(server, {
+        method: 'POST',
+        body: new URLSearchParams({ data: kueri }),
+      });
+      return res.elements ?? [];
+    } catch (e) {
+      terakhir = e;
+    }
   }
+  throw terakhir;
 }
 
 async function ambilElemen(lat: number, lng: number, radius: number) {
@@ -98,11 +106,11 @@ async function ambilElemen(lat: number, lng: number, radius: number) {
     });
     return res.elements ?? [];
   } catch (e) {
-    // Hosting tanpa Vercel Functions (dev lokal, Docker): kembali ke Overpass langsung.
-    const tanpaApi =
+    // Proxy tidak ada (dev lokal, Docker) atau gagal: coba Overpass langsung dari perangkat.
+    const proxyGagal =
       e instanceof SyntaxError ||
-      (e instanceof HttpError && (e.status === 404 || e.status === 405));
-    if (tanpaApi) return langsungKeOverpass(lat, lng, radius);
+      (e instanceof HttpError && e.status !== undefined && e.status !== 400);
+    if (proxyGagal) return langsungKeOverpass(lat, lng, radius);
     throw e;
   }
 }
@@ -117,7 +125,7 @@ export async function cariMasjid(posisi: Koordinat, radius: number): Promise<Mas
     try {
       tersimpan = { waktu: Date.now(), elemen: await ambilElemen(lat, lng, radius) };
     } catch (e) {
-      if (sibuk(e)) {
+      if (ditolak(e)) {
         throw new Error('Layanan peta sedang sibuk. Coba lagi beberapa saat lagi.', { cause: e });
       }
       throw e;

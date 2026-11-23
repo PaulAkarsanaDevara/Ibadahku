@@ -1,13 +1,16 @@
 import { bacaBody, json, redis } from './_lib/umum.js';
 
+// overpass.openstreetmap.fr sengaja tidak dipakai di sini: server itu menolak permintaan dari server (403).
+// Urutan: overpass-api.de terakhir karena sering penuh atau menolak permintaan.
 const SERVER_OVERPASS = [
-  'https://overpass-api.de/api/interpreter',
   'https://overpass.private.coffee/api/interpreter',
   'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass-api.de/api/interpreter',
 ];
 const OPSI_RADIUS = [1000, 3000, 5000];
 const PELUASAN_M = 900;
-const BATAS_HASIL = 300;
+const BATAS_AMBIL = 1500;
+const BATAS_HASIL = 400;
 const TIMEOUT_MS = [8000, 6000, 6000];
 const SEGAR_MS = 24 * 3600 * 1000;
 const TTL_REDIS_DETIK = 30 * 24 * 3600;
@@ -40,6 +43,18 @@ interface Tersimpan {
 
 const snap = (x: number) => Math.round(x * 100) / 100;
 
+const rad = (d: number) => (d * Math.PI) / 180;
+
+function jarakDariPusat(el: ElemenMentah, lat: number, lng: number) {
+  const la = el.center?.lat ?? el.lat;
+  const lo = el.center?.lon ?? el.lon;
+  if (la === undefined || lo === undefined) return Infinity;
+  const h =
+    Math.sin(rad(la - lat) / 2) ** 2 +
+    Math.cos(rad(lat)) * Math.cos(rad(la)) * Math.sin(rad(lo - lng) / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.sqrt(h));
+}
+
 function ringkas(el: ElemenMentah): ElemenMentah {
   const tags: Record<string, string> = {};
   for (const k of KUNCI_TAG) if (el.tags?.[k]) tags[k] = el.tags[k];
@@ -47,7 +62,7 @@ function ringkas(el: ElemenMentah): ElemenMentah {
 }
 
 async function dariOverpass(lat: number, lng: number, radius: number) {
-  const kueri = `[out:json][timeout:15];nwr["amenity"="place_of_worship"]["religion"="muslim"](around:${radius + PELUASAN_M},${lat},${lng});out center tags ${BATAS_HASIL};`;
+  const kueri = `[out:json][timeout:15];nwr["amenity"="place_of_worship"]["religion"="muslim"](around:${radius + PELUASAN_M},${lat},${lng});out center tags ${BATAS_AMBIL};`;
 
   for (const [urutan, server] of SERVER_OVERPASS.entries()) {
     try {
@@ -59,7 +74,13 @@ async function dariOverpass(lat: number, lng: number, radius: number) {
       });
       if (!res.ok) continue;
       const body = (await res.json()) as { elements?: ElemenMentah[] };
-      if (Array.isArray(body.elements)) return body.elements.map(ringkas);
+      if (Array.isArray(body.elements)) {
+        // Overpass memotong hasil tanpa urutan jarak, jadi urutkan dan ambil yang terdekat dari pusat kotak.
+        return body.elements
+          .sort((a, b) => jarakDariPusat(a, lat, lng) - jarakDariPusat(b, lat, lng))
+          .slice(0, BATAS_HASIL)
+          .map(ringkas);
+      }
     } catch {
       /* coba server berikutnya */
     }
