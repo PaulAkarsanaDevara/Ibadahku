@@ -2,11 +2,14 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
-## [Belum dirilis]
+## [0.3.0] - 2026-11-23
 
 ### Ditambahkan
 - Pilihan waktu sholat yang diputar adzannya (Subuh, Dzuhur, Ashar, Maghrib, Isya) di Setelan.
 - Berkas suara adzan bawaan (CC BY-SA 4.0, atribusi di THIRD_PARTY.md), sehingga fitur suara adzan langsung bisa dipakai.
+
+### Diperbaiki
+- Banner versi baru lebih cepat muncul: aplikasi mengecek pembaruan saat dibuka kembali dari latar belakang, saat koneksi kembali, dan tiap 30 menit.
 
 ## [0.2.0] - 2026-11-23
 
