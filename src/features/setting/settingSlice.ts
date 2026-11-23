@@ -29,6 +29,7 @@ interface SettingState {
   adzanWaktu: NotifAktif;
   sunnahAktif: SunnahAktif;
   iqamahAktif: boolean;
+  iqamahNotif: boolean;
   iqamahMenit: MenitIqamah;
   qariId: string;
 }
@@ -95,6 +96,7 @@ function muat(): SettingState {
     adzanWaktu: { ...adzanAwal, ...adzanWaktu },
     sunnahAktif: { ...sunnahAwal, ...sunnah },
     iqamahAktif: localStorage.getItem('iqamahAktif') !== '0',
+    iqamahNotif: localStorage.getItem('iqamahNotif') === '1',
     iqamahMenit: { ...iqamahAwal, ...iqamah },
     notifSebelum: OPSI_SEBELUM.includes(Number(sebelum)) ? Number(sebelum) : 0,
     qariId: QARI.some((q) => q.id === qari) ? (qari as string) : QARI_AWAL,
@@ -165,6 +167,10 @@ const settingSlice = createSlice({
       state.iqamahAktif = action.payload;
       localStorage.setItem('iqamahAktif', action.payload ? '1' : '0');
     },
+    setIqamahNotif(state, action: PayloadAction<boolean>) {
+      state.iqamahNotif = action.payload;
+      localStorage.setItem('iqamahNotif', action.payload ? '1' : '0');
+    },
     setIqamahMenit(state, action: PayloadAction<{ key: WaktuIqamah; menit: number }>) {
       state.iqamahMenit[action.payload.key] = action.payload.menit;
       localStorage.setItem('iqamahMenit', JSON.stringify(state.iqamahMenit));
@@ -192,6 +198,7 @@ export const {
   setAdzanWaktu,
   setSunnahAktif,
   setIqamahAktif,
+  setIqamahNotif,
   setIqamahMenit,
   setNotifAktif,
   setNotifSebelum,

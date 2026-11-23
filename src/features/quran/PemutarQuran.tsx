@@ -7,6 +7,8 @@ import {
   geserAyat,
   hentikanAudio,
   seekAudio,
+  surahBerikutnya,
+  surahSebelumnya,
   togglePutar,
   useAudio,
 } from './audioStore';
@@ -35,6 +37,9 @@ export default function PemutarQuran() {
   const durasi = useAudio((s) => s.durasi);
   const timerAktif = useAudio((s) => s.timerAktif);
   const sisaDetik = useAudio((s) => s.sisaDetik);
+  const antrean = useAudio((s) => s.antrean);
+  const posisi = useAudio((s) => s.posisi);
+  const ulang = useAudio((s) => s.ulang);
   const kotak = useRef<HTMLDivElement>(null);
 
   // Memberi tahu elemen tetap lain (banner, tombol adzan) dan konten berapa tinggi pemutar
@@ -115,6 +120,30 @@ export default function PemutarQuran() {
             <X size={18} />
           </button>
         </div>
+        {antrean > 0 && (
+          <div className="flex items-center justify-between gap-2 pb-1 text-xs text-stone-500">
+            <span className="min-w-0 truncate">
+              Playlist: surah {posisi + 1} dari {antrean}
+              {ulang === 'surah' && ' · ulang surah'}
+              {ulang === 'semua' && ' · ulang playlist'}
+            </span>
+            <span className="flex shrink-0">
+              <button
+                onClick={surahSebelumnya}
+                disabled={posisi === 0 && ulang !== 'semua'}
+                className="min-h-[36px] px-2 text-brand-700 disabled:opacity-30 dark:text-brand-300"
+              >
+                Surah sebelumnya
+              </button>
+              <button
+                onClick={surahBerikutnya}
+                className="min-h-[36px] px-2 text-brand-700 dark:text-brand-300"
+              >
+                Surah berikutnya
+              </button>
+            </span>
+          </div>
+        )}
         {mode === 'penuh' && (
           <div className="flex items-center gap-2 pb-2">
             <span className="w-10 text-xs tabular-nums text-stone-500">{format(waktu)}</span>

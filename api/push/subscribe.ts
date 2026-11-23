@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     return json({ error: 'Permintaan tidak valid' }, 400);
   }
 
-  const { subscription, lokasiId, lokasiNama, tz, waktu, menitSebelum, sunnah, versiApp } =
+  const { subscription, lokasiId, lokasiNama, tz, waktu, menitSebelum, sunnah, versiApp, iqamah } =
     body as {
       subscription?: { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } };
       lokasiId?: unknown;
@@ -32,6 +32,7 @@ export async function POST(request: Request) {
       menitSebelum?: unknown;
       sunnah?: unknown;
       versiApp?: unknown;
+      iqamah?: unknown;
     };
 
   const endpoint = subscription?.endpoint;
@@ -73,6 +74,16 @@ export async function POST(request: Request) {
       ? menitSebelum
       : 0;
 
+  const daftarIqamah: Partial<Record<Waktu, number>> = {};
+  if (iqamah && typeof iqamah === 'object') {
+    for (const w of daftarWaktu) {
+      const m = (iqamah as Record<string, unknown>)[w];
+      if (w !== 'imsak' && typeof m === 'number' && Number.isInteger(m) && m >= 1 && m <= 60) {
+        daftarIqamah[w] = m;
+      }
+    }
+  }
+
   const rec: Langganan = {
     endpoint,
     keys: { p256dh, auth },
@@ -81,6 +92,7 @@ export async function POST(request: Request) {
     tz,
     waktu: daftarWaktu,
     menitSebelum: sebelum,
+    iqamah: daftarIqamah,
     sunnah: daftarSunnah,
     versiApp:
       typeof versiApp === 'string' && /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(versiApp)

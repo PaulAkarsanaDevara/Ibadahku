@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { cariQari, urlAudio, urlAudioPenuh } from './qari';
 
 export type ModeAudio = 'ayat' | 'penuh';
+export type UlangPlaylist = 'tidak' | 'surah' | 'semua';
 
 export interface MetaSurah {
   surahId: number;
@@ -24,6 +25,11 @@ export interface StatusAudio {
   durasi: number;
   timerAktif: boolean;
   sisaDetik: number;
+  /** Jumlah surah dalam playlist; 0 bila bukan playlist */
+  antrean: number;
+  /** Posisi surah yang sedang diputar dalam playlist (mulai 0) */
+  posisi: number;
+  ulang: UlangPlaylist;
 }
 
 const AWAL: StatusAudio = {
@@ -39,11 +45,25 @@ const AWAL: StatusAudio = {
   durasi: 0,
   timerAktif: false,
   sisaDetik: 0,
+  antrean: 0,
+  posisi: 0,
+  ulang: 'tidak',
 };
 
 let status: StatusAudio = AWAL;
 const pendengar = new Set<() => void>();
 let el: HTMLAudioElement | null = null;
+let daftarAntrean: Omit<MetaSurah, 'qariId'>[] = [];
+let acakAntrean = false;
+
+function kocok<T>(daftar: T[]): T[] {
+  const hasil = [...daftar];
+  for (let i = hasil.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [hasil[i], hasil[j]] = [hasil[j], hasil[i]];
+  }
+  return hasil;
+}
 
 function ubah(sebagian: Partial<StatusAudio>) {
   status = { ...status, ...sebagian };
@@ -79,8 +99,9 @@ function elemen() {
   a.addEventListener('loadedmetadata', durasi);
   a.addEventListener('durationchange', durasi);
   a.addEventListener('ended', () => {
-    if (status.mode === 'ayat' && status.index !== null && status.index + 1 < status.jumlahAyat) {
-      mulaiAyat(status.index + 1);
+    if (status.mode === 'ayat' && status.index !== null) {
+      if (status.index + 1 < status.jumlahAyat) mulaiAyat(status.index + 1);
+      else selesaiSurah();
     } else {
       hentikanAudio();
     }
@@ -142,26 +163,88 @@ function mulaiAyat(i: number) {
   perbaruiMediaSession();
 }
 
+function mulaiDariAntrean(pos: number) {
+  const surah = daftarAntrean[pos];
+  if (!surah) return hentikanAudio();
+  ubah({ ...surah, mode: 'ayat', posisi: pos, antrean: daftarAntrean.length });
+  mulaiAyat(0);
+}
+
+function selesaiSurah() {
+  if (status.ulang === 'surah') return mulaiAyat(0);
+  if (daftarAntrean.length > 0) {
+    if (status.posisi + 1 < daftarAntrean.length) return mulaiDariAntrean(status.posisi + 1);
+    if (status.ulang === 'semua') {
+      if (acakAntrean) daftarAntrean = kocok(daftarAntrean);
+      return mulaiDariAntrean(0);
+    }
+  }
+  hentikanAudio();
+}
+
+/** Putar beberapa surah berurutan, ayat demi ayat. */
+export function mulaiPlaylist(
+  surah: Omit<MetaSurah, 'qariId'>[],
+  qariId: string,
+  opsi: { ulang: UlangPlaylist; acak: boolean },
+) {
+  if (surah.length === 0) return;
+  elemen();
+  acakAntrean = opsi.acak;
+  daftarAntrean = opsi.acak ? kocok(surah) : [...surah];
+  ubah({ qariId, ulang: opsi.ulang });
+  mulaiDariAntrean(0);
+}
+
+export function surahBerikutnya() {
+  if (daftarAntrean.length === 0) return;
+  const n = status.posisi + 1;
+  if (n < daftarAntrean.length) mulaiDariAntrean(n);
+  else if (status.ulang === 'semua') mulaiDariAntrean(0);
+  else hentikanAudio();
+}
+
+export function surahSebelumnya() {
+  if (daftarAntrean.length === 0) return;
+  const n = status.posisi - 1;
+  mulaiDariAntrean(n >= 0 ? n : status.ulang === 'semua' ? daftarAntrean.length - 1 : 0);
+}
+
 /** Putar ayat ke-(index+1) dari surah ini; bila ayat itu sedang diputar, jeda atau lanjutkan. */
 export function tekanAyat(meta: MetaSurah, index: number) {
   if (status.mode === 'ayat' && status.surahId === meta.surahId && status.index === index) {
     togglePutar();
     return;
   }
-  ubah({ ...meta, mode: 'ayat' });
+  daftarAntrean = [];
+  ubah({ ...meta, mode: 'ayat', antrean: 0, posisi: 0, ulang: 'tidak' });
   mulaiAyat(index);
 }
 
 export function mulaiSurahPenuh(meta: MetaSurah) {
   const a = elemen();
-  ubah({ ...meta, mode: 'penuh', index: null, error: null, waktu: 0, durasi: 0 });
+  daftarAntrean = [];
+  ubah({
+    ...meta,
+    mode: 'penuh',
+    index: null,
+    error: null,
+    waktu: 0,
+    durasi: 0,
+    antrean: 0,
+    posisi: 0,
+    ulang: 'tidak',
+  });
   a.src = urlAudioPenuh(meta.qariId, meta.surahId);
   putar(a);
   perbaruiMediaSession();
 }
 
 export function geserAyat(arah: 1 | -1) {
-  if (status.mode === 'ayat' && status.index !== null) mulaiAyat(status.index + arah);
+  if (status.mode !== 'ayat' || status.index === null) return;
+  const n = status.index + arah;
+  if (n >= status.jumlahAyat && daftarAntrean.length > 0) surahBerikutnya();
+  else mulaiAyat(n);
 }
 
 export function togglePutar() {
@@ -202,6 +285,7 @@ export function hentikanAudio() {
   }
   if (idTimer) clearInterval(idTimer);
   idTimer = null;
+  daftarAntrean = [];
   status = { ...AWAL, qariId: status.qariId };
   pendengar.forEach((fn) => fn());
   perbaruiMediaSession();

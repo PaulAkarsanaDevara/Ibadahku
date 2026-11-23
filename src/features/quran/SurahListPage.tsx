@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Search } from 'lucide-react';
+import { ChevronRight, ListMusic, Search } from 'lucide-react';
 import EmptyState from '@/components/EmptyState';
 import Loader from '@/components/Loader';
 import Sorot from '@/components/Sorot';
 import { cariAyat, getAllSurah, getLastRead, type HasilCariAyat } from '@/db/queries';
 import type { LastRead, Surah } from '@/types';
+import PlaylistSheet from './PlaylistSheet';
 import { DaftarJuz, LompatHalaman, PilihTabQuran, type TabQuran } from './MushafNav';
 
 const BATAS_HASIL = 50;
@@ -15,6 +16,7 @@ export default function SurahListPage() {
   const [lastRead, setLastRead] = useState<LastRead | null>(null);
   const [kata, setKata] = useState('');
   const [tab, setTab] = useState<TabQuran>('surah');
+  const [playlist, setPlaylist] = useState(false);
   const [debounced, setDebounced] = useState('');
   const [ayat, setAyat] = useState<{
     q: string;
@@ -102,6 +104,19 @@ export default function SurahListPage() {
           <ChevronRight size={18} className="text-stone-400" />
         </Link>
       )}
+      {!kata && daftar && (
+        <button
+          onClick={() => setPlaylist(true)}
+          className="mt-3 flex min-h-[52px] w-full items-center justify-between rounded-md border border-stone-300 px-4 text-left text-sm dark:border-neutral-700"
+        >
+          <span>
+            <span className="block font-medium">Playlist murottal</span>
+            <span className="block text-stone-500">Putar beberapa surah berurutan</span>
+          </span>
+          <ListMusic size={18} className="text-stone-400" />
+        </button>
+      )}
+      {playlist && daftar && <PlaylistSheet surah={daftar} onTutup={() => setPlaylist(false)} />}
       {!kata && <PilihTabQuran tab={tab} onChange={setTab} />}
       {!kata && tab === 'juz' && <DaftarJuz namaSurah={namaSurah} />}
       {!kata && tab === 'halaman' && <LompatHalaman namaSurah={namaSurah} />}

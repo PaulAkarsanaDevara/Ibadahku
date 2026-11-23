@@ -12,6 +12,7 @@ import {
   OPSI_SEBELUM,
   setIqamahAktif,
   setIqamahMenit,
+  setIqamahNotif,
   type WaktuIqamah,
   setAdzanAktif,
   setAdzanWaktu,
@@ -57,6 +58,7 @@ export default function NotifSettings() {
   const sunnahAktif = useAppSelector((s) => s.setting.sunnahAktif);
   const iqamahAktif = useAppSelector((s) => s.setting.iqamahAktif);
   const iqamahMenit = useAppSelector((s) => s.setting.iqamahMenit);
+  const iqamahNotif = useAppSelector((s) => s.setting.iqamahNotif);
   const { memutar } = useAdzan();
   const [hasilUji, setHasilUji] = useState<HasilPutar | null>(null);
   const pushAktif = usePushAktif();
@@ -220,6 +222,20 @@ export default function NotifSettings() {
               );
             })}
           </ul>
+          <div className="flex min-h-[52px] items-center justify-between border-b border-stone-300/70 dark:border-neutral-800">
+            <span className="pr-3">
+              <span className="block text-[15px]">Notifikasi saat iqamah tiba</span>
+              <span className="block text-xs text-stone-500">
+                Juga muncul saat aplikasi tertutup. Hanya untuk waktu sholat yang pengingatnya Anda
+                aktifkan di atas.
+              </span>
+            </span>
+            <Switch
+              aktif={iqamahNotif}
+              label="Notifikasi iqamah"
+              onChange={(v) => dispatch(setIqamahNotif(v))}
+            />
+          </div>
           <p className="mt-1 text-xs leading-relaxed text-stone-500">
             Jarak adzan ke iqamah berbeda di tiap masjid. Sesuaikan dengan masjid yang Anda datangi.
             Pada hari Jumat, iqamah Dzuhur tidak ditampilkan.

@@ -89,6 +89,25 @@ export async function GET(request: Request) {
       }
     }
 
+    if (hari) {
+      const jumat = new Date(`${tanggal}T12:00:00Z`).getUTCDay() === 5;
+      for (const waktu of rec.waktu) {
+        const jam = hari[waktu];
+        const menitIqamah = rec.iqamah?.[waktu];
+        if (!jam || !menitIqamah || waktu === 'imsak' || (jumat && waktu === 'dzuhur')) continue;
+        if (!dalamJendela(menit, menitDari(jam) + menitIqamah)) continue;
+        antrean.push({
+          id,
+          rec,
+          dedup: `${tanggal}:${waktu}:iqamah`,
+          judul: `Iqamah ${LABEL[waktu]}`,
+          body: 'Luruskan dan rapatkan shaf. Pastikan HP sudah disenyapkan.',
+          tag: `iqamah-${waktu}-${tanggal}`,
+          url: '/sholat',
+        });
+      }
+    }
+
     const sunnah = new Set(rec.sunnah ?? []);
 
     if (

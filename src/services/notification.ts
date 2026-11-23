@@ -38,6 +38,7 @@ export function hitungItemNotif(
   lokasi: string,
   sekarang: Date,
   menitSebelum = 0,
+  iqamah?: Partial<Record<WaktuSholat, number>> | null,
 ): ItemNotif[] {
   const hari = [
     { jadwal: hariIni, dasar: sekarang },
@@ -50,6 +51,23 @@ export function hitungItemNotif(
     for (const w of WAKTU_TAMPIL) {
       if (!aktif[w.key]) continue;
       const waktuSholat = keTanggal(dasar, jadwal[w.key]);
+      const menitIqamah = iqamah?.[w.key];
+      const iqamahBerlaku =
+        menitIqamah && w.key !== 'imsak' && !(dasar.getDay() === 5 && w.key === 'dzuhur');
+      if (iqamahBerlaku) {
+        const at = new Date(waktuSholat.getTime() + menitIqamah * 60_000);
+        if (at.getTime() > sekarang.getTime()) {
+          items.push({
+            key: `iqamah-${w.key}`,
+            label: w.label,
+            judul: `Iqamah ${w.label}`,
+            at: at.getTime(),
+            body: 'Luruskan dan rapatkan shaf. Pastikan HP sudah disenyapkan.',
+            tag: `iqamah-${w.key}-${waktuSholat.toDateString()}`,
+            url: '/sholat',
+          });
+        }
+      }
       for (const sebelum of menitSebelum > 0 ? [menitSebelum, 0] : [0]) {
         const at = new Date(waktuSholat.getTime() - sebelum * 60_000);
         if (at.getTime() <= sekarang.getTime()) continue;

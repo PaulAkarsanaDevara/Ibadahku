@@ -52,6 +52,7 @@ export async function sinkronPush(
   aktif: Record<WaktuSholat, boolean>,
   menitSebelum = 0,
   sunnah?: SunnahAktif,
+  iqamah?: Partial<Record<WaktuSholat, number>> | null,
 ) {
   if (!pushDidukung()) return setStatus(false);
 
@@ -84,6 +85,7 @@ export async function sinkronPush(
       tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
       waktu,
       menitSebelum,
+      iqamah: iqamah ?? {},
       versiApp: __APP_VERSION__,
       sunnah: sunnah ? (Object.keys(sunnah) as (keyof SunnahAktif)[]).filter((k) => sunnah[k]) : [],
     });

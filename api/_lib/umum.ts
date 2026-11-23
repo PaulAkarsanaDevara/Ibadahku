@@ -25,6 +25,8 @@ export interface Langganan {
   tz: string;
   waktu: Waktu[];
   menitSebelum?: number;
+  /** Menit dari adzan ke iqamah per waktu sholat; kosong bila tidak mau notifikasi iqamah */
+  iqamah?: Partial<Record<Waktu, number>>;
   sunnah?: JenisSunnah[];
   versiApp?: string;
   updatedAt: number;

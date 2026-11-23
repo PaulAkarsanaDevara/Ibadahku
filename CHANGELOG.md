@@ -2,6 +2,12 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+
+### Ditambahkan
+- Playlist murottal: putar beberapa surah berurutan (pilihan cepat atau rentang sendiri) dengan opsi ulang surah, ulang playlist, dan acak, lengkap dengan tombol surah sebelumnya dan berikutnya di pemutar.
+- Notifikasi iqamah saat iqamah tiba, juga ketika aplikasi tertutup (opt-in di Setelan > Iqamah).
+
 ## [0.22.0] - 2026-11-23
 
 ### Ditambahkan
