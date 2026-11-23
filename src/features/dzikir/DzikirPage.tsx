@@ -8,9 +8,10 @@ import Loader from '@/components/Loader';
 import ReaderSettings from '@/features/quran/ReaderSettings';
 import type { ItemDzikir, PaketDzikir } from '@/types';
 import { muatDzikir } from './dzikirData';
+import { DZIKIR_SETELAH_SHOLAT } from './dzikirSholatData';
 import { useProgres } from './useProgres';
 
-type Waktu = 'pagi' | 'petang';
+type Waktu = 'pagi' | 'petang' | 'sholat';
 type Versi = 'sugro' | 'kubro';
 
 const KUNCI_VERSI = 'dzikirVersi';
@@ -87,10 +88,12 @@ export default function DzikirPage() {
   const [percobaan, setPercobaan] = useState(0);
   const { fontSizeArab, showLatin, showTerjemah } = useAppSelector((s) => s.setting);
 
-  const paketId = `${versi}-${waktu}`;
+  const sholat = waktu === 'sholat';
+  const paketId = sholat ? 'sholat' : `${versi}-${waktu}`;
   const { selesai, toggle, reset } = useProgres(paketId);
 
   useEffect(() => {
+    if (sholat) return;
     let batal = false;
     muatDzikir(paketId)
       .then((paket) => {
@@ -102,9 +105,13 @@ export default function DzikirPage() {
     return () => {
       batal = true;
     };
-  }, [paketId, percobaan]);
+  }, [paketId, percobaan, sholat]);
 
-  const paket = muat?.id === paketId ? muat.paket : null;
+  const paket: PaketDzikir | null = sholat
+    ? { id: 'sholat', item: DZIKIR_SETELAH_SHOLAT }
+    : muat?.id === paketId
+      ? muat.paket
+      : null;
 
   function ubahVersi(v: Versi) {
     localStorage.setItem(KUNCI_VERSI, v);
@@ -114,10 +121,13 @@ export default function DzikirPage() {
   return (
     <section>
       <SubNav tabs={tabDoa} />
-      <h1 className="font-display text-2xl sm:text-3xl">Dzikir Pagi dan Petang</h1>
+      <h1 className="font-display text-2xl sm:text-3xl">
+        {sholat ? 'Dzikir Setelah Sholat' : 'Dzikir Pagi dan Petang'}
+      </h1>
       <p className="mt-1 text-sm text-stone-500">
-        Al-Ma&apos;tsurat karya Imam Hasan Al-Banna. Sugro adalah versi ringkas, Kubro versi
-        lengkap.
+        {sholat
+          ? 'Bacaan yang dianjurkan setelah salam dari sholat fardhu. Tekan Atur ulang setiap selesai sholat.'
+          : "Al-Ma'tsurat karya Imam Hasan Al-Banna. Sugro adalah versi ringkas, Kubro versi lengkap."}
       </p>
 
       <div className="mt-5 flex flex-wrap gap-3">
@@ -128,17 +138,20 @@ export default function DzikirPage() {
           opsi={[
             { value: 'pagi', label: 'Pagi' },
             { value: 'petang', label: 'Petang' },
+            { value: 'sholat', label: 'Setelah sholat' },
           ]}
         />
-        <Pilihan
-          label="Versi"
-          nilai={versi}
-          onChange={ubahVersi}
-          opsi={[
-            { value: 'sugro', label: 'Sugro' },
-            { value: 'kubro', label: 'Kubro' },
-          ]}
-        />
+        {!sholat && (
+          <Pilihan
+            label="Versi"
+            nilai={versi}
+            onChange={ubahVersi}
+            opsi={[
+              { value: 'sugro', label: 'Sugro' },
+              { value: 'kubro', label: 'Kubro' },
+            ]}
+          />
+        )}
       </div>
 
       <ReaderSettings tanpaQari />
@@ -196,7 +209,12 @@ export default function DzikirPage() {
                       <h2 className="text-[15px] font-medium">
                         {i + 1}. {item.judul}
                       </h2>
-                      <p className="text-xs text-stone-500">Dibaca {item.ulang}×</p>
+                      <p className="text-xs text-stone-500">
+                        Dibaca {item.ulang}×{item.sumber && ` · ${item.sumber}`}
+                      </p>
+                      {item.catatan && (
+                        <p className="mt-0.5 text-xs text-stone-500">{item.catatan}</p>
+                      )}
                     </div>
                     <button
                       onClick={() => toggle(i)}
@@ -254,8 +272,9 @@ export default function DzikirPage() {
           </ol>
 
           <p className="mt-6 text-xs leading-relaxed text-stone-500">
-            Data: trianbasofi/almatsurat-json (lisensi MIT). Rincian ada di THIRD_PARTY.md pada
-            repositori.
+            {sholat
+              ? "Disusun dari hadis yang masyhur; teks Al-Qur'an dari equran.id. Tinjauan oleh ahli ilmu disarankan, dan rujuklah ulama yang Anda ikuti untuk rincian jumlah dan waktu membacanya."
+              : 'Data: trianbasofi/almatsurat-json (lisensi MIT). Rincian ada di THIRD_PARTY.md pada repositori.'}
           </p>
         </>
       )}

@@ -108,6 +108,8 @@ export interface ItemDzikir {
   arab: string;
   latin: string;
   arti: string;
+  sumber?: string;
+  catatan?: string;
   ayat?: AyatDzikir[];
 }
 
