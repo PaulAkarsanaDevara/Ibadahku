@@ -41,16 +41,18 @@ export function hitungItemNotif(
     for (const w of WAKTU_TAMPIL) {
       if (!aktif[w.key]) continue;
       const waktuSholat = keTanggal(dasar, jadwal[w.key]);
-      const at = new Date(waktuSholat.getTime() - menitSebelum * 60_000);
-      if (at.getTime() <= sekarang.getTime()) continue;
-      items.push({
-        key: w.key,
-        label: w.label,
-        judul: judulNotif(w.label, menitSebelum),
-        at: at.getTime(),
-        body: `Pukul ${jadwal[w.key]} · ${lokasi}`,
-        tag: `${w.key}-${at.toDateString()}`,
-      });
+      for (const sebelum of menitSebelum > 0 ? [menitSebelum, 0] : [0]) {
+        const at = new Date(waktuSholat.getTime() - sebelum * 60_000);
+        if (at.getTime() <= sekarang.getTime()) continue;
+        items.push({
+          key: w.key,
+          label: w.label,
+          judul: judulNotif(w.label, sebelum),
+          at: at.getTime(),
+          body: `Pukul ${jadwal[w.key]} · ${lokasi}`,
+          tag: `${w.key}-${waktuSholat.toDateString()}-${sebelum}`,
+        });
+      }
     }
   }
   return items.sort((a, b) => a.at - b.at);

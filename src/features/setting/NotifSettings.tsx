@@ -105,6 +105,11 @@ export default function NotifSettings() {
               label: m === 0 ? 'Tepat waktu' : `${m} menit sebelum waktu sholat`,
             }))}
           />
+          {notifSebelum > 0 && (
+            <p className="mt-1 text-xs text-stone-500">
+              Notifikasi juga muncul tepat saat waktu sholat tiba.
+            </p>
+          )}
         </div>
       )}
 

@@ -57,10 +57,12 @@ export async function GET(request: Request) {
     for (const waktu of rec.waktu) {
       const jam = hari[waktu];
       if (!jam) continue;
-      const sebelum = rec.menitSebelum ?? 0;
-      const selisih = menit - (menitDari(jam) - sebelum);
-      if (selisih >= 0 && selisih <= TOLERANSI_MENIT)
-        antrean.push({ id, rec, waktu, jam, tanggal, sebelum });
+      const awal = rec.menitSebelum ?? 0;
+      for (const sebelum of awal > 0 ? [awal, 0] : [0]) {
+        const selisih = menit - (menitDari(jam) - sebelum);
+        if (selisih >= 0 && selisih <= TOLERANSI_MENIT)
+          antrean.push({ id, rec, waktu, jam, tanggal, sebelum });
+      }
     }
   }
 
@@ -70,7 +72,8 @@ export async function GET(request: Request) {
   for (let i = 0; i < antrean.length; i += PAKET) {
     await Promise.all(
       antrean.slice(i, i + PAKET).map(async ({ id, rec, waktu, jam, tanggal, sebelum }) => {
-        const baru = await db.set(`push:terkirim:${id}:${tanggal}:${waktu}`, 1, {
+        const sufiks = sebelum > 0 ? `:${sebelum}` : '';
+        const baru = await db.set(`push:terkirim:${id}:${tanggal}:${waktu}${sufiks}`, 1, {
           nx: true,
           ex: TTL_DEDUP_DETIK,
         });
@@ -81,7 +84,7 @@ export async function GET(request: Request) {
             JSON.stringify({
               title: judulNotif(LABEL[waktu], sebelum),
               body: `Pukul ${jam} · ${rec.lokasiNama}`,
-              tag: `${waktu}-${tanggal}`,
+              tag: `${waktu}-${tanggal}-${sebelum}`,
               url: '/sholat',
             }),
             { TTL: 300, urgency: 'high' },

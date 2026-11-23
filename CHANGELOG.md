@@ -20,6 +20,7 @@ Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a 
 - Top bar mobile menampilkan tombol ganti tema sebagai pengganti ikon bookmark dan setelan.
 
 ### Diperbaiki
+- Notifikasi tepat waktu sholat kini tetap muncul saat pengingat "menit sebelum" diaktifkan, sebelumnya hanya notifikasi pengingatnya.
 - Error 404 saat mencari kota dari lokasi saya.
 - Pencocokan kota dari lokasi saya, termasuk kandidat nama wilayah, field `regency`, dan prefiks "Kab" tanpa titik.
 - Ikon PWA dan gambar OG yang kosong, kini berupa lambang bulan sabit dan bintang.
