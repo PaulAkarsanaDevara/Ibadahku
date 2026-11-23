@@ -4,7 +4,8 @@ import { HttpError, getJson } from './http';
 
 const ENDPOINT = 'https://overpass-api.de/api/interpreter';
 const TTL_CACHE_MS = 10 * 60 * 1000;
-const BATAS_HASIL = 80;
+const BATAS_HASIL = 300;
+const PELUASAN_M = 900;
 
 export const OPSI_RADIUS = [1000, 3000, 5000];
 
@@ -64,45 +65,67 @@ function alamatDari(tags: Record<string, string>) {
   return bagian.length > 0 ? bagian.join(', ') : null;
 }
 
-const cache = new Map<string, { waktu: number; data: Masjid[] }>();
+const cache = new Map<string, { waktu: number; elemen: ElemenOverpass[] }>();
 
-export async function cariMasjid(posisi: Koordinat, radius: number): Promise<Masjid[]> {
-  // Koordinat yang dikirim ke layanan luar dibulatkan (± 110 m) demi privasi.
-  const lat = Number(posisi.lat.toFixed(3));
-  const lng = Number(posisi.lng.toFixed(3));
-  const kunci = `${lat},${lng},${radius}`;
+// Titik pusat dibulatkan ke kotak ± 1 km sebelum dikirim, jarak dihitung lokal dari posisi asli.
+const snap = (x: number) => Math.round(x * 100) / 100;
 
-  const tersimpan = cache.get(kunci);
-  if (tersimpan && Date.now() - tersimpan.waktu < TTL_CACHE_MS) return tersimpan.data;
+const sibuk = (e: unknown) =>
+  e instanceof HttpError && [429, 502, 503, 504].includes(e.status ?? 0);
 
-  const kueri = `[out:json][timeout:20];nwr["amenity"="place_of_worship"]["religion"="muslim"](around:${radius},${lat},${lng});out center tags ${BATAS_HASIL};`;
-
-  const sibuk = (e: unknown) =>
-    e instanceof HttpError && (e.status === 429 || e.status === 503 || e.status === 504);
-
+async function langsungKeOverpass(lat: number, lng: number, radius: number) {
+  const kueri = `[out:json][timeout:20];nwr["amenity"="place_of_worship"]["religion"="muslim"](around:${radius + PELUASAN_M},${lat},${lng});out center tags ${BATAS_HASIL};`;
   const minta = () =>
     getJson<{ elements?: ElemenOverpass[] }>(ENDPOINT, {
       method: 'POST',
       body: new URLSearchParams({ data: kueri }),
     });
-
-  let res: { elements?: ElemenOverpass[] };
   try {
-    try {
-      res = await minta();
-    } catch (e) {
-      if (!sibuk(e)) throw e;
-      await new Promise((selesai) => setTimeout(selesai, 2500));
-      res = await minta();
-    }
+    return (await minta()).elements ?? [];
   } catch (e) {
-    if (sibuk(e)) {
-      throw new Error('Layanan peta sedang sibuk. Coba lagi beberapa saat lagi.', { cause: e });
-    }
+    if (!sibuk(e)) throw e;
+    await new Promise((selesai) => setTimeout(selesai, 2500));
+    return (await minta()).elements ?? [];
+  }
+}
+
+async function ambilElemen(lat: number, lng: number, radius: number) {
+  try {
+    const res = await getJson<{ elements?: ElemenOverpass[] }>('/api/masjid', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lat, lng, radius }),
+    });
+    return res.elements ?? [];
+  } catch (e) {
+    // Hosting tanpa Vercel Functions (dev lokal, Docker): kembali ke Overpass langsung.
+    const tanpaApi =
+      e instanceof SyntaxError ||
+      (e instanceof HttpError && (e.status === 404 || e.status === 405));
+    if (tanpaApi) return langsungKeOverpass(lat, lng, radius);
     throw e;
   }
+}
 
-  const data = (res.elements ?? [])
+export async function cariMasjid(posisi: Koordinat, radius: number): Promise<Masjid[]> {
+  const lat = snap(posisi.lat);
+  const lng = snap(posisi.lng);
+  const kunci = `${lat},${lng},${radius}`;
+
+  let tersimpan = cache.get(kunci);
+  if (!tersimpan || Date.now() - tersimpan.waktu >= TTL_CACHE_MS) {
+    try {
+      tersimpan = { waktu: Date.now(), elemen: await ambilElemen(lat, lng, radius) };
+    } catch (e) {
+      if (sibuk(e)) {
+        throw new Error('Layanan peta sedang sibuk. Coba lagi beberapa saat lagi.', { cause: e });
+      }
+      throw e;
+    }
+    cache.set(kunci, tersimpan);
+  }
+
+  return tersimpan.elemen
     .flatMap((el): Masjid[] => {
       const tags = el.tags ?? {};
       const pos = el.center
@@ -111,6 +134,8 @@ export async function cariMasjid(posisi: Koordinat, radius: number): Promise<Mas
           ? { lat: el.lat, lng: el.lon }
           : null;
       if (!pos) return [];
+      const jarak = jarakMeter(posisi, pos);
+      if (jarak > radius) return [];
       const nama = tags.name ?? tags['name:id'] ?? tags['name:en'] ?? 'Tanpa nama';
       const sudut = hitungBearing(posisi.lat, posisi.lng, pos);
       return [
@@ -118,7 +143,7 @@ export async function cariMasjid(posisi: Koordinat, radius: number): Promise<Mas
           id: `${el.type}/${el.id}`,
           nama,
           jenis: jenisDari(nama, tags),
-          jarak: jarakMeter(posisi, pos),
+          jarak,
           arah: ARAH[Math.round(sudut / 45) % 8],
           alamat: alamatDari(tags),
           lat: pos.lat,
@@ -127,9 +152,6 @@ export async function cariMasjid(posisi: Koordinat, radius: number): Promise<Mas
       ];
     })
     .sort((a, b) => a.jarak - b.jarak);
-
-  cache.set(kunci, { waktu: Date.now(), data });
-  return data;
 }
 
 export const formatJarak = (m: number) =>
