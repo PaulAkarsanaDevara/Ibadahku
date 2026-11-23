@@ -2,7 +2,7 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
-## [Belum dirilis]
+## [0.6.1] - 2026-11-23
 
 ### Diubah
 - Pencarian masjid terdekat kini lewat server Ibadahku dengan beberapa server Overpass cadangan dan cache per area, supaya tidak mudah gagal saat server publik sibuk. Yang dikirim hanya titik kotak sekitar 1 km, bukan posisi tepat; jarak dihitung di perangkat. Teks persetujuan diperbarui.
