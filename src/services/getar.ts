@@ -1,1 +1,1 @@
-export const POLA_GETAR = [200, 100, 200];
+export const POLA_GETAR = [1000, 400, 1000, 400, 1000, 400, 1000, 400, 1000, 400, 1000];
