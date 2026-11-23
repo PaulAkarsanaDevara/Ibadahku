@@ -7,6 +7,11 @@ import type { Lokasi, Tema, WaktuSholat } from '@/types';
 type NotifAktif = Record<WaktuSholat, boolean>;
 
 export const OPSI_SEBELUM = [0, 5, 10, 15, 30];
+
+export type WaktuIqamah = Exclude<WaktuSholat, 'imsak'>;
+export type MenitIqamah = Record<WaktuIqamah, number>;
+export const OPSI_IQAMAH = [3, 5, 10, 15, 20, 25, 30];
+const iqamahAwal: MenitIqamah = { subuh: 15, dzuhur: 10, ashar: 10, maghrib: 5, isya: 10 };
 export const OPSI_SKALA_TEKS = [90, 100, 115, 130];
 
 interface SettingState {
@@ -23,6 +28,8 @@ interface SettingState {
   adzanAktif: boolean;
   adzanWaktu: NotifAktif;
   sunnahAktif: SunnahAktif;
+  iqamahAktif: boolean;
+  iqamahMenit: MenitIqamah;
   qariId: string;
 }
 
@@ -72,6 +79,7 @@ function muat(): SettingState {
   const notif = baca<Partial<NotifAktif>>('notifAktif') ?? {};
   const adzanWaktu = baca<Partial<NotifAktif>>('adzanWaktu') ?? {};
   const sunnah = baca<Partial<SunnahAktif>>('sunnahAktif') ?? {};
+  const iqamah = baca<Partial<MenitIqamah>>('iqamahMenit') ?? {};
   const qari = localStorage.getItem('qariId');
   const sebelum = localStorage.getItem('notifSebelum');
   const skala = Number(localStorage.getItem('skalaTeks'));
@@ -86,6 +94,8 @@ function muat(): SettingState {
     adzanAktif: localStorage.getItem('adzanAktif') === '1',
     adzanWaktu: { ...adzanAwal, ...adzanWaktu },
     sunnahAktif: { ...sunnahAwal, ...sunnah },
+    iqamahAktif: localStorage.getItem('iqamahAktif') !== '0',
+    iqamahMenit: { ...iqamahAwal, ...iqamah },
     notifSebelum: OPSI_SEBELUM.includes(Number(sebelum)) ? Number(sebelum) : 0,
     qariId: QARI.some((q) => q.id === qari) ? (qari as string) : QARI_AWAL,
   };
@@ -151,6 +161,14 @@ const settingSlice = createSlice({
       state.adzanWaktu[action.payload.key] = action.payload.aktif;
       localStorage.setItem('adzanWaktu', JSON.stringify(state.adzanWaktu));
     },
+    setIqamahAktif(state, action: PayloadAction<boolean>) {
+      state.iqamahAktif = action.payload;
+      localStorage.setItem('iqamahAktif', action.payload ? '1' : '0');
+    },
+    setIqamahMenit(state, action: PayloadAction<{ key: WaktuIqamah; menit: number }>) {
+      state.iqamahMenit[action.payload.key] = action.payload.menit;
+      localStorage.setItem('iqamahMenit', JSON.stringify(state.iqamahMenit));
+    },
     setSunnahAktif(state, action: PayloadAction<{ key: JenisSunnah; aktif: boolean }>) {
       state.sunnahAktif[action.payload.key] = action.payload.aktif;
       localStorage.setItem('sunnahAktif', JSON.stringify(state.sunnahAktif));
@@ -173,6 +191,8 @@ export const {
   setAdzanAktif,
   setAdzanWaktu,
   setSunnahAktif,
+  setIqamahAktif,
+  setIqamahMenit,
   setNotifAktif,
   setNotifSebelum,
   setQari,

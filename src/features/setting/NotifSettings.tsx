@@ -8,7 +8,11 @@ import { WAKTU_TAMPIL } from '@/utils/time';
 import type { WaktuSholat } from '@/types';
 import Pilihan from '@/components/Pilihan';
 import {
+  OPSI_IQAMAH,
   OPSI_SEBELUM,
+  setIqamahAktif,
+  setIqamahMenit,
+  type WaktuIqamah,
   setAdzanAktif,
   setAdzanWaktu,
   setNotifAktif,
@@ -51,6 +55,8 @@ export default function NotifSettings() {
   const adzanAktif = useAppSelector((s) => s.setting.adzanAktif);
   const adzanWaktu = useAppSelector((s) => s.setting.adzanWaktu);
   const sunnahAktif = useAppSelector((s) => s.setting.sunnahAktif);
+  const iqamahAktif = useAppSelector((s) => s.setting.iqamahAktif);
+  const iqamahMenit = useAppSelector((s) => s.setting.iqamahMenit);
   const { memutar } = useAdzan();
   const [hasilUji, setHasilUji] = useState<HasilPutar | null>(null);
   const pushAktif = usePushAktif();
@@ -169,6 +175,55 @@ export default function NotifSettings() {
               onChange={(v) => ubahSunnah('versiBaru', v)}
             />
           </div>
+        </>
+      )}
+
+      <h2 className="mb-1 mt-8 text-sm text-stone-500">Iqamah</h2>
+      <div className="flex min-h-[52px] items-center justify-between border-y border-stone-300/70 dark:border-neutral-800">
+        <span className="pr-3">
+          <span className="block text-[15px]">Hitung mundur iqamah</span>
+          <span className="block text-xs text-stone-500">
+            Tampil setelah waktu sholat masuk, selama aplikasi terbuka
+          </span>
+        </span>
+        <Switch
+          aktif={iqamahAktif}
+          label="Hitung mundur iqamah"
+          onChange={(v) => dispatch(setIqamahAktif(v))}
+        />
+      </div>
+      {iqamahAktif && (
+        <>
+          <ul className="divide-y divide-stone-300/70 border-b border-stone-300/70 dark:divide-neutral-800 dark:border-neutral-800">
+            {WAKTU_TAMPIL.filter((w) => w.key !== 'imsak').map((w) => {
+              const key = w.key as WaktuIqamah;
+              return (
+                <li key={key} className="flex min-h-[48px] items-center justify-between pl-4">
+                  <label htmlFor={`iqamah-${key}`} className="text-[15px]">
+                    {w.label}
+                  </label>
+                  <select
+                    id={`iqamah-${key}`}
+                    value={iqamahMenit[key]}
+                    onChange={(e) =>
+                      dispatch(setIqamahMenit({ key, menit: Number(e.target.value) }))
+                    }
+                    className="min-h-[44px] rounded-md border border-stone-300 bg-transparent px-3 text-sm dark:border-neutral-700 dark:bg-night"
+                  >
+                    {OPSI_IQAMAH.map((m) => (
+                      <option key={m} value={m}>
+                        {m} menit
+                      </option>
+                    ))}
+                  </select>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mt-1 text-xs leading-relaxed text-stone-500">
+            Jarak adzan ke iqamah berbeda di tiap masjid. Sesuaikan dengan masjid yang Anda datangi.
+            Pada hari Jumat, iqamah Dzuhur tidak ditampilkan.
+          </p>
         </>
       )}
 

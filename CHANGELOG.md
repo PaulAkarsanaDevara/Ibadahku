@@ -2,6 +2,11 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+
+### Ditambahkan
+- Hitung mundur iqamah: setelah waktu sholat masuk, kartu di bagian atas menampilkan sisa waktu menuju iqamah, getar saat iqamah tiba, dan jarak adzan ke iqamah bisa diatur per waktu sholat di Setelan. Tidak tampil untuk Dzuhur hari Jumat.
+
 ## [0.21.0] - 2026-11-23
 
 ### Ditambahkan
