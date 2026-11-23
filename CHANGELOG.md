@@ -2,6 +2,11 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+
+### Ditambahkan
+- Masjid terdekat di tab Sholat: daftar masjid dan musholla dari data OpenStreetMap dengan jarak, arah, dan tautan rute. Koordinat (dibulatkan) baru dikirim ke Overpass API setelah user menyetujui, dan izin bisa dicabut.
+
 ## [0.5.0] - 2026-11-23
 
 ### Ditambahkan

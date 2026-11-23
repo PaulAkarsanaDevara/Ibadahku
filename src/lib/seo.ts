@@ -71,6 +71,12 @@ export const seoHalaman: Record<string, Seo> = {
     description:
       'Kalender Hijriah bulanan dengan hari besar Islam dan jadwal puasa sunnah Senin-Kamis serta Ayyamul Bidh.',
   },
+  '/masjid': {
+    title: 'Masjid Terdekat',
+    description:
+      'Temukan masjid dan musholla di sekitar lokasi Anda berdasarkan data OpenStreetMap, lengkap dengan jarak, arah, dan rute.',
+    noindex: true,
+  },
   '/quran': {
     title: "Al-Qur'an Digital 30 Juz",
     description:

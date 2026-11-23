@@ -55,6 +55,7 @@ Disallow: /bookmark
 Disallow: /setting
 Disallow: /onboarding
 Disallow: /lanjut
+Disallow: /masjid
 
 Sitemap: ${url('/sitemap.xml')}
 `,
