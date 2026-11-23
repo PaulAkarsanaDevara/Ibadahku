@@ -17,6 +17,7 @@ const HALAMAN = [
   '/asmaul-husna',
   '/panduan',
   '/ramadhan',
+  '/iqra',
 ];
 
 function bacaJson<T>(file: string): T | null {

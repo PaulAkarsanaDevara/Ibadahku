@@ -2,6 +2,11 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+
+### Ditambahkan
+- Belajar membaca Al-Qur'an (Iqra digital): 8 pelajaran bertahap dari huruf hijaiyah, huruf sambung, fathah, kasrah, dhammah, tanwin, sukun, mad, sampai tasydid, dengan mode latihan dan penanda selesai. Dibuka dari halaman Qur'an.
+
 ## [0.18.1] - 2026-11-23
 
 ### Ditambahkan

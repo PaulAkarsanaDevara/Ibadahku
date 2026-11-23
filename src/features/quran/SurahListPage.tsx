@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import { ChevronRight, Search } from 'lucide-react';
 import EmptyState from '@/components/EmptyState';
 import Loader from '@/components/Loader';
 import Sorot from '@/components/Sorot';
@@ -90,6 +90,18 @@ export default function SurahListPage() {
         />
       </label>
 
+      {!kata && (
+        <Link
+          to="/iqra"
+          className="mt-4 flex min-h-[52px] items-center justify-between rounded-md border border-stone-300 px-4 text-sm dark:border-neutral-700"
+        >
+          <span>
+            <span className="block font-medium">Belajar membaca Al-Qur&apos;an</span>
+            <span className="block text-stone-500">Huruf hijaiyah, harakat, dan tajwid dasar</span>
+          </span>
+          <ChevronRight size={18} className="text-stone-400" />
+        </Link>
+      )}
       {!kata && <PilihTabQuran tab={tab} onChange={setTab} />}
       {!kata && tab === 'juz' && <DaftarJuz namaSurah={namaSurah} />}
       {!kata && tab === 'halaman' && <LompatHalaman namaSurah={namaSurah} />}

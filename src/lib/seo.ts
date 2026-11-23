@@ -87,6 +87,11 @@ export const seoHalaman: Record<string, Seo> = {
     description:
       "Jadwal imsakiyah sebulan, catatan puasa dan tarawih, serta perencana khatam Al-Qur'an selama Ramadhan.",
   },
+  '/iqra': {
+    title: "Belajar Membaca Al-Qur'an dari Dasar",
+    description:
+      'Belajar huruf hijaiyah, harakat, tanwin, sukun, mad, dan tasydid secara bertahap dengan latihan, bisa dipakai tanpa internet.',
+  },
   '/asmaul-husna': {
     title: 'Asmaul Husna 99 Nama Allah',
     description:
