@@ -2,6 +2,12 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+
+### Ditambahkan
+- Dzikir setelah sholat: istighfar, tasbih, tahmid, takbir 33 kali, tahlil, Ayat Kursi, dan tiga surah pendek, dengan sumber hadis dan checklist. Ada di halaman Dzikir sebagai pilihan "Setelah sholat".
+- Timer tidur 15, 30, 45, atau 60 menit pada pemutar murottal.
+
 ## [0.8.1] - 2026-11-23
 
 ### Diubah

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import EmptyState from '@/components/EmptyState';
 import Loader from '@/components/Loader';
@@ -12,9 +12,13 @@ import type { Ayat, Surah } from '@/types';
 import AudioPlayer, { useAyatAudio } from './AudioPlayer';
 import AyahItem from './AyahItem';
 import ReaderSettings from './ReaderSettings';
+import SurahPlayer, { useSurahAudio } from './SurahPlayer';
 import TafsirSheet from './TafsirSheet';
 
 const TANPA_BASMALAH = [1, 9];
+
+// Tombol putar surah penuh disembunyikan dulu. Ubah ke true untuk menampilkannya lagi.
+const TAMPILKAN_SURAH_PENUH = false;
 
 export default function ReaderPage() {
   const surahId = Number(useParams().surahId);
@@ -94,7 +98,13 @@ function Reader({ surah, ayat, ayatTujuan, tampilan }: ReaderProps) {
   const [audio, audioRef] = useAyatAudio(ayat, tampilan.qariId, (i) =>
     virtualizer.scrollToIndex(i, { align: 'center' }),
   );
-  const { tekan } = audio;
+  const { tekan, stop: stopAyat } = audio;
+  const [surahAudio, surahRef] = useSurahAudio(surah.id, tampilan.qariId, surah.namaLatin);
+  const { stop: stopPenuh, mulai: mulaiPenuhAudio } = surahAudio;
+  const mulaiPenuh = useCallback(() => {
+    stopAyat();
+    mulaiPenuhAudio();
+  }, [stopAyat, mulaiPenuhAudio]);
 
   const bookmarkAyat = useCallback(
     (n: number) =>
@@ -107,7 +117,13 @@ function Reader({ surah, ayat, ayatTujuan, tampilan }: ReaderProps) {
       ),
     [dispatch, surah],
   );
-  const putar = useCallback((n: number) => tekan(n - 1), [tekan]);
+  const putar = useCallback(
+    (n: number) => {
+      stopPenuh();
+      tekan(n - 1);
+    },
+    [tekan, stopPenuh],
+  );
   const buatTeks = useCallback(
     (n: number) => {
       const a = ayat.find((x) => x.nomorAyat === n);
@@ -162,6 +178,14 @@ function Reader({ surah, ayat, ayatTujuan, tampilan }: ReaderProps) {
         <p className="text-sm text-stone-500">
           {surah.arti} · {surah.jumlahAyat} ayat · {surah.tempatTurun}
         </p>
+        {TAMPILKAN_SURAH_PENUH && !surahAudio.aktif && (
+          <button
+            onClick={mulaiPenuh}
+            className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-brand-600 px-5 text-sm text-brand-700 dark:border-brand-300 dark:text-brand-300"
+          >
+            <Play size={16} strokeWidth={1.75} /> Putar surah penuh
+          </button>
+        )}
         {!TANPA_BASMALAH.includes(surah.id) && (
           <p className="mt-4 font-arab text-3xl" dir="rtl" lang="ar">
             بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ
@@ -203,7 +227,7 @@ function Reader({ surah, ayat, ayatTujuan, tampilan }: ReaderProps) {
         ))}
       </div>
 
-      {audio.index !== null && <div className="h-16" />}
+      {(audio.index !== null || surahAudio.aktif) && <div className="h-24" />}
 
       <nav className="mt-6 flex justify-between">
         {surah.id > 1 ? (
@@ -225,6 +249,13 @@ function Reader({ surah, ayat, ayatTujuan, tampilan }: ReaderProps) {
           </Link>
         )}
       </nav>
+
+      <SurahPlayer
+        audio={surahAudio}
+        audioRef={surahRef}
+        namaSurah={surah.namaLatin}
+        qariId={tampilan.qariId}
+      />
 
       <AudioPlayer
         audio={audio}

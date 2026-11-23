@@ -42,6 +42,7 @@ SOFTWARE.
 | Qur'an, tafsir, audio, doa harian | [equran.id](https://equran.id/apidev) | Doa harian bersumber dari Hisnul Muslim |
 | Hadis | [gadingnst/hadith-api](https://github.com/gadingnst/hadith-api) (MIT) | Teks asal tafsirq.com |
 | Jadwal sholat | [api.myquran.com](https://api.myquran.com) | Data Kemenag Bimas Islam |
+| Dzikir setelah sholat | Disusun untuk proyek ini dari hadis yang masyhur | Teks Qur'an (Ayat Kursi, Al-Ikhlas, Al-Falaq, An-Nas) dari equran.id. Perlu ditinjau oleh orang yang menguasai sebelum dipakai luas |
 | Asmaul Husna | Ditulis sendiri untuk proyek ini | Urutan 99 nama mengikuti daftar yang umum dipakai; arti memakai kata-kata sendiri. Perlu ditinjau oleh orang yang menguasai sebelum dipakai luas |
 | Masjid terdekat | [OpenStreetMap](https://www.openstreetmap.org/copyright) lewat [Overpass API](https://overpass-api.de) | Data &copy; kontributor OpenStreetMap, lisensi [ODbL](https://opendatacommons.org/licenses/odbl/). Lewat server Ibadahku (`api/masjid.ts`) yang meneruskan ke beberapa server Overpass dan menyimpan cache per kotak area. Titik kotak ± 1 km dikirim hanya setelah user menyetujui |
 | Suara adzan (`public/audio/adzan.mp3`) | [The Adhan - Muslim Call to Prayer - Aaqib Azeez](https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3), diunggah oleh Atcovi di Wikimedia Commons | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Berkas ini tidak diubah. Lisensinya berlaku untuk berkas audio saja, bukan kode aplikasi |

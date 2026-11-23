@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { Pause, Play, SkipBack, SkipForward, X } from 'lucide-react';
 import type { Ayat } from '@/types';
 import { cariQari, urlAudio } from './qari';
+import SleepTimerButton from './SleepTimerButton';
+import { useSleepTimer, type SleepTimer } from './useSleepTimer';
 
 export interface AyatAudio {
   index: number | null;
@@ -11,6 +13,7 @@ export interface AyatAudio {
   toggle: () => void;
   geser: (arah: 1 | -1) => void;
   stop: () => void;
+  timer: SleepTimer;
   onPlay: () => void;
   onPause: () => void;
   onEnded: () => void;
@@ -27,6 +30,10 @@ export function useAyatAudio(
   const [index, setIndex] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const stopRef = useRef<() => void>(() => undefined);
+  const timer = useSleepTimer(() => stopRef.current());
+  const { batal } = timer;
 
   useEffect(() => {
     callback.current = onIndexChange;
@@ -55,10 +62,15 @@ export function useAyatAudio(
       el.removeAttribute('src');
       el.load();
     }
+    batal();
     setIndex(null);
     setPlaying(false);
     setError(null);
-  }, []);
+  }, [batal]);
+
+  useEffect(() => {
+    stopRef.current = stop;
+  }, [stop]);
 
   const toggle = useCallback(() => {
     const el = ref.current;
@@ -75,6 +87,7 @@ export function useAyatAudio(
     toggle,
     geser: (arah) => index !== null && mulai(index + arah),
     stop,
+    timer,
     onPlay: () => setPlaying(true),
     onPause: () => setPlaying(false),
     onEnded: () => (index !== null && index + 1 < ayat.length ? mulai(index + 1) : stop()),
@@ -118,6 +131,7 @@ export default function AudioPlayer({ audio, audioRef, ayat, namaSurah, qariId }
                 {audio.error ?? cariQari(qariId).nama}
               </p>
             </div>
+            <SleepTimerButton timer={audio.timer} />
             <button
               aria-label="Ayat sebelumnya"
               onClick={() => audio.geser(-1)}
@@ -131,7 +145,11 @@ export default function AudioPlayer({ audio, audioRef, ayat, namaSurah, qariId }
               onClick={audio.toggle}
               className="flex h-12 w-12 items-center justify-center text-brand-700 dark:text-brand-300"
             >
-              {audio.playing ? <Pause size={24} strokeWidth={1.75} /> : <Play size={24} strokeWidth={1.75} />}
+              {audio.playing ? (
+                <Pause size={24} strokeWidth={1.75} />
+              ) : (
+                <Play size={24} strokeWidth={1.75} />
+              )}
             </button>
             <button
               aria-label="Ayat berikutnya"
