@@ -6,6 +6,7 @@ import Loader from '@/components/Loader';
 import Sorot from '@/components/Sorot';
 import { cariAyat, getAllSurah, getLastRead, type HasilCariAyat } from '@/db/queries';
 import type { LastRead, Surah } from '@/types';
+import { DaftarJuz, LompatHalaman, PilihTabQuran, type TabQuran } from './MushafNav';
 
 const BATAS_HASIL = 50;
 
@@ -13,10 +14,13 @@ export default function SurahListPage() {
   const [daftar, setDaftar] = useState<Surah[] | null>(null);
   const [lastRead, setLastRead] = useState<LastRead | null>(null);
   const [kata, setKata] = useState('');
+  const [tab, setTab] = useState<TabQuran>('surah');
   const [debounced, setDebounced] = useState('');
-  const [ayat, setAyat] = useState<{ q: string; hasil: HasilCariAyat[]; terpotong: boolean } | null>(
-    null,
-  );
+  const [ayat, setAyat] = useState<{
+    q: string;
+    hasil: HasilCariAyat[];
+    terpotong: boolean;
+  } | null>(null);
 
   useEffect(() => {
     getAllSurah().then(setDaftar);
@@ -86,9 +90,13 @@ export default function SurahListPage() {
         />
       </label>
 
+      {!kata && <PilihTabQuran tab={tab} onChange={setTab} />}
+      {!kata && tab === 'juz' && <DaftarJuz namaSurah={namaSurah} />}
+      {!kata && tab === 'halaman' && <LompatHalaman namaSurah={namaSurah} />}
+
       {!tampil && <Loader />}
 
-      {tampil && tampil.length > 0 && (
+      {tampil && tampil.length > 0 && (kata || tab === 'surah') && (
         <ul className="mt-4 divide-y divide-stone-300/70 border-y border-stone-300/70 dark:divide-neutral-800 dark:border-neutral-800">
           {tampil.map((s) => (
             <li key={s.id}>

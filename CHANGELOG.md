@@ -2,6 +2,11 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+
+### Ditambahkan
+- Navigasi per juz dan per halaman (1 sampai 604, mushaf Madinah) di daftar Qur'an, serta label Juz dan Halaman pada ayat pembuka tiap juz atau halaman saat membaca.
+
 ## [0.17.0] - 2026-11-23
 
 ### Diubah

@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { Bookmark, BookText, Pause, Play } from 'lucide-react';
 import ShareButton from '@/components/ShareButton';
 import type { Ayat } from '@/types';
+import { halamanDimulai, juzDimulai } from './mushaf';
 import { buatPotongan, type AyatTajwid } from './tajwid';
 
 interface Props {
@@ -39,6 +40,8 @@ function AyahItem({
   judul,
 }: Props) {
   const n = ayat.nomorAyat;
+  const juz = juzDimulai(ayat.surahId, n);
+  const halaman = halamanDimulai(ayat.surahId, n);
 
   return (
     <article
@@ -50,6 +53,11 @@ function AyahItem({
         <span className="flex h-7 w-7 items-center justify-center rounded-full border border-stone-300 text-xs tabular-nums text-stone-500 dark:border-neutral-700">
           {n}
         </span>
+        {(juz || halaman) && (
+          <span className="mr-auto pl-2 text-xs text-stone-500">
+            {[juz && `Juz ${juz}`, halaman && `Hal. ${halaman}`].filter(Boolean).join(' · ')}
+          </span>
+        )}
         <div className="flex">
           <button
             className={`${tombol} ${aktif ? 'text-brand-700 dark:text-brand-300' : ''}`}
