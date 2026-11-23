@@ -83,7 +83,7 @@ export async function GET(request: Request) {
             judul: judulNotif(LABEL[waktu], sebelum),
             body: `Pukul ${jam} · ${rec.lokasiNama}`,
             tag: `${waktu}-${tanggal}-${sebelum}`,
-            url: '/sholat',
+            url: sebelum === 0 && waktu !== 'imsak' ? `/sholat?adzan=${waktu}` : '/sholat',
           });
         }
       }

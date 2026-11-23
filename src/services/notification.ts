@@ -60,6 +60,7 @@ export function hitungItemNotif(
           at: at.getTime(),
           body: `Pukul ${jadwal[w.key]} · ${lokasi}`,
           tag: `${w.key}-${waktuSholat.toDateString()}-${sebelum}`,
+          url: sebelum === 0 && w.key !== 'imsak' ? `/sholat?adzan=${w.key}` : undefined,
         });
       }
     }

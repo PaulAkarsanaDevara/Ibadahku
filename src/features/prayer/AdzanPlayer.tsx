@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { addDays } from 'date-fns';
+import { useSearchParams } from 'react-router-dom';
 import { Volume2 } from 'lucide-react';
 import { useAppSelector } from '@/app/hooks';
 import { hentikanAdzan, putarAdzan, useAdzan } from '@/services/adzan';
@@ -36,6 +37,23 @@ export default function AdzanPlayer() {
 
   const hariIni = ambilHari(data, now);
   const besok = ambilHari(bulanBesok === bulanIni ? data : dataBesok, besokDate);
+
+  const [params, setParams] = useSearchParams();
+  const dariNotif = params.get('adzan');
+  useEffect(() => {
+    if (!dariNotif) return;
+    const w = WAKTU_ADZAN.find((x) => x.key === dariNotif);
+    if (w && adzanAktif && adzanWaktu[w.key]) void putarAdzan(w.key);
+    setParams(
+      (p) => {
+        p.delete('adzan');
+        return p;
+      },
+      { replace: true },
+    );
+    // hanya sekali per kunjungan lewat notifikasi
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dariNotif]);
 
   useEffect(() => {
     const onVisible = () => document.visibilityState === 'visible' && setTick((n) => n + 1);

@@ -2,6 +2,11 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+
+### Ditambahkan
+- Mengetuk notifikasi waktu sholat kini membuka aplikasi dan langsung memutar adzan, sehingga adzan tetap terdengar walau aplikasi sempat tertutup (bila suara adzan aktif di Setelan).
+
 ## [0.10.3] - 2026-11-23
 
 ### Diubah
