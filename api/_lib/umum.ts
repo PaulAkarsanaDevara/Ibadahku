@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { Redis } from '@upstash/redis';
+import type { JenisSunnah } from './sunnah.js';
 
 export const WAKTU = ['imsak', 'subuh', 'dzuhur', 'ashar', 'maghrib', 'isya'] as const;
 export type Waktu = (typeof WAKTU)[number];
@@ -24,6 +25,7 @@ export interface Langganan {
   tz: string;
   waktu: Waktu[];
   menitSebelum?: number;
+  sunnah?: JenisSunnah[];
   updatedAt: number;
 }
 

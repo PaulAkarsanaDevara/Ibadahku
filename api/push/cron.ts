@@ -8,8 +8,8 @@ import {
   redis,
   waktuLokal,
   type Langganan,
-  type Waktu,
 } from '../_lib/umum.js';
+import { MENIT_PENGINGAT_MALAM, MENIT_SETELAH_SHOLAT, puasaBesok } from '../_lib/sunnah.js';
 
 const TOLERANSI_MENIT = 2;
 const TTL_DEDUP_DETIK = 26 * 3600;
@@ -18,11 +18,17 @@ const PAKET = 50;
 interface Kiriman {
   id: string;
   rec: Langganan;
-  waktu: Waktu;
-  jam: string;
-  tanggal: string;
-  sebelum: number;
+  dedup: string;
+  judul: string;
+  body: string;
+  tag: string;
+  url: string;
 }
+
+const dalamJendela = (menit: number, target: number) => {
+  const selisih = menit - target;
+  return selisih >= 0 && selisih <= TOLERANSI_MENIT;
+};
 
 const menitDari = (hhmm: string) => {
   const [h, m] = hhmm.split(':').map(Number);
@@ -52,16 +58,68 @@ export async function GET(request: Request) {
     const kunci = `${rec.lokasiId}:${bulan}`;
     if (!cacheJadwal.has(kunci)) cacheJadwal.set(kunci, ambilJadwal(rec.lokasiId, bulan));
     const hari = (await cacheJadwal.get(kunci))?.[tanggal];
-    if (!hari) continue;
 
-    for (const waktu of rec.waktu) {
-      const jam = hari[waktu];
-      if (!jam) continue;
-      const awal = rec.menitSebelum ?? 0;
-      for (const sebelum of awal > 0 ? [awal, 0] : [0]) {
-        const selisih = menit - (menitDari(jam) - sebelum);
-        if (selisih >= 0 && selisih <= TOLERANSI_MENIT)
-          antrean.push({ id, rec, waktu, jam, tanggal, sebelum });
+    if (hari) {
+      for (const waktu of rec.waktu) {
+        const jam = hari[waktu];
+        if (!jam) continue;
+        const awal = rec.menitSebelum ?? 0;
+        for (const sebelum of awal > 0 ? [awal, 0] : [0]) {
+          if (!dalamJendela(menit, menitDari(jam) - sebelum)) continue;
+          antrean.push({
+            id,
+            rec,
+            dedup: `${tanggal}:${waktu}${sebelum > 0 ? `:${sebelum}` : ''}`,
+            judul: judulNotif(LABEL[waktu], sebelum),
+            body: `Pukul ${jam} · ${rec.lokasiNama}`,
+            tag: `${waktu}-${tanggal}-${sebelum}`,
+            url: '/sholat',
+          });
+        }
+      }
+    }
+
+    const sunnah = new Set(rec.sunnah ?? []);
+
+    if (
+      (sunnah.has('senKam') || sunnah.has('bidh')) &&
+      dalamJendela(menit, MENIT_PENGINGAT_MALAM)
+    ) {
+      const puasa = puasaBesok(tanggal);
+      const bagian = [
+        sunnah.has('senKam') && puasa.senKam ? puasa.senKam : null,
+        sunnah.has('bidh') && puasa.bidh ? 'Ayyamul Bidh' : null,
+      ].filter(Boolean);
+      if (bagian.length > 0) {
+        antrean.push({
+          id,
+          rec,
+          dedup: `${tanggal}:sunnah-puasa`,
+          judul: `Besok puasa sunnah ${bagian.join(' dan ')}`,
+          body: 'Niatkan puasa dan siapkan sahur.',
+          tag: `puasa-${tanggal}`,
+          url: '/kalender',
+        });
+      }
+    }
+
+    if (hari) {
+      const dzikir = [
+        { jenis: 'dzikirPagi', jam: hari.subuh, nama: 'pagi' },
+        { jenis: 'dzikirPetang', jam: hari.ashar, nama: 'petang' },
+      ] as const;
+      for (const d of dzikir) {
+        if (!sunnah.has(d.jenis) || !d.jam) continue;
+        if (!dalamJendela(menit, menitDari(d.jam) + MENIT_SETELAH_SHOLAT)) continue;
+        antrean.push({
+          id,
+          rec,
+          dedup: `${tanggal}:sunnah-${d.jenis}`,
+          judul: `Dzikir ${d.nama}`,
+          body: `Waktunya membaca Al-Ma'tsurat ${d.nama}`,
+          tag: `${d.jenis}-${tanggal}`,
+          url: '/dzikir',
+        });
       }
     }
   }
@@ -71,9 +129,8 @@ export async function GET(request: Request) {
 
   for (let i = 0; i < antrean.length; i += PAKET) {
     await Promise.all(
-      antrean.slice(i, i + PAKET).map(async ({ id, rec, waktu, jam, tanggal, sebelum }) => {
-        const sufiks = sebelum > 0 ? `:${sebelum}` : '';
-        const baru = await db.set(`push:terkirim:${id}:${tanggal}:${waktu}${sufiks}`, 1, {
+      antrean.slice(i, i + PAKET).map(async ({ id, rec, dedup, judul, body, tag, url }) => {
+        const baru = await db.set(`push:terkirim:${id}:${dedup}`, 1, {
           nx: true,
           ex: TTL_DEDUP_DETIK,
         });
@@ -81,12 +138,7 @@ export async function GET(request: Request) {
         try {
           await webpush.sendNotification(
             { endpoint: rec.endpoint, keys: rec.keys },
-            JSON.stringify({
-              title: judulNotif(LABEL[waktu], sebelum),
-              body: `Pukul ${jam} · ${rec.lokasiNama}`,
-              tag: `${waktu}-${tanggal}-${sebelum}`,
-              url: '/sholat',
-            }),
+            JSON.stringify({ title: judul, body, tag, url }),
             { TTL: 300, urgency: 'high' },
           );
           terkirim++;

@@ -1,15 +1,18 @@
 import { getDb } from '@/db/idb';
 import type { JadwalHari, WaktuSholat } from '@/types';
+import { jenisHari } from '@/utils/hijri';
 import { keTanggal, WAKTU_TAMPIL } from '@/utils/time';
-import { addDays } from 'date-fns';
+import { addDays, addMinutes } from 'date-fns';
+import { MENIT_PENGINGAT_MALAM, MENIT_SETELAH_SHOLAT, type SunnahAktif } from './sunnah';
 
 export interface ItemNotif {
-  key: WaktuSholat;
+  key: string;
   label: string;
   judul: string;
   at: number;
   body: string;
   tag: string;
+  url?: string;
 }
 
 export const judulNotif = (label: string, menitSebelum: number) =>
@@ -58,6 +61,74 @@ export function hitungItemNotif(
   return items.sort((a, b) => a.at - b.at);
 }
 
+export function hitungItemSunnah(
+  hariIni: JadwalHari | undefined,
+  besok: JadwalHari | undefined,
+  aktif: SunnahAktif,
+  sekarang: Date,
+): ItemNotif[] {
+  const items: ItemNotif[] = [];
+  const hari = [
+    { jadwal: hariIni, dasar: sekarang },
+    { jadwal: besok, dasar: addDays(sekarang, 1) },
+  ];
+
+  const tambah = (item: ItemNotif) => {
+    if (item.at > sekarang.getTime()) items.push(item);
+  };
+
+  for (const { jadwal, dasar } of hari) {
+    if (jadwal && aktif.dzikirPagi) {
+      const at = addMinutes(keTanggal(dasar, jadwal.subuh), MENIT_SETELAH_SHOLAT).getTime();
+      tambah({
+        key: 'dzikirPagi',
+        label: 'Dzikir pagi',
+        judul: 'Dzikir pagi',
+        at,
+        body: "Waktunya membaca Al-Ma'tsurat pagi",
+        tag: `dzikirPagi-${dasar.toDateString()}`,
+        url: '/dzikir',
+      });
+    }
+    if (jadwal && aktif.dzikirPetang) {
+      const at = addMinutes(keTanggal(dasar, jadwal.ashar), MENIT_SETELAH_SHOLAT).getTime();
+      tambah({
+        key: 'dzikirPetang',
+        label: 'Dzikir petang',
+        judul: 'Dzikir petang',
+        at,
+        body: "Waktunya membaca Al-Ma'tsurat petang",
+        tag: `dzikirPetang-${dasar.toDateString()}`,
+        url: '/dzikir',
+      });
+    }
+
+    if (aktif.senKam || aktif.bidh) {
+      const malam = new Date(dasar);
+      malam.setHours(0, MENIT_PENGINGAT_MALAM, 0, 0);
+      const besokSiang = addDays(dasar, 1);
+      besokSiang.setHours(12, 0, 0, 0);
+      const j = jenisHari(besokSiang);
+      const bagian = [
+        aktif.senKam && j.senKam ? j.senKam : null,
+        aktif.bidh && j.bidh ? 'Ayyamul Bidh' : null,
+      ].filter(Boolean);
+      if (bagian.length > 0) {
+        tambah({
+          key: 'puasa',
+          label: 'Puasa sunnah',
+          judul: `Besok puasa sunnah ${bagian.join(' dan ')}`,
+          at: malam.getTime(),
+          body: 'Niatkan puasa dan siapkan sahur.',
+          tag: `puasa-${malam.toDateString()}`,
+          url: '/kalender',
+        });
+      }
+    }
+  }
+  return items.sort((a, b) => a.at - b.at);
+}
+
 interface PeriodicSyncManager {
   register: (tag: string, opts: { minInterval: number }) => Promise<void>;
 }
@@ -90,7 +161,7 @@ export async function tampilkanNotif(item: ItemNotif) {
     tag: item.tag,
     icon: '/icons/icon-192.png',
     badge: '/icons/icon-192.png',
-    data: { url: '/sholat' },
+    data: { url: item.url ?? '/sholat' },
   };
   const reg = await navigator.serviceWorker?.getRegistration();
   if (reg) await reg.showNotification(item.judul, opsi);

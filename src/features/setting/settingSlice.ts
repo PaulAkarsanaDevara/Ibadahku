@@ -1,6 +1,7 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { config } from '@/config';
 import { QARI, QARI_AWAL } from '@/features/quran/qari';
+import { sunnahAwal, type JenisSunnah, type SunnahAktif } from '@/services/sunnah';
 import type { Lokasi, Tema, WaktuSholat } from '@/types';
 
 type NotifAktif = Record<WaktuSholat, boolean>;
@@ -18,6 +19,7 @@ interface SettingState {
   notifSebelum: number;
   adzanAktif: boolean;
   adzanWaktu: NotifAktif;
+  sunnahAktif: SunnahAktif;
   qariId: string;
 }
 
@@ -60,6 +62,7 @@ function muat(): SettingState {
   const tampilan = baca<Tampilan>('tampilan') ?? tampilanAwal;
   const notif = baca<Partial<NotifAktif>>('notifAktif') ?? {};
   const adzanWaktu = baca<Partial<NotifAktif>>('adzanWaktu') ?? {};
+  const sunnah = baca<Partial<SunnahAktif>>('sunnahAktif') ?? {};
   const qari = localStorage.getItem('qariId');
   const sebelum = localStorage.getItem('notifSebelum');
   return {
@@ -71,6 +74,7 @@ function muat(): SettingState {
     notifAktif: { ...notifAwal, ...notif },
     adzanAktif: localStorage.getItem('adzanAktif') === '1',
     adzanWaktu: { ...adzanAwal, ...adzanWaktu },
+    sunnahAktif: { ...sunnahAwal, ...sunnah },
     notifSebelum: OPSI_SEBELUM.includes(Number(sebelum)) ? Number(sebelum) : 0,
     qariId: QARI.some((q) => q.id === qari) ? (qari as string) : QARI_AWAL,
   };
@@ -127,6 +131,10 @@ const settingSlice = createSlice({
       state.adzanWaktu[action.payload.key] = action.payload.aktif;
       localStorage.setItem('adzanWaktu', JSON.stringify(state.adzanWaktu));
     },
+    setSunnahAktif(state, action: PayloadAction<{ key: JenisSunnah; aktif: boolean }>) {
+      state.sunnahAktif[action.payload.key] = action.payload.aktif;
+      localStorage.setItem('sunnahAktif', JSON.stringify(state.sunnahAktif));
+    },
     setNotifAktif(state, action: PayloadAction<{ key: WaktuSholat; aktif: boolean }>) {
       state.notifAktif[action.payload.key] = action.payload.aktif;
       localStorage.setItem('notifAktif', JSON.stringify(state.notifAktif));
@@ -142,6 +150,7 @@ export const {
   setShowTerjemah,
   setAdzanAktif,
   setAdzanWaktu,
+  setSunnahAktif,
   setNotifAktif,
   setNotifSebelum,
   setQari,

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Lokasi, WaktuSholat } from '@/types';
 import { notifDidukung } from './notification';
+import { adaSunnahAktif, type SunnahAktif } from './sunnah';
 
 const KUNCI_PUBLIK = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined;
 const KUNCI_STATUS = 'pushAktif';
@@ -50,6 +51,7 @@ export async function sinkronPush(
   lokasi: Lokasi,
   aktif: Record<WaktuSholat, boolean>,
   menitSebelum = 0,
+  sunnah?: SunnahAktif,
 ) {
   if (!pushDidukung()) return setStatus(false);
 
@@ -59,7 +61,8 @@ export async function sinkronPush(
   const waktu = (Object.keys(aktif) as WaktuSholat[]).filter((k) => aktif[k]);
   const sub = await reg.pushManager.getSubscription();
 
-  if (waktu.length === 0 || Notification.permission !== 'granted') {
+  const adaSunnah = sunnah ? adaSunnahAktif(sunnah) : false;
+  if ((waktu.length === 0 && !adaSunnah) || Notification.permission !== 'granted') {
     if (sub) {
       await kirim('/api/push/unsubscribe', { endpoint: sub.endpoint }).catch(() => undefined);
       await sub.unsubscribe().catch(() => undefined);
@@ -81,6 +84,7 @@ export async function sinkronPush(
       tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
       waktu,
       menitSebelum,
+      sunnah: sunnah ? (Object.keys(sunnah) as (keyof SunnahAktif)[]).filter((k) => sunnah[k]) : [],
     });
     setStatus(res.ok);
   } catch {

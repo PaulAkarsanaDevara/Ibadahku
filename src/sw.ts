@@ -19,6 +19,7 @@ interface ItemNotif {
   at: number;
   body: string;
   tag: string;
+  url?: string;
 }
 
 const JENDELA_TERLAMBAT_MS = 10 * 60 * 1000;
@@ -42,7 +43,7 @@ async function cekJadwal() {
           tag: i.tag,
           icon: '/icons/icon-192.png',
           badge: '/icons/icon-192.png',
-          data: { url: '/sholat' },
+          data: { url: i.url ?? '/sholat' },
         }),
       ),
   );

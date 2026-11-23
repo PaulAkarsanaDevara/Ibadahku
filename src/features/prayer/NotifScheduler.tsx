@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { addDays } from 'date-fns';
 import { useAppSelector } from '@/app/hooks';
+import { adaSunnahAktif } from '@/services/sunnah';
 import {
   hitungItemNotif,
+  hitungItemSunnah,
   mintaServiceWorkerCek,
   notifDidukung,
   simpanJadwal,
@@ -14,12 +16,14 @@ import { useGetJadwalBulanQuery } from './prayerApi';
 import { useNow } from './useNow';
 
 export default function NotifScheduler() {
-  const { lokasiId, lokasiNama, notifAktif, notifSebelum } = useAppSelector((s) => s.setting);
+  const { lokasiId, lokasiNama, notifAktif, notifSebelum, sunnahAktif } = useAppSelector(
+    (s) => s.setting,
+  );
   const now = useNow(60_000);
   const [tick, setTick] = useState(0);
   const pushAktif = usePushAktif();
 
-  const adaAktif = Object.values(notifAktif).some(Boolean);
+  const adaAktif = Object.values(notifAktif).some(Boolean) || adaSunnahAktif(sunnahAktif);
   const besokDate = addDays(now, 1);
   const bulanIni = kunciBulan(now);
   const bulanBesok = kunciBulan(besokDate);
@@ -48,7 +52,11 @@ export default function NotifScheduler() {
       simpanJadwal([]);
       return;
     }
-    const items = hitungItemNotif(hariIni, besok, notifAktif, lokasiNama, new Date(), notifSebelum);
+    const sekarang = new Date();
+    const items = [
+      ...hitungItemNotif(hariIni, besok, notifAktif, lokasiNama, sekarang, notifSebelum),
+      ...hitungItemSunnah(hariIni, besok, sunnahAktif, sekarang),
+    ].sort((a, b) => a.at - b.at);
     simpanJadwal(items);
 
     const berikutnya = items[0];
@@ -62,7 +70,7 @@ export default function NotifScheduler() {
       Math.max(0, berikutnya.at - Date.now()),
     );
     return () => clearTimeout(timer);
-  }, [hariIni, besok, notifAktif, notifSebelum, lokasiNama, tick, pushAktif]);
+  }, [hariIni, besok, notifAktif, notifSebelum, sunnahAktif, lokasiNama, tick, pushAktif]);
 
   return null;
 }

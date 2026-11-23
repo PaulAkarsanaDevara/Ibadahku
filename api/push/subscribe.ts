@@ -9,6 +9,7 @@ import {
   type Langganan,
   type Waktu,
 } from '../_lib/umum.js';
+import { JENIS_SUNNAH, type JenisSunnah } from '../_lib/sunnah.js';
 
 const teks = (v: unknown, maks: number): v is string =>
   typeof v === 'string' && v.length > 0 && v.length <= maks;
@@ -21,13 +22,14 @@ export async function POST(request: Request) {
     return json({ error: 'Permintaan tidak valid' }, 400);
   }
 
-  const { subscription, lokasiId, lokasiNama, tz, waktu, menitSebelum } = body as {
+  const { subscription, lokasiId, lokasiNama, tz, waktu, menitSebelum, sunnah } = body as {
     subscription?: { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } };
     lokasiId?: unknown;
     lokasiNama?: unknown;
     tz?: unknown;
     waktu?: unknown;
     menitSebelum?: unknown;
+    sunnah?: unknown;
   };
 
   const endpoint = subscription?.endpoint;
@@ -52,7 +54,14 @@ export async function POST(request: Request) {
   const daftarWaktu = [...new Set(waktu)].filter((w): w is Waktu =>
     (WAKTU as readonly unknown[]).includes(w),
   );
-  if (daftarWaktu.length === 0) return json({ error: 'Pilih minimal satu waktu sholat' }, 400);
+  const daftarSunnah = Array.isArray(sunnah)
+    ? [...new Set(sunnah)].filter((s): s is JenisSunnah =>
+        (JENIS_SUNNAH as readonly unknown[]).includes(s),
+      )
+    : [];
+  if (daftarWaktu.length === 0 && daftarSunnah.length === 0) {
+    return json({ error: 'Pilih minimal satu pengingat' }, 400);
+  }
 
   const sebelum =
     typeof menitSebelum === 'number' &&
@@ -70,6 +79,7 @@ export async function POST(request: Request) {
     tz,
     waktu: daftarWaktu,
     menitSebelum: sebelum,
+    sunnah: daftarSunnah,
     updatedAt: Date.now(),
   };
   await redis().hset(KUNCI_LANGGANAN, { [idLangganan(endpoint)]: rec });

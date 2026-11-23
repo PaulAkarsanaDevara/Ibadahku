@@ -2,6 +2,15 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+
+### Ditambahkan
+- Kalender Hijriah bulanan di tab Sholat: tanggal Hijriah tiap hari, hari besar, puasa Senin-Kamis, Ayyamul Bidh, dan agenda bulan ini.
+- Pengingat sunnah di Setelan: puasa Senin-Kamis dan Ayyamul Bidh (malam sebelumnya pukul 20.00), serta dzikir pagi dan petang. Berjalan lewat notifikasi lokal maupun Web Push.
+
+### Diubah
+- Puasa sunnah Senin-Kamis dan Ayyamul Bidh tidak lagi ditampilkan pada bulan Ramadhan, 1 Syawal, dan 10-13 Dzulhijjah.
+
 ## [0.4.0] - 2026-11-23
 
 ### Ditambahkan

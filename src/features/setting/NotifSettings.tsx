@@ -3,6 +3,7 @@ import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { mintaIzin, notifDidukung } from '@/services/notification';
 import { hentikanAdzan, putarAdzan, useAdzan, type HasilPutar } from '@/services/adzan';
 import { usePushAktif } from '@/services/push';
+import { DAFTAR_SUNNAH, type JenisSunnah } from '@/services/sunnah';
 import { WAKTU_TAMPIL } from '@/utils/time';
 import type { WaktuSholat } from '@/types';
 import Pilihan from '@/components/Pilihan';
@@ -12,6 +13,7 @@ import {
   setAdzanWaktu,
   setNotifAktif,
   setNotifSebelum,
+  setSunnahAktif,
 } from './settingSlice';
 
 function Switch({
@@ -48,6 +50,7 @@ export default function NotifSettings() {
   const notifSebelum = useAppSelector((s) => s.setting.notifSebelum);
   const adzanAktif = useAppSelector((s) => s.setting.adzanAktif);
   const adzanWaktu = useAppSelector((s) => s.setting.adzanWaktu);
+  const sunnahAktif = useAppSelector((s) => s.setting.sunnahAktif);
   const { memutar } = useAdzan();
   const [hasilUji, setHasilUji] = useState<HasilPutar | null>(null);
   const pushAktif = usePushAktif();
@@ -62,6 +65,15 @@ export default function NotifSettings() {
       if (hasil !== 'granted') return;
     }
     dispatch(setNotifAktif({ key, aktif }));
+  }
+
+  async function ubahSunnah(key: JenisSunnah, aktif: boolean) {
+    if (aktif && izin !== 'granted') {
+      const hasil = await mintaIzin();
+      setIzin(hasil);
+      if (hasil !== 'granted') return;
+    }
+    dispatch(setSunnahAktif({ key, aktif }));
   }
 
   async function ujiAdzan() {
@@ -118,6 +130,27 @@ export default function NotifSettings() {
             </p>
           )}
         </div>
+      )}
+
+      {izin !== 'tidak-didukung' && (
+        <>
+          <h2 className="mb-1 mt-8 text-sm text-stone-500">Pengingat sunnah</h2>
+          <ul className="divide-y divide-stone-300/70 border-y border-stone-300/70 dark:divide-neutral-800 dark:border-neutral-800">
+            {DAFTAR_SUNNAH.map((s) => (
+              <li key={s.key} className="flex min-h-[56px] items-center justify-between gap-3 py-1">
+                <span className="min-w-0">
+                  <span className="block text-[15px]">{s.label}</span>
+                  <span className="block text-xs text-stone-500">{s.ket}</span>
+                </span>
+                <Switch
+                  aktif={sunnahAktif[s.key]}
+                  label={`Pengingat ${s.label}`}
+                  onChange={(v) => ubahSunnah(s.key, v)}
+                />
+              </li>
+            ))}
+          </ul>
+        </>
       )}
 
       <h2 className="mb-1 mt-8 text-sm text-stone-500">Suara adzan</h2>
