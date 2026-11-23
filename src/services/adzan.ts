@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { hentikanAudio } from '@/features/quran/audioStore';
 import type { WaktuSholat } from '@/types';
 
 const FILE_UMUM = '/audio/adzan.mp3';
@@ -41,6 +42,7 @@ export function hentikanAdzan() {
 
 export async function putarAdzan(waktu: WaktuSholat): Promise<HasilPutar> {
   hentikanAdzan();
+  hentikanAudio();
 
   const url = waktu === 'subuh' && (await adaFile(FILE_SUBUH)) ? FILE_SUBUH : FILE_UMUM;
   if (url === FILE_UMUM && !(await adaFile(FILE_UMUM))) return 'tidak-ada';

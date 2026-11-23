@@ -108,7 +108,7 @@ export default function AdzanPlayer() {
   if (!memutar && !tertahan) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[36] flex justify-center md:bottom-6">
+    <div className="pointer-events-none fixed inset-x-4 bottom-[calc(5rem+var(--tinggi-pemutar,0px)+env(safe-area-inset-bottom))] z-[36] flex justify-center md:bottom-[calc(1.5rem+var(--tinggi-pemutar,0px))]">
       <button
         onClick={tertahan ? lanjutkan : hentikanAdzan}
         className="pointer-events-auto flex min-h-[48px] items-center gap-2 rounded-full bg-brand-700 px-5 text-sm text-white shadow-lg active:opacity-90 dark:bg-brand-600"

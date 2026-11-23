@@ -36,7 +36,7 @@ export default function UpdateBanner() {
       {!ditunda && (
         <div
           role="status"
-          className="fixed inset-x-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center gap-3 rounded-md border border-stone-300 bg-paper py-2 pl-4 pr-2 shadow-lg md:bottom-6 dark:border-neutral-700 dark:bg-night"
+          className="fixed inset-x-4 bottom-[calc(4.75rem+var(--tinggi-pemutar,0px)+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center gap-3 rounded-md border border-stone-300 bg-paper py-2 pl-4 pr-2 shadow-lg md:bottom-[calc(1.5rem+var(--tinggi-pemutar,0px))] dark:border-neutral-700 dark:bg-night"
         >
           <RefreshCw
             size={20}

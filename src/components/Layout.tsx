@@ -4,6 +4,7 @@ import { useAppSelector } from '@/app/hooks';
 import AdzanPlayer from '@/features/prayer/AdzanPlayer';
 import NotifScheduler from '@/features/prayer/NotifScheduler';
 import PushSync from '@/features/prayer/PushSync';
+import PemutarQuran from '@/features/quran/PemutarQuran';
 import { seoHalaman, useSeo } from '@/lib/seo';
 import BottomNav from './BottomNav';
 import Sidebar from './Sidebar';
@@ -42,10 +43,11 @@ export default function Layout() {
       <NotifScheduler />
       <PushSync />
       <AdzanPlayer />
+      <PemutarQuran />
       <Sidebar />
       <div className="min-w-0 flex-1">
         <TopBar />
-        <main className="mx-auto w-full max-w-3xl px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 md:pb-8 md:pt-8">
+        <main className="mx-auto w-full max-w-3xl px-4 pb-[calc(5rem+var(--tinggi-pemutar,0px)+env(safe-area-inset-bottom))] pt-4 sm:px-6 md:pb-[calc(2rem+var(--tinggi-pemutar,0px))] md:pt-8">
           <Outlet />
         </main>
         <BottomNav />
