@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ChevronRight, MapPin } from 'lucide-react';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
+import HariBesarCard from '@/components/HariBesarCard';
 import InstallCard from '@/components/InstallCard';
 import Welcome from '@/features/onboarding/Welcome';
 import { mainNav, pintasan } from '@/components/navItems';
@@ -153,6 +154,7 @@ export default function HomePage() {
           <SholatBerikutnya />
           <LanjutBaca />
           <HadisHarian />
+          <HariBesarCard />
           <InstallCard />
         </div>
 

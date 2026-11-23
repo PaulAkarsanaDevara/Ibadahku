@@ -2,6 +2,11 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+
+### Ditambahkan
+- Penghitung mundur Ramadhan, Idul Fitri, dan Idul Adha di beranda.
+
 ## [0.3.0] - 2026-11-23
 
 ### Ditambahkan

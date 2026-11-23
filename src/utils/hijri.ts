@@ -56,3 +56,40 @@ export function infoHari(tanggal: Date, h: TanggalHijriah = keHijriah(tanggal)):
   if (dow === 1 || dow === 4) info.push(`Sunnah puasa ${dow === 1 ? 'Senin' : 'Kamis'}`);
   return info;
 }
+
+const HARI_MS = 86_400_000;
+
+const TARGET_HITUNG_MUNDUR = [
+  { nama: 'Ramadhan', hari: 1, bulan: 9 },
+  { nama: 'Idul Fitri', hari: 1, bulan: 10 },
+  { nama: 'Idul Adha', hari: 10, bulan: 12 },
+];
+
+export interface HitungMundurHariBesar {
+  nama: string;
+  sisaHari: number;
+  tahun: number;
+  berlangsung: number | null;
+}
+
+export function hitungMundurHariBesar(sekarang: Date): HitungMundurHariBesar[] {
+  const kini = keHijriah(sekarang);
+  return TARGET_HITUNG_MUNDUR.map((t) => {
+    let sisaHari = 0;
+    let tahun = kini.tahun;
+    for (let i = 0; i <= 400; i++) {
+      const h = keHijriah(new Date(sekarang.getTime() + i * HARI_MS));
+      if (h.hari === t.hari && h.bulan === t.bulan) {
+        sisaHari = i;
+        tahun = h.tahun;
+        break;
+      }
+    }
+    return {
+      nama: t.nama,
+      sisaHari,
+      tahun,
+      berlangsung: t.bulan === 9 && kini.bulan === 9 ? kini.hari : null,
+    };
+  });
+}
