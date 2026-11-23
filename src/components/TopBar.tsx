@@ -21,7 +21,7 @@ function GantiTema() {
   const dispatch = useAppDispatch();
   const tema = useAppSelector((s) => s.setting.tema);
   const sistemGelap = useSistemGelap();
-  const gelap = tema === 'dark' || (tema === 'system' && sistemGelap);
+  const gelap = tema === 'dark' || tema === 'oled' || (tema === 'system' && sistemGelap);
 
   return (
     <button

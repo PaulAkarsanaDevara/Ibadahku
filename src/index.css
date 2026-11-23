@@ -3,6 +3,21 @@
 @tailwind utilities;
 
 html {
+  --c-paper: #f6f3ec;
+  --c-ink: #1c1b18;
+  --c-night: #121212;
+}
+
+html[data-tema='sepia'] {
+  --c-paper: #f1e5c9;
+  --c-ink: #3a2e1d;
+}
+
+html[data-tema='oled'] {
+  --c-night: #000;
+}
+
+html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
 }

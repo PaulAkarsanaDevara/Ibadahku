@@ -12,6 +12,7 @@ import UpdateBanner from './UpdateBanner';
 
 export default function Layout() {
   const tema = useAppSelector((s) => s.setting.tema);
+  const skalaTeks = useAppSelector((s) => s.setting.skalaTeks);
   const { pathname } = useLocation();
   useSeo(seoHalaman[pathname.replace(/\/$/, '') || '/'] ?? null);
 
@@ -20,12 +21,18 @@ export default function Layout() {
     const apply = () =>
       document.documentElement.classList.toggle(
         'dark',
-        tema === 'dark' || (tema === 'system' && mq.matches),
+        tema === 'dark' || tema === 'oled' || (tema === 'system' && mq.matches),
       );
+    if (tema === 'sepia' || tema === 'oled') document.documentElement.dataset.tema = tema;
+    else delete document.documentElement.dataset.tema;
     apply();
     mq.addEventListener('change', apply);
     return () => mq.removeEventListener('change', apply);
   }, [tema]);
+
+  useEffect(() => {
+    document.documentElement.style.fontSize = skalaTeks === 100 ? '' : `${skalaTeks}%`;
+  }, [skalaTeks]);
 
   return (
     <div className="flex min-h-dvh">

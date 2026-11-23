@@ -1,4 +1,4 @@
-export type Tema = 'light' | 'dark' | 'system';
+export type Tema = 'light' | 'sepia' | 'dark' | 'oled' | 'system';
 
 export interface Lokasi {
   id: string;

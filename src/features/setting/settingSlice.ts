@@ -7,12 +7,14 @@ import type { Lokasi, Tema, WaktuSholat } from '@/types';
 type NotifAktif = Record<WaktuSholat, boolean>;
 
 export const OPSI_SEBELUM = [0, 5, 10, 15, 30];
+export const OPSI_SKALA_TEKS = [90, 100, 115, 130];
 
 interface SettingState {
   tema: Tema;
   lokasiId: string;
   lokasiNama: string;
   fontSizeArab: number;
+  skalaTeks: number;
   showLatin: boolean;
   showTerjemah: boolean;
   notifAktif: NotifAktif;
@@ -65,12 +67,14 @@ function muat(): SettingState {
   const sunnah = baca<Partial<SunnahAktif>>('sunnahAktif') ?? {};
   const qari = localStorage.getItem('qariId');
   const sebelum = localStorage.getItem('notifSebelum');
+  const skala = Number(localStorage.getItem('skalaTeks'));
   return {
     tema: (localStorage.getItem('tema') as Tema | null) ?? 'system',
     lokasiId: lokasi?.id ?? config.defaultLokasiId,
     lokasiNama: lokasi?.lokasi ?? config.defaultLokasiNama,
     ...tampilanAwal,
     ...tampilan,
+    skalaTeks: OPSI_SKALA_TEKS.includes(skala) ? skala : 100,
     notifAktif: { ...notifAwal, ...notif },
     adzanAktif: localStorage.getItem('adzanAktif') === '1',
     adzanWaktu: { ...adzanAwal, ...adzanWaktu },
@@ -97,6 +101,10 @@ const settingSlice = createSlice({
     setTema(state, action: PayloadAction<Tema>) {
       state.tema = action.payload;
       localStorage.setItem('tema', action.payload);
+    },
+    setSkalaTeks(state, action: PayloadAction<number>) {
+      state.skalaTeks = action.payload;
+      localStorage.setItem('skalaTeks', String(action.payload));
     },
     setLokasi(state, action: PayloadAction<Lokasi>) {
       state.lokasiId = action.payload.id;
@@ -144,6 +152,7 @@ const settingSlice = createSlice({
 
 export const {
   setTema,
+  setSkalaTeks,
   setLokasi,
   setFontSizeArab,
   setShowLatin,
