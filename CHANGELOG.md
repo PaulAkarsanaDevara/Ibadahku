@@ -2,7 +2,7 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
-## [Belum dirilis]
+## [0.12.0] - 2026-11-23
 
 ### Ditambahkan
 - Tab Panduan di menu Sholat: tata cara wudhu, tayamum, mandi wajib, sholat fardhu, sholat jenazah, dan jumlah rakaat sholat sunnah, lengkap dengan bacaan Arab, latin, dan artinya.
