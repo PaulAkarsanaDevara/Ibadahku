@@ -17,6 +17,7 @@ interface SettingState {
   notifAktif: NotifAktif;
   notifSebelum: number;
   adzanAktif: boolean;
+  adzanWaktu: NotifAktif;
   qariId: string;
 }
 
@@ -37,6 +38,15 @@ const notifAwal: NotifAktif = {
   isya: false,
 };
 
+const adzanAwal: NotifAktif = {
+  imsak: false,
+  subuh: true,
+  dzuhur: true,
+  ashar: true,
+  maghrib: true,
+  isya: true,
+};
+
 function baca<T>(key: string): T | null {
   try {
     return JSON.parse(localStorage.getItem(key) ?? 'null') as T | null;
@@ -49,6 +59,7 @@ function muat(): SettingState {
   const lokasi = baca<Lokasi>('lokasi');
   const tampilan = baca<Tampilan>('tampilan') ?? tampilanAwal;
   const notif = baca<Partial<NotifAktif>>('notifAktif') ?? {};
+  const adzanWaktu = baca<Partial<NotifAktif>>('adzanWaktu') ?? {};
   const qari = localStorage.getItem('qariId');
   const sebelum = localStorage.getItem('notifSebelum');
   return {
@@ -59,6 +70,7 @@ function muat(): SettingState {
     ...tampilan,
     notifAktif: { ...notifAwal, ...notif },
     adzanAktif: localStorage.getItem('adzanAktif') === '1',
+    adzanWaktu: { ...adzanAwal, ...adzanWaktu },
     notifSebelum: OPSI_SEBELUM.includes(Number(sebelum)) ? Number(sebelum) : 0,
     qariId: QARI.some((q) => q.id === qari) ? (qari as string) : QARI_AWAL,
   };
@@ -111,6 +123,10 @@ const settingSlice = createSlice({
       state.adzanAktif = action.payload;
       localStorage.setItem('adzanAktif', action.payload ? '1' : '0');
     },
+    setAdzanWaktu(state, action: PayloadAction<{ key: WaktuSholat; aktif: boolean }>) {
+      state.adzanWaktu[action.payload.key] = action.payload.aktif;
+      localStorage.setItem('adzanWaktu', JSON.stringify(state.adzanWaktu));
+    },
     setNotifAktif(state, action: PayloadAction<{ key: WaktuSholat; aktif: boolean }>) {
       state.notifAktif[action.payload.key] = action.payload.aktif;
       localStorage.setItem('notifAktif', JSON.stringify(state.notifAktif));
@@ -125,6 +141,7 @@ export const {
   setShowLatin,
   setShowTerjemah,
   setAdzanAktif,
+  setAdzanWaktu,
   setNotifAktif,
   setNotifSebelum,
   setQari,

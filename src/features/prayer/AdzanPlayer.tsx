@@ -18,7 +18,7 @@ interface Kandidat {
 }
 
 export default function AdzanPlayer() {
-  const { lokasiId, adzanAktif } = useAppSelector((s) => s.setting);
+  const { lokasiId, adzanAktif, adzanWaktu } = useAppSelector((s) => s.setting);
   const now = useNow(60_000);
   const [tick, setTick] = useState(0);
   const sudah = useRef(new Set<string>());
@@ -54,7 +54,7 @@ export default function AdzanPlayer() {
       { jadwal: besok, dasar: addDays(sekarang, 1) },
     ].flatMap(({ jadwal, dasar }) =>
       jadwal
-        ? WAKTU_ADZAN.map((w) => {
+        ? WAKTU_ADZAN.filter((w) => adzanWaktu[w.key]).map((w) => {
             const at = keTanggal(dasar, jadwal[w.key]).getTime();
             return { id: `${w.key}-${at}`, key: w.key, at };
           })
@@ -85,7 +85,7 @@ export default function AdzanPlayer() {
 
     const timer = setTimeout(() => bunyi(berikutnya), berikutnya.at - sekarang.getTime());
     return () => clearTimeout(timer);
-  }, [adzanAktif, hariIni, besok, tick]);
+  }, [adzanAktif, adzanWaktu, hariIni, besok, tick]);
 
   if (!memutar && !tertahan) return null;
 

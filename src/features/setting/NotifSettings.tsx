@@ -6,7 +6,13 @@ import { usePushAktif } from '@/services/push';
 import { WAKTU_TAMPIL } from '@/utils/time';
 import type { WaktuSholat } from '@/types';
 import Pilihan from '@/components/Pilihan';
-import { OPSI_SEBELUM, setAdzanAktif, setNotifAktif, setNotifSebelum } from './settingSlice';
+import {
+  OPSI_SEBELUM,
+  setAdzanAktif,
+  setAdzanWaktu,
+  setNotifAktif,
+  setNotifSebelum,
+} from './settingSlice';
 
 function Switch({
   aktif,
@@ -41,6 +47,7 @@ export default function NotifSettings() {
   const notifAktif = useAppSelector((s) => s.setting.notifAktif);
   const notifSebelum = useAppSelector((s) => s.setting.notifSebelum);
   const adzanAktif = useAppSelector((s) => s.setting.adzanAktif);
+  const adzanWaktu = useAppSelector((s) => s.setting.adzanWaktu);
   const { memutar } = useAdzan();
   const [hasilUji, setHasilUji] = useState<HasilPutar | null>(null);
   const pushAktif = usePushAktif();
@@ -117,7 +124,9 @@ export default function NotifSettings() {
       <div className="flex min-h-[52px] items-center justify-between border-y border-stone-300/70 dark:border-neutral-800">
         <span className="pr-3">
           <span className="block text-[15px]">Putar adzan saat waktu sholat</span>
-          <span className="block text-xs text-stone-500">Subuh, Dzuhur, Ashar, Maghrib, Isya</span>
+          <span className="block text-xs text-stone-500">
+            Pilih waktu sholat yang diputar adzannya
+          </span>
         </span>
         <Switch
           aktif={adzanAktif}
@@ -125,6 +134,20 @@ export default function NotifSettings() {
           onChange={(v) => dispatch(setAdzanAktif(v))}
         />
       </div>
+      {adzanAktif && (
+        <ul className="divide-y divide-stone-300/70 border-b border-stone-300/70 dark:divide-neutral-800 dark:border-neutral-800">
+          {WAKTU_TAMPIL.filter((w) => w.key !== 'imsak').map((w) => (
+            <li key={w.key} className="flex min-h-[48px] items-center justify-between pl-4">
+              <span className="text-[15px]">{w.label}</span>
+              <Switch
+                aktif={adzanWaktu[w.key]}
+                label={`Adzan ${w.label}`}
+                onChange={(v) => dispatch(setAdzanWaktu({ key: w.key, aktif: v }))}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
       <button
         onClick={ujiAdzan}
         className="mt-2 min-h-[44px] text-sm text-brand-700 dark:text-brand-300"
