@@ -23,7 +23,6 @@ interface ItemNotif {
 
 const JENDELA_TERLAMBAT_MS = 10 * 60 * 1000;
 
-self.skipWaiting();
 clientsClaim();
 cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
@@ -50,6 +49,7 @@ async function cekJadwal() {
 }
 
 self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') void self.skipWaiting();
   if (event.data?.type === 'CEK_JADWAL') event.waitUntil(cekJadwal());
 });
 

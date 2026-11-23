@@ -8,6 +8,7 @@ import { seoHalaman, useSeo } from '@/lib/seo';
 import BottomNav from './BottomNav';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
+import UpdateBanner from './UpdateBanner';
 
 export default function Layout() {
   const tema = useAppSelector((s) => s.setting.tema);
@@ -38,6 +39,7 @@ export default function Layout() {
           <Outlet />
         </main>
         <BottomNav />
+        <UpdateBanner />
       </div>
     </div>
   );
