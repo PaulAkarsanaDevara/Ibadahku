@@ -2,7 +2,7 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
-## [Belum dirilis]
+## [0.8.0] - 2026-11-23
 
 ### Ditambahkan
 - Pengingat hari Jumat di Setelan: baca Surah Al-Kahfi dan perbanyak sholawat, pukul 07.00 pagi. Notifikasinya membuka Surah Al-Kahfi.
