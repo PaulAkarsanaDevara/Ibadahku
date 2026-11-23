@@ -3,6 +3,7 @@ import type { JadwalHari, WaktuSholat } from '@/types';
 import { jenisHari } from '@/utils/hijri';
 import { keTanggal, WAKTU_TAMPIL } from '@/utils/time';
 import { addDays, addMinutes } from 'date-fns';
+import { POLA_GETAR } from './getar';
 import { MENIT_PENGINGAT_MALAM, MENIT_SETELAH_SHOLAT, type SunnahAktif } from './sunnah';
 
 export interface ItemNotif {
@@ -156,11 +157,12 @@ export async function mintaServiceWorkerCek() {
 
 export async function tampilkanNotif(item: ItemNotif) {
   if (!notifDidukung() || Notification.permission !== 'granted') return;
-  const opsi: NotificationOptions = {
+  const opsi: NotificationOptions & { vibrate?: number[] } = {
     body: item.body,
     tag: item.tag,
     icon: '/icons/icon-192.png',
     badge: '/icons/icon-192.png',
+    vibrate: POLA_GETAR,
     data: { url: item.url ?? '/sholat' },
   };
   const reg = await navigator.serviceWorker?.getRegistration();

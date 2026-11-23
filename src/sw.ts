@@ -7,6 +7,7 @@ import {
 } from 'workbox-precaching';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
 import { getDb } from './db/idb';
+import { POLA_GETAR } from './services/getar';
 
 declare const self: ServiceWorkerGlobalScope & {
   __WB_MANIFEST: Array<string | { url: string; revision: string | null }>;
@@ -21,6 +22,9 @@ interface ItemNotif {
   tag: string;
   url?: string;
 }
+
+// `vibrate` belum ada di tipe NotificationOptions bawaan TypeScript.
+const GETAR = { vibrate: POLA_GETAR } as NotificationOptions;
 
 const JENDELA_TERLAMBAT_MS = 10 * 60 * 1000;
 
@@ -43,6 +47,7 @@ async function cekJadwal() {
           tag: i.tag,
           icon: '/icons/icon-192.png',
           badge: '/icons/icon-192.png',
+          ...GETAR,
           data: { url: i.url ?? '/sholat' },
         }),
       ),
@@ -79,6 +84,7 @@ self.addEventListener('push', (event) => {
       tag: data.tag,
       icon: '/icons/icon-192.png',
       badge: '/icons/icon-192.png',
+      ...GETAR,
       data: { url: data.url ?? '/sholat' },
     }),
   );

@@ -7,6 +7,9 @@ Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a 
 ### Ditambahkan
 - Asmaul Husna: 99 nama Allah dengan Arab, latin, dan arti, bisa dicari, sebagai tab baru di menu Doa. Ada kartu "Asmaul Husna hari ini" di beranda.
 
+### Diubah
+- Notifikasi pengingat (lokal maupun Web Push) kini meminta pola getar. Hasil akhirnya tetap mengikuti pengaturan notifikasi dan mode senyap di perangkat.
+
 ## [0.6.1] - 2026-11-23
 
 ### Diubah
