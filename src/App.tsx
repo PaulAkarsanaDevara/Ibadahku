@@ -22,6 +22,7 @@ const MasjidPage = halaman(() => import('@/features/masjid/MasjidPage'));
 const AsmaPage = halaman(() => import('@/features/asma/AsmaPage'));
 const PanduanListPage = halaman(() => import('@/features/panduan/PanduanListPage'));
 const PanduanDetailPage = halaman(() => import('@/features/panduan/PanduanDetailPage'));
+const RamadhanPage = halaman(() => import('@/features/ramadhan/RamadhanPage'));
 const QiblaPage = halaman(() => import('@/features/qibla/QiblaPage'));
 const BookmarkPage = halaman(() => import('@/features/bookmark/BookmarkPage'));
 const SettingPage = halaman(() => import('@/features/setting/SettingPage'));
@@ -53,6 +54,7 @@ export default function App() {
             <Route path="masjid" element={<MasjidPage />} />
             <Route path="panduan" element={<PanduanListPage />} />
             <Route path="panduan/:id" element={<PanduanDetailPage />} />
+            <Route path="ramadhan" element={<RamadhanPage />} />
             <Route path="bookmark" element={<BookmarkPage />} />
             <Route path="setting" element={<SettingPage />} />
           </Route>

@@ -82,6 +82,11 @@ export const seoHalaman: Record<string, Seo> = {
     description:
       'Tata cara wudhu, tayamum, mandi wajib, sholat fardhu, sholat jenazah, dan sholat sunnah lengkap dengan bacaan Arab, latin, dan artinya.',
   },
+  '/ramadhan': {
+    title: 'Jadwal Imsakiyah dan Pelacak Ramadhan',
+    description:
+      "Jadwal imsakiyah sebulan, catatan puasa dan tarawih, serta perencana khatam Al-Qur'an selama Ramadhan.",
+  },
   '/asmaul-husna': {
     title: 'Asmaul Husna 99 Nama Allah',
     description:
