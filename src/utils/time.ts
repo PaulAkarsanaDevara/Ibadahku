@@ -18,11 +18,11 @@ export const KOLOM_JADWAL: { key: WaktuSholat | 'terbit'; label: string }[] = [
 
 const WAKTU_HITUNG = WAKTU_TAMPIL.filter((w) => w.key !== 'imsak');
 
-const keMenit = (hhmm: string) => {
+export const keMenit = (hhmm: string) => {
   const [h, m] = hhmm.split(':').map(Number);
   return h * 60 + m;
 };
-const keJam = (menit: number) =>
+export const keJam = (menit: number) =>
   `${String(Math.floor(menit / 60)).padStart(2, '0')}:${String(menit % 60).padStart(2, '0')}`;
 
 export interface WaktuTerlarang {
@@ -53,6 +53,18 @@ export function hitungWaktuTerlarang(hari: JadwalHari): WaktuTerlarang[] {
       selesai: hari.maghrib,
     },
   ];
+}
+
+// Awal sepertiga malam terakhir (menit dalam sehari), dihitung dari Maghrib sampai Subuh.
+export function menitSepertigaMalam(maghrib: string, subuh: string) {
+  const m = keMenit(maghrib);
+  const panjang = keMenit(subuh) + 1440 - m;
+  return (m + Math.round((panjang * 2) / 3)) % 1440;
+}
+
+export function hitungSepertigaMalam(hari: JadwalHari, besok?: JadwalHari) {
+  const subuh = (besok ?? hari).subuh;
+  return { mulai: keJam(menitSepertigaMalam(hari.maghrib, subuh)), selesai: subuh };
 }
 
 export const kunciHari = (d: Date) => format(d, 'yyyy-MM-dd');

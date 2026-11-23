@@ -2,6 +2,13 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+
+### Ditambahkan
+- Waktu sepertiga malam terakhir di halaman Jadwal Sholat.
+- Tiga pengingat sunnah baru di Setelan: sholat Dhuha, tahajud (saat sepertiga malam terakhir dimulai), dan puasa sunnah tahunan (6 hari Syawal, Arafah, Tasu'a, dan Asyura, diingatkan malam sebelumnya).
+- Hari Tasu'a (9 Muharram) pada kalender Hijriah.
+
 ## [0.9.0] - 2026-11-23
 
 ### Ditambahkan

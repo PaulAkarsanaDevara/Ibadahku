@@ -13,6 +13,7 @@ import { formatHijriah, keHijriah } from '@/utils/hijri';
 import { KOLOM_JADWAL, kunciBulan, kunciHari } from '@/utils/time';
 import CountdownCard from './CountdownCard';
 import MonthlyTable from './MonthlyTable';
+import SepertigaMalam from './SepertigaMalam';
 import WaktuTerlarang from './WaktuTerlarang';
 import { useGetJadwalBulanQuery } from './prayerApi';
 import { useJadwal } from './useJadwal';
@@ -20,7 +21,7 @@ import { useJadwal } from './useJadwal';
 export default function PrayerPage() {
   const dispatch = useAppDispatch();
   const [pilihLokasi, setPilihLokasi] = useState(false);
-  const { now, lokasiId, lokasiNama, data, hariIni, berikutnya, error, isLoading, refetch } =
+  const { now, lokasiId, lokasiNama, data, hariIni, besok, berikutnya, error, isLoading, refetch } =
     useJadwal();
   const [geser, setGeser] = useState(0);
 
@@ -83,6 +84,8 @@ export default function PrayerPage() {
               })}
             </ul>
           )}
+
+          {hariIni && <SepertigaMalam hari={hariIni} besok={besok} />}
 
           {hariIni && <WaktuTerlarang hari={hariIni} now={now} />}
 

@@ -22,5 +22,5 @@ export function useJadwal() {
   const besok = ambilHari(bulanBesok === bulanIni ? data : dataBesok, besokDate);
   const berikutnya = cariWaktuBerikutnya(hariIni, besok, now);
 
-  return { now, lokasiId, lokasiNama, data, hariIni, berikutnya, error, isLoading, refetch };
+  return { now, lokasiId, lokasiNama, data, hariIni, besok, berikutnya, error, isLoading, refetch };
 }

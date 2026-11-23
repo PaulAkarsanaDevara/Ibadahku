@@ -36,6 +36,7 @@ export const formatHijriah = ({ hari, bulan, tahun }: TanggalHijriah) =>
 
 const HARI_BESAR: Record<string, string> = {
   '1-1': 'Tahun Baru Hijriah',
+  '9-1': "Hari Tasu'a",
   '10-1': 'Hari Asyura',
   '12-3': 'Maulid Nabi',
   '27-7': "Isra Mi'raj",
@@ -69,6 +70,37 @@ export function jenisHari(tanggal: Date, h: TanggalHijriah = keHijriah(tanggal))
     bidh: !dilarang && [13, 14, 15].includes(h.hari),
     senKam: dilarang ? null : dow === 1 ? 'Senin' : dow === 4 ? 'Kamis' : null,
   };
+}
+
+export interface KabarPuasa {
+  judul: string;
+  body: string;
+}
+
+// Puasa sunnah tahunan yang diingatkan malam sebelumnya; `besok` adalah tanggal Hijriah esok hari.
+export function puasaTahunanBesok({ hari, bulan }: TanggalHijriah): KabarPuasa | null {
+  if (bulan === 10 && hari === 2) {
+    return {
+      judul: 'Puasa 6 hari Syawal',
+      body: 'Puasa enam hari di bulan Syawal bisa dimulai besok. Niatkan dan siapkan sahur.',
+    };
+  }
+  if (bulan === 10 && hari === 21) {
+    return {
+      judul: 'Puasa 6 hari Syawal',
+      body: 'Masih ada waktu untuk puasa enam hari Syawal sebelum bulan berakhir.',
+    };
+  }
+  if (bulan === 12 && hari === 9) {
+    return { judul: 'Besok puasa Arafah', body: 'Niatkan puasa dan siapkan sahur.' };
+  }
+  if (bulan === 1 && hari === 9) {
+    return { judul: "Besok puasa Tasu'a (9 Muharram)", body: 'Niatkan puasa dan siapkan sahur.' };
+  }
+  if (bulan === 1 && hari === 10) {
+    return { judul: 'Besok puasa Asyura (10 Muharram)', body: 'Niatkan puasa dan siapkan sahur.' };
+  }
+  return null;
 }
 
 export function infoHari(tanggal: Date, h: TanggalHijriah = keHijriah(tanggal)): string[] {

@@ -12,6 +12,7 @@ import {
 import { lebihBaru, versiTerbaru } from '../_lib/versi.js';
 import {
   hariJumat,
+  mulaiSepertigaMalam,
   MENIT_PENGINGAT_JUMAT,
   MENIT_PENGINGAT_MALAM,
   MENIT_SETELAH_SHOLAT,
@@ -112,6 +113,21 @@ export async function GET(request: Request) {
       }
     }
 
+    if (sunnah.has('puasaTahunan') && dalamJendela(menit, MENIT_PENGINGAT_MALAM)) {
+      const tahunan = puasaBesok(tanggal).tahunan;
+      if (tahunan) {
+        antrean.push({
+          id,
+          rec,
+          dedup: `${tanggal}:sunnah-tahunan`,
+          judul: tahunan.judul,
+          body: tahunan.body,
+          tag: `puasaTahunan-${tanggal}`,
+          url: '/kalender',
+        });
+      }
+    }
+
     if (sunnah.has('jumat') && hariJumat(tanggal) && dalamJendela(menit, MENIT_PENGINGAT_JUMAT)) {
       antrean.push({
         id,
@@ -125,6 +141,34 @@ export async function GET(request: Request) {
     }
 
     if (hari) {
+      if (sunnah.has('dhuha') && hari.dhuha && dalamJendela(menit, menitDari(hari.dhuha))) {
+        antrean.push({
+          id,
+          rec,
+          dedup: `${tanggal}:sunnah-dhuha`,
+          judul: 'Waktu Dhuha',
+          body: 'Waktunya sholat Dhuha, dua rakaat atau lebih.',
+          tag: `dhuha-${tanggal}`,
+          url: '/sholat',
+        });
+      }
+      if (
+        sunnah.has('tahajud') &&
+        hari.maghrib &&
+        hari.subuh &&
+        dalamJendela(menit, mulaiSepertigaMalam(hari.maghrib, hari.subuh))
+      ) {
+        antrean.push({
+          id,
+          rec,
+          dedup: `${tanggal}:sunnah-tahajud`,
+          judul: 'Sepertiga malam terakhir',
+          body: 'Waktu yang dianjurkan untuk tahajud, doa, dan istighfar.',
+          tag: `tahajud-${tanggal}`,
+          url: '/sholat',
+        });
+      }
+
       const dzikir = [
         { jenis: 'dzikirPagi', jam: hari.subuh, nama: 'pagi' },
         { jenis: 'dzikirPetang', jam: hari.ashar, nama: 'petang' },

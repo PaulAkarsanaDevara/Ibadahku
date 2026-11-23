@@ -1,7 +1,7 @@
 import { getDb } from '@/db/idb';
 import type { JadwalHari, WaktuSholat } from '@/types';
-import { jenisHari } from '@/utils/hijri';
-import { keTanggal, WAKTU_TAMPIL } from '@/utils/time';
+import { jenisHari, keHijriah, puasaTahunanBesok } from '@/utils/hijri';
+import { keJam, keTanggal, menitSepertigaMalam, WAKTU_TAMPIL } from '@/utils/time';
 import { addDays, addMinutes } from 'date-fns';
 import { POLA_GETAR } from './getar';
 import {
@@ -109,6 +109,30 @@ export function hitungItemSunnah(
       });
     }
 
+    if (jadwal && aktif.dhuha && jadwal.dhuha) {
+      tambah({
+        key: 'dhuha',
+        label: 'Sholat Dhuha',
+        judul: 'Waktu Dhuha',
+        at: keTanggal(dasar, jadwal.dhuha).getTime(),
+        body: 'Waktunya sholat Dhuha, dua rakaat atau lebih.',
+        tag: `dhuha-${dasar.toDateString()}`,
+        url: '/sholat',
+      });
+    }
+    if (jadwal && aktif.tahajud) {
+      const mulai = keJam(menitSepertigaMalam(jadwal.maghrib, jadwal.subuh));
+      tambah({
+        key: 'tahajud',
+        label: 'Tahajud',
+        judul: 'Sepertiga malam terakhir',
+        at: keTanggal(dasar, mulai).getTime(),
+        body: 'Waktu yang dianjurkan untuk tahajud, doa, dan istighfar.',
+        tag: `tahajud-${dasar.toDateString()}`,
+        url: '/sholat',
+      });
+    }
+
     if (aktif.jumat && dasar.getDay() === 5) {
       const pagi = new Date(dasar);
       pagi.setHours(0, MENIT_PENGINGAT_JUMAT, 0, 0);
@@ -123,7 +147,7 @@ export function hitungItemSunnah(
       });
     }
 
-    if (aktif.senKam || aktif.bidh) {
+    if (aktif.senKam || aktif.bidh || aktif.puasaTahunan) {
       const malam = new Date(dasar);
       malam.setHours(0, MENIT_PENGINGAT_MALAM, 0, 0);
       const besokSiang = addDays(dasar, 1);
@@ -141,6 +165,18 @@ export function hitungItemSunnah(
           at: malam.getTime(),
           body: 'Niatkan puasa dan siapkan sahur.',
           tag: `puasa-${malam.toDateString()}`,
+          url: '/kalender',
+        });
+      }
+      const tahunan = aktif.puasaTahunan ? puasaTahunanBesok(keHijriah(besokSiang)) : null;
+      if (tahunan) {
+        tambah({
+          key: 'puasaTahunan',
+          label: 'Puasa sunnah',
+          judul: tahunan.judul,
+          at: malam.getTime(),
+          body: tahunan.body,
+          tag: `puasaTahunan-${malam.toDateString()}`,
           url: '/kalender',
         });
       }

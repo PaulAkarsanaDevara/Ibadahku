@@ -1,5 +1,14 @@
 // Selain pengingat sunnah, tipe ini juga memuat 'versiBaru' (kabar versi baru lewat push).
-export type JenisSunnah = 'senKam' | 'bidh' | 'jumat' | 'dzikirPagi' | 'dzikirPetang' | 'versiBaru';
+export type JenisSunnah =
+  | 'senKam'
+  | 'bidh'
+  | 'jumat'
+  | 'dzikirPagi'
+  | 'dzikirPetang'
+  | 'dhuha'
+  | 'tahajud'
+  | 'puasaTahunan'
+  | 'versiBaru';
 export type SunnahAktif = Record<JenisSunnah, boolean>;
 
 export const DAFTAR_SUNNAH: { key: JenisSunnah; label: string; ket: string }[] = [
@@ -16,6 +25,17 @@ export const DAFTAR_SUNNAH: { key: JenisSunnah; label: string; ket: string }[] =
   },
   { key: 'dzikirPagi', label: 'Dzikir pagi', ket: '20 menit setelah waktu Subuh' },
   { key: 'dzikirPetang', label: 'Dzikir petang', ket: '20 menit setelah waktu Ashar' },
+  { key: 'dhuha', label: 'Sholat Dhuha', ket: 'Diingatkan saat waktu Dhuha masuk' },
+  {
+    key: 'tahajud',
+    label: 'Tahajud',
+    ket: 'Diingatkan saat sepertiga malam terakhir dimulai, biasanya lewat tengah malam',
+  },
+  {
+    key: 'puasaTahunan',
+    label: 'Puasa sunnah tahunan',
+    ket: "Enam hari Syawal, Arafah, Tasu'a, dan Asyura, diingatkan pukul 20.00 malam sebelumnya",
+  },
 ];
 
 export const sunnahAwal: SunnahAktif = {
@@ -24,6 +44,9 @@ export const sunnahAwal: SunnahAktif = {
   jumat: false,
   dzikirPagi: false,
   dzikirPetang: false,
+  dhuha: false,
+  tahajud: false,
+  puasaTahunan: false,
   versiBaru: false,
 };
 
