@@ -1,7 +1,7 @@
 import SubNav from '@/components/SubNav';
 import { tabDoa } from '@/components/navItems';
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Circle } from 'lucide-react';
+import { CheckCircle2, Circle, Play } from 'lucide-react';
 import { useAppSelector } from '@/app/hooks';
 import EmptyState from '@/components/EmptyState';
 import Loader from '@/components/Loader';
@@ -9,9 +9,11 @@ import ReaderSettings from '@/features/quran/ReaderSettings';
 import type { ItemDzikir, PaketDzikir } from '@/types';
 import { muatDzikir } from './dzikirData';
 import { DZIKIR_SETELAH_SHOLAT } from './dzikirSholatData';
+import { DZIKIR_SEBELUM_TIDUR } from './dzikirTidurData';
+import DzikirTerpandu from './DzikirTerpandu';
 import { useProgres } from './useProgres';
 
-type Waktu = 'pagi' | 'petang' | 'sholat';
+type Waktu = 'pagi' | 'petang' | 'sholat' | 'tidur';
 type Versi = 'sugro' | 'kubro';
 
 const KUNCI_VERSI = 'dzikirVersi';
@@ -89,11 +91,13 @@ export default function DzikirPage() {
   const { fontSizeArab, showLatin, showTerjemah } = useAppSelector((s) => s.setting);
 
   const sholat = waktu === 'sholat';
-  const paketId = sholat ? 'sholat' : `${versi}-${waktu}`;
+  const statis = sholat || waktu === 'tidur';
+  const [terpandu, setTerpandu] = useState(false);
+  const paketId = statis ? waktu : `${versi}-${waktu}`;
   const { selesai, toggle, reset } = useProgres(paketId);
 
   useEffect(() => {
-    if (sholat) return;
+    if (statis) return;
     let batal = false;
     muatDzikir(paketId)
       .then((paket) => {
@@ -105,10 +109,10 @@ export default function DzikirPage() {
     return () => {
       batal = true;
     };
-  }, [paketId, percobaan, sholat]);
+  }, [paketId, percobaan, statis]);
 
-  const paket: PaketDzikir | null = sholat
-    ? { id: 'sholat', item: DZIKIR_SETELAH_SHOLAT }
+  const paket: PaketDzikir | null = statis
+    ? { id: waktu, item: sholat ? DZIKIR_SETELAH_SHOLAT : DZIKIR_SEBELUM_TIDUR }
     : muat?.id === paketId
       ? muat.paket
       : null;
@@ -122,12 +126,18 @@ export default function DzikirPage() {
     <section>
       <SubNav tabs={tabDoa} />
       <h1 className="font-display text-2xl sm:text-3xl">
-        {sholat ? 'Dzikir Setelah Sholat' : 'Dzikir Pagi dan Petang'}
+        {sholat
+          ? 'Dzikir Setelah Sholat'
+          : waktu === 'tidur'
+            ? 'Dzikir Sebelum Tidur'
+            : 'Dzikir Pagi dan Petang'}
       </h1>
       <p className="mt-1 text-sm text-stone-500">
         {sholat
           ? 'Bacaan yang dianjurkan setelah salam dari sholat fardhu. Tekan Atur ulang setiap selesai sholat.'
-          : "Al-Ma'tsurat karya Imam Hasan Al-Banna. Sugro adalah versi ringkas, Kubro versi lengkap."}
+          : waktu === 'tidur'
+            ? 'Bacaan yang dianjurkan sebelum tidur: Ayat Kursi, tiga surah pendek, tasbih, dan doa tidur.'
+            : "Al-Ma'tsurat karya Imam Hasan Al-Banna. Sugro adalah versi ringkas, Kubro versi lengkap."}
       </p>
 
       <div className="mt-5 flex flex-wrap gap-3">
@@ -139,9 +149,10 @@ export default function DzikirPage() {
             { value: 'pagi', label: 'Pagi' },
             { value: 'petang', label: 'Petang' },
             { value: 'sholat', label: 'Setelah sholat' },
+            { value: 'tidur', label: 'Sebelum tidur' },
           ]}
         />
-        {!sholat && (
+        {!statis && (
           <Pilihan
             label="Versi"
             nilai={versi}
@@ -170,6 +181,13 @@ export default function DzikirPage() {
 
       {paket && (
         <>
+          <button
+            onClick={() => setTerpandu(true)}
+            className="mt-3 inline-flex min-h-[48px] items-center gap-2 rounded-full bg-brand-600 px-6 text-sm text-white active:opacity-90"
+          >
+            <Play size={16} strokeWidth={2} /> Mulai terpandu
+          </button>
+
           <div className="mt-2">
             <div className="flex items-center justify-between text-sm text-stone-500">
               <span>
@@ -272,10 +290,26 @@ export default function DzikirPage() {
           </ol>
 
           <p className="mt-6 text-xs leading-relaxed text-stone-500">
-            {sholat
+            {statis
               ? "Disusun dari hadis yang masyhur; teks Al-Qur'an dari equran.id. Tinjauan oleh ahli ilmu disarankan, dan rujuklah ulama yang Anda ikuti untuk rincian jumlah dan waktu membacanya."
               : 'Data: trianbasofi/almatsurat-json (lisensi MIT). Rincian ada di THIRD_PARTY.md pada repositori.'}
           </p>
+          {terpandu && (
+            <DzikirTerpandu
+              judul={
+                sholat
+                  ? 'Dzikir setelah sholat'
+                  : waktu === 'tidur'
+                    ? 'Dzikir sebelum tidur'
+                    : `Dzikir ${waktu}`
+              }
+              item={paket.item}
+              onSelesaiItem={(idx) => {
+                if (!selesai.has(idx)) toggle(idx);
+              }}
+              onTutup={() => setTerpandu(false)}
+            />
+          )}
         </>
       )}
     </section>
