@@ -1,0 +1,48 @@
+# Changelog
+
+Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
+
+## [Belum dirilis]
+
+### Ditambahkan
+- Onboarding sambutan: pilih kota dan aktifkan pengingat sholat.
+- Notifikasi pengingat sholat dengan Web Push (Vercel Functions dan Upstash Redis), sehingga pengingat tetap sampai saat aplikasi tertutup.
+- Pilihan pengingat beberapa menit sebelum sholat dan pilihan suara adzan.
+- Tanggal Hijriah dan keterangan hari besar di beranda dan jadwal sholat.
+- Halaman lanjut membaca dan shortcut ikon aplikasi.
+- SEO: meta tag, Open Graph, JSON-LD, sitemap, robots, dan judul per halaman.
+- GitHub workflow CI untuk lint, typecheck, dan build.
+- Konfigurasi Docker dengan nginx dan docker compose.
+
+### Diubah
+- Tema gelap memakai abu netral yang lebih lembut, tidak lagi bernuansa hijau.
+- Pilihan kategori doa dan qari memakai react-select.
+- Top bar mobile menampilkan tombol ganti tema sebagai pengganti ikon bookmark dan setelan.
+
+### Diperbaiki
+- Error 404 saat mencari kota dari lokasi saya.
+- Pencocokan kota dari lokasi saya, termasuk kandidat nama wilayah, field `regency`, dan prefiks "Kab" tanpa titik.
+- Ikon PWA dan gambar OG yang kosong, kini berupa lambang bulan sabit dan bintang.
+
+## [0.1.0] - 2026-11-20
+
+Rilis awal.
+
+### Ditambahkan
+- Kerangka proyek: Vite, React, routing, layout responsif, dan mode gelap.
+- Jadwal sholat: hitung mundur, tabel bulanan, pilihan lokasi (GPS atau manual), dan cache offline.
+- Al-Qur'an: seeding ke IndexedDB, daftar surah, reader dengan last read, audio murottal, tafsir per ayat, bookmark, dan pencarian ayat.
+- Arah kiblat dengan kompas.
+- Hadis: sembilan kitab yang diunduh per kitab, daftar, pencarian, detail, bookmark, dan hadis harian.
+- Doa harian (Hisnul Muslim): daftar, pencarian, detail, dan bookmark.
+- Dzikir pagi dan petang (Al-Ma'tsurat) dengan checklist harian.
+- Tasbih digital dengan preset dzikir dan target.
+- Dashboard beranda: sholat berikutnya dan lanjut membaca.
+- Tombol bagikan teks dan catatan pada bookmark.
+- Pilihan lokasi dan qari di halaman Setelan.
+- PWA: ikon PNG, manifest lengkap, install prompt, dan notifikasi pengingat dengan service worker kustom.
+- Konfigurasi deploy Vercel, README, dan lisensi MIT.
+
+### Diubah
+- Menu dirapikan: Kiblat digabung ke Sholat, Dzikir dan Tasbih digabung ke Doa dengan tab.
+- Code splitting per halaman dengan Loadable Components.

@@ -1,5 +1,6 @@
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import type { Tema } from '@/types';
+import ChangelogSetting from './ChangelogSetting';
 import LokasiSetting from './LokasiSetting';
 import NotifSettings from './NotifSettings';
 import QariSetting from './QariSetting';
@@ -38,6 +39,7 @@ export default function SettingPage() {
       <LokasiSetting />
       <QariSetting />
       <NotifSettings />
+      <ChangelogSetting />
     </section>
   );
 }
