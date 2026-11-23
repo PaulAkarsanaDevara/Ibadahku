@@ -2,7 +2,7 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
-## [Belum dirilis]
+## [0.16.0] - 2026-11-23
 
 ### Ditambahkan
 - Mode Tajwid di halaman baca Qur'an: hukum bacaan (ghunnah, idgham, ikhfa, iqlab, mad, qalqalah, dan lainnya) ditandai warna, lengkap dengan keterangan tiap warna. Memakai teks Utsmani Tanzil dan penandaan quran-tajweed (CC BY 4.0).
