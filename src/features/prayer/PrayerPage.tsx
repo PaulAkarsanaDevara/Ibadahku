@@ -1,8 +1,8 @@
 import SubNav from '@/components/SubNav';
 import { tabSholat } from '@/components/navItems';
 import { useState } from 'react';
-import { MapPin } from 'lucide-react';
-import { format } from 'date-fns';
+import { ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
+import { addMonths, format, startOfMonth } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { useAppDispatch } from '@/app/hooks';
 import EmptyState from '@/components/EmptyState';
@@ -10,15 +10,28 @@ import Loader from '@/components/Loader';
 import LocationPicker from '@/features/setting/LocationPicker';
 import { setLokasi } from '@/features/setting/settingSlice';
 import { formatHijriah, keHijriah } from '@/utils/hijri';
-import { kunciHari, WAKTU_TAMPIL } from '@/utils/time';
+import { KOLOM_JADWAL, kunciBulan, kunciHari } from '@/utils/time';
 import CountdownCard from './CountdownCard';
 import MonthlyTable from './MonthlyTable';
+import { useGetJadwalBulanQuery } from './prayerApi';
 import { useJadwal } from './useJadwal';
 
 export default function PrayerPage() {
   const dispatch = useAppDispatch();
   const [pilihLokasi, setPilihLokasi] = useState(false);
-  const { now, lokasiNama, data, hariIni, berikutnya, error, isLoading, refetch } = useJadwal();
+  const { now, lokasiId, lokasiNama, data, hariIni, berikutnya, error, isLoading, refetch } =
+    useJadwal();
+  const [geser, setGeser] = useState(0);
+
+  const bulanLihat = addMonths(startOfMonth(now), geser);
+  const bulanIni = geser === 0;
+  const {
+    data: dataBulanLain,
+    error: errorLihat,
+    refetch: refetchLihat,
+  } = useGetJadwalBulanQuery({ lokasiId, bulan: kunciBulan(bulanLihat) }, { skip: bulanIni });
+  const dataLihat = bulanIni ? data : dataBulanLain;
+  const geserBulan = (n: number) => setGeser((g) => g + n);
 
   return (
     <section>
@@ -53,7 +66,7 @@ export default function PrayerPage() {
 
           {hariIni && (
             <ul className="divide-y divide-stone-300/70 border-y border-stone-300/70 dark:divide-neutral-800 dark:border-neutral-800">
-              {WAKTU_TAMPIL.map((w) => {
+              {KOLOM_JADWAL.map((w) => {
                 const aktif = berikutnya?.key === w.key && !berikutnya.besok;
                 return (
                   <li
@@ -71,10 +84,46 @@ export default function PrayerPage() {
           )}
 
           <div>
-            <h2 className="mb-2 font-display text-lg">
-              {format(now, 'MMMM yyyy', { locale: id })}
-            </h2>
-            <MonthlyTable data={data} hariIni={kunciHari(now)} />
+            <div className="mb-2 flex items-center justify-between">
+              <button
+                onClick={() => geserBulan(-1)}
+                aria-label="Bulan sebelumnya"
+                className="-ml-2 flex h-11 w-11 items-center justify-center text-stone-500"
+              >
+                <ChevronLeft size={20} />
+              </button>
+              <div className="text-center">
+                <h2 className="font-display text-lg">
+                  {format(bulanLihat, 'MMMM yyyy', { locale: id })}
+                </h2>
+                {!bulanIni && (
+                  <button
+                    onClick={() => setGeser(0)}
+                    className="text-xs text-brand-700 dark:text-brand-300"
+                  >
+                    Kembali ke bulan ini
+                  </button>
+                )}
+              </div>
+              <button
+                onClick={() => geserBulan(1)}
+                aria-label="Bulan berikutnya"
+                className="-mr-2 flex h-11 w-11 items-center justify-center text-stone-500"
+              >
+                <ChevronRight size={20} />
+              </button>
+            </div>
+            {dataLihat ? (
+              <MonthlyTable data={dataLihat} hariIni={kunciHari(now)} />
+            ) : errorLihat ? (
+              <EmptyState
+                title="Jadwal bulan ini belum tersedia"
+                description="Periksa koneksi internet Anda."
+                onRetry={refetchLihat}
+              />
+            ) : (
+              <Loader />
+            )}
           </div>
         </div>
       )}
