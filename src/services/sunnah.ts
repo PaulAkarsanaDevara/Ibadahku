@@ -1,4 +1,5 @@
-export type JenisSunnah = 'senKam' | 'bidh' | 'jumat' | 'dzikirPagi' | 'dzikirPetang';
+// Selain pengingat sunnah, tipe ini juga memuat 'versiBaru' (kabar versi baru lewat push).
+export type JenisSunnah = 'senKam' | 'bidh' | 'jumat' | 'dzikirPagi' | 'dzikirPetang' | 'versiBaru';
 export type SunnahAktif = Record<JenisSunnah, boolean>;
 
 export const DAFTAR_SUNNAH: { key: JenisSunnah; label: string; ket: string }[] = [
@@ -23,6 +24,7 @@ export const sunnahAwal: SunnahAktif = {
   jumat: false,
   dzikirPagi: false,
   dzikirPetang: false,
+  versiBaru: false,
 };
 
 export const adaSunnahAktif = (s: SunnahAktif) => Object.values(s).some(Boolean);

@@ -1,4 +1,11 @@
-export const JENIS_SUNNAH = ['senKam', 'bidh', 'jumat', 'dzikirPagi', 'dzikirPetang'] as const;
+export const JENIS_SUNNAH = [
+  'senKam',
+  'bidh',
+  'jumat',
+  'dzikirPagi',
+  'dzikirPetang',
+  'versiBaru',
+] as const;
 export type JenisSunnah = (typeof JENIS_SUNNAH)[number];
 
 export const MENIT_PENGINGAT_MALAM = 20 * 60;

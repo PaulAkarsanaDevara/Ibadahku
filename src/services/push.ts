@@ -84,6 +84,7 @@ export async function sinkronPush(
       tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
       waktu,
       menitSebelum,
+      versiApp: __APP_VERSION__,
       sunnah: sunnah ? (Object.keys(sunnah) as (keyof SunnahAktif)[]).filter((k) => sunnah[k]) : [],
     });
     setStatus(res.ok);

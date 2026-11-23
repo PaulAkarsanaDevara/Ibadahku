@@ -153,6 +153,25 @@ export default function NotifSettings() {
         </>
       )}
 
+      {izin !== 'tidak-didukung' && (
+        <>
+          <h2 className="mb-1 mt-8 text-sm text-stone-500">Info aplikasi</h2>
+          <div className="flex min-h-[56px] items-center justify-between gap-3 border-y border-stone-300/70 py-1 dark:border-neutral-800">
+            <span className="min-w-0">
+              <span className="block text-[15px]">Kabar versi baru</span>
+              <span className="block text-xs text-stone-500">
+                Notifikasi saat ada versi baru Ibadahku. Hanya lewat notifikasi push.
+              </span>
+            </span>
+            <Switch
+              aktif={sunnahAktif.versiBaru}
+              label="Kabar versi baru"
+              onChange={(v) => ubahSunnah('versiBaru', v)}
+            />
+          </div>
+        </>
+      )}
+
       <h2 className="mb-1 mt-8 text-sm text-stone-500">Suara adzan</h2>
       <div className="flex min-h-[52px] items-center justify-between border-y border-stone-300/70 dark:border-neutral-800">
         <span className="pr-3">

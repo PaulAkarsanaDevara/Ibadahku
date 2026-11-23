@@ -65,17 +65,37 @@ Sitemap: ${url('/sitemap.xml')}
   };
 }
 
+function versiPlugin(versi: string): Plugin {
+  return {
+    name: 'ibadahku-versi',
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: JSON.stringify({ version: versi }),
+      });
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
   const situs = (
     env.VITE_SITE_URL || (vercel ? `https://${vercel}` : 'https://ibadahku.vercel.app')
   ).replace(/\/$/, '');
+  const versiApp = (
+    JSON.parse(readFileSync(path.resolve(__dirname, 'package.json'), 'utf8')) as { version: string }
+  ).version;
   return {
     resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
-    define: { 'import.meta.env.VITE_SITE_URL': JSON.stringify(situs) },
+    define: {
+      'import.meta.env.VITE_SITE_URL': JSON.stringify(situs),
+      __APP_VERSION__: JSON.stringify(versiApp),
+    },
     plugins: [
       seoPlugin(situs),
+      versiPlugin(versiApp),
       react(),
       VitePWA({
         strategies: 'injectManifest',

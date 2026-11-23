@@ -9,6 +9,7 @@ import {
   waktuLokal,
   type Langganan,
 } from '../_lib/umum.js';
+import { lebihBaru, versiTerbaru } from '../_lib/versi.js';
 import {
   hariJumat,
   MENIT_PENGINGAT_JUMAT,
@@ -19,6 +20,7 @@ import {
 
 const TOLERANSI_MENIT = 2;
 const TTL_DEDUP_DETIK = 26 * 3600;
+const TTL_DEDUP_INFO_DETIK = 60 * 24 * 3600;
 const PAKET = 50;
 
 interface Kiriman {
@@ -29,6 +31,7 @@ interface Kiriman {
   body: string;
   tag: string;
   url: string;
+  info?: boolean;
 }
 
 const dalamJendela = (menit: number, target: number) => {
@@ -142,22 +145,44 @@ export async function GET(request: Request) {
     }
   }
 
+  const penerimaVersi = Object.entries(semua).filter(
+    ([, rec]) => rec.versiApp && rec.sunnah?.includes('versiBaru'),
+  );
+  if (penerimaVersi.length > 0) {
+    const versiServer = await versiTerbaru(request.url);
+    if (versiServer) {
+      for (const [id, rec] of penerimaVersi) {
+        if (!lebihBaru(versiServer, rec.versiApp!)) continue;
+        antrean.push({
+          id,
+          rec,
+          dedup: `versi:${versiServer}`,
+          judul: 'Versi baru tersedia',
+          body: `Ibadahku ${versiServer} sudah dirilis. Buka aplikasi lalu ketuk Muat ulang.`,
+          tag: 'versi-baru',
+          url: '/',
+          info: true,
+        });
+      }
+    }
+  }
+
   let terkirim = 0;
   let dihapus = 0;
 
   for (let i = 0; i < antrean.length; i += PAKET) {
     await Promise.all(
-      antrean.slice(i, i + PAKET).map(async ({ id, rec, dedup, judul, body, tag, url }) => {
+      antrean.slice(i, i + PAKET).map(async ({ id, rec, dedup, judul, body, tag, url, info }) => {
         const baru = await db.set(`push:terkirim:${id}:${dedup}`, 1, {
           nx: true,
-          ex: TTL_DEDUP_DETIK,
+          ex: info ? TTL_DEDUP_INFO_DETIK : TTL_DEDUP_DETIK,
         });
         if (!baru) return;
         try {
           await webpush.sendNotification(
             { endpoint: rec.endpoint, keys: rec.keys },
             JSON.stringify({ title: judul, body, tag, url }),
-            { TTL: 300, urgency: 'high' },
+            info ? { TTL: 24 * 3600, urgency: 'normal' } : { TTL: 300, urgency: 'high' },
           );
           terkirim++;
         } catch (e) {

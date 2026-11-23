@@ -26,6 +26,7 @@ export interface Langganan {
   waktu: Waktu[];
   menitSebelum?: number;
   sunnah?: JenisSunnah[];
+  versiApp?: string;
   updatedAt: number;
 }
 

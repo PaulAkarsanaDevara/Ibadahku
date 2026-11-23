@@ -7,6 +7,7 @@ Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a 
 ### Ditambahkan
 - Dzikir setelah sholat: istighfar, tasbih, tahmid, takbir 33 kali, tahlil, Ayat Kursi, dan tiga surah pendek, dengan sumber hadis dan checklist. Ada di halaman Dzikir sebagai pilihan "Setelah sholat".
 - Timer tidur 15, 30, 45, atau 60 menit pada pemutar murottal.
+- Kabar versi baru lewat notifikasi push (opsional, di Setelan bagian Info aplikasi). Notifikasi dikirim sekali per versi, hanya ke pengguna yang aktif dan belum memakai versi terbaru.
 
 ## [0.8.1] - 2026-11-23
 
