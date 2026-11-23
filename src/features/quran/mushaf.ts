@@ -653,3 +653,13 @@ export const juzDimulai = (surah: number, ayat: number) => petaJuz.get(kunci(sur
 
 /** Nomor halaman bila ayat ini adalah ayat pertama sebuah halaman. */
 export const halamanDimulai = (surah: number, ayat: number) => petaHalaman.get(kunci(surah, ayat));
+
+/** Nomor juz (1 sampai 30) yang memuat ayat ini. */
+export function juzDari(surah: number, ayat: number) {
+  const k = kunci(surah, ayat);
+  let hasil = 1;
+  AWAL_JUZ.forEach(([s, a], i) => {
+    if (kunci(s, a) <= k) hasil = i + 1;
+  });
+  return hasil;
+}

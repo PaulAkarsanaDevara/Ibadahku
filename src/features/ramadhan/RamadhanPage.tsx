@@ -1,15 +1,18 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Minus, Plus } from 'lucide-react';
 import { differenceInCalendarDays, format, isSameDay } from 'date-fns';
 import { id as bahasaId } from 'date-fns/locale';
 import { useAppSelector } from '@/app/hooks';
+import { getLastRead } from '@/db/queries';
+import { juzDari } from '@/features/quran/mushaf';
 import EmptyState from '@/components/EmptyState';
 import Loader from '@/components/Loader';
 import SubNav from '@/components/SubNav';
 import { tabSholat } from '@/components/navItems';
 import { useGetJadwalBulanQuery } from '@/features/prayer/prayerApi';
 import { useNow } from '@/features/prayer/useNow';
+import type { LastRead } from '@/types';
 import { kunciBulan, kunciHari } from '@/utils/time';
 import { bacaCatatan, cariRamadhan, JUZ_TOTAL, simpanCatatan, type Catatan } from './ramadhan';
 
@@ -61,6 +64,10 @@ export default function RamadhanPage() {
   );
 
   const tahun = info?.tahun;
+  const [lastRead, setLastRead] = useState<LastRead | null>(null);
+  useEffect(() => {
+    getLastRead().then((l) => setLastRead(l ?? null));
+  }, []);
   const [disimpan, setDisimpan] = useState<{ tahun: number; c: Catatan } | null>(null);
   const catatan = disimpan && disimpan.tahun === tahun ? disimpan.c : bacaCatatan(tahun ?? 0);
 
@@ -258,6 +265,18 @@ export default function RamadhanPage() {
               ? `Sesuai target. Hari ini seharusnya sudah ${targetJuz} juz.`
               : `Tertinggal ${-selisih} juz dari target hari ini (${targetJuz} juz).`}
         </p>
+      )}
+      {lastRead && catatan.juz < totalJuz && (
+        <button
+          onClick={() => {
+            const selesai = juzDari(lastRead.surahId, lastRead.nomorAyat) - 1;
+            const ronde = Math.min(Math.floor(catatan.juz / JUZ_TOTAL), catatan.targetKhatam - 1);
+            ubah({ ...catatan, juz: ronde * JUZ_TOTAL + selesai });
+          }}
+          className="mt-3 min-h-[44px] rounded-md border border-stone-300 px-4 text-sm dark:border-neutral-700"
+        >
+          Samakan dengan bacaan terakhir (Juz {juzDari(lastRead.surahId, lastRead.nomorAyat)})
+        </button>
       )}
       <Link
         to="/quran"
