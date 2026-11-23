@@ -6,6 +6,7 @@ Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a 
 
 ### Ditambahkan
 - Pilihan waktu sholat yang diputar adzannya (Subuh, Dzuhur, Ashar, Maghrib, Isya) di Setelan.
+- Berkas suara adzan bawaan (CC BY-SA 4.0, atribusi di THIRD_PARTY.md), sehingga fitur suara adzan langsung bisa dipakai.
 
 ## [0.2.0] - 2026-11-23
 

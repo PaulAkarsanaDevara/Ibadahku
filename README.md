@@ -103,7 +103,7 @@ Aplikasi mengirim langganan beserta lokasi, zona waktu perangkat, dan waktu shol
 
 ## Suara adzan
 
-Fitur suara adzan memutar `public/audio/adzan.mp3` saat waktu sholat tiba dan aplikasi sedang terbuka. Berkas audio tidak disertakan di repo; taruh sendiri berkas yang lisensinya jelas. Opsional: `public/audio/adzan-subuh.mp3` untuk adzan Subuh (jika tidak ada, dipakai `adzan.mp3`). Berkas `.mp3` ikut di-precache sehingga bisa diputar offline.
+Fitur suara adzan memutar `public/audio/adzan.mp3` saat waktu sholat tiba dan aplikasi sedang terbuka. Berkas bawaan adalah rekaman berlisensi CC BY-SA 4.0 (lihat `THIRD_PARTY.md`); boleh diganti dengan berkas lain yang lisensinya jelas. Opsional: `public/audio/adzan-subuh.mp3` untuk adzan Subuh (jika tidak ada, dipakai `adzan.mp3`). Berkas `.mp3` ikut di-precache sehingga bisa diputar offline.
 
 ## Batasan
 
