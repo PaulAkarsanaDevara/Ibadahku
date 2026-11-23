@@ -31,9 +31,9 @@ export const mainNav: NavItem[] = [
   {
     to: '/sholat',
     label: 'Sholat',
-    desc: 'Jadwal, kiblat, kalender, dan masjid terdekat',
+    desc: 'Jadwal, kiblat, kalender, masjid, dan panduan ibadah',
     icon: Moon,
-    cocok: ['/sholat', '/kiblat', '/kalender', '/masjid'],
+    cocok: ['/sholat', '/kiblat', '/kalender', '/masjid', '/panduan'],
   },
   { to: '/quran', label: "Qur'an", desc: '114 surah, tafsir, audio', icon: BookOpen },
   { to: '/hadis', label: 'Hadis', desc: 'Sembilan kitab imam', icon: ScrollText },
@@ -64,6 +64,7 @@ export const tabSholat: TabItem[] = [
   { to: '/kiblat', label: 'Kiblat' },
   { to: '/kalender', label: 'Kalender' },
   { to: '/masjid', label: 'Masjid' },
+  { to: '/panduan', label: 'Panduan' },
 ];
 
 export const tabDoa: TabItem[] = [

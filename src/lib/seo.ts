@@ -77,6 +77,11 @@ export const seoHalaman: Record<string, Seo> = {
       'Temukan masjid dan musholla di sekitar lokasi Anda berdasarkan data OpenStreetMap, lengkap dengan jarak, arah, dan rute.',
     noindex: true,
   },
+  '/panduan': {
+    title: 'Panduan Wudhu dan Sholat',
+    description:
+      'Tata cara wudhu, tayamum, mandi wajib, sholat fardhu, sholat jenazah, dan sholat sunnah lengkap dengan bacaan Arab, latin, dan artinya.',
+  },
   '/asmaul-husna': {
     title: 'Asmaul Husna 99 Nama Allah',
     description:
