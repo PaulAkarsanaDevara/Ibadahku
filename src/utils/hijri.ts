@@ -46,14 +46,38 @@ const HARI_BESAR: Record<string, string> = {
   '10-12': 'Idul Adha',
 };
 
+export const namaBulanHijriah = (bulan: number) => NAMA_BULAN[bulan - 1];
+
+export interface JenisHari {
+  besar: string | null;
+  ramadhan: boolean;
+  bidh: boolean;
+  senKam: 'Senin' | 'Kamis' | null;
+}
+
+function hariDalamMinggu(tanggal: Date) {
+  return new Date(tanggal.toLocaleString('en-US', { timeZone: 'Asia/Jakarta' })).getDay();
+}
+
+export function jenisHari(tanggal: Date, h: TanggalHijriah = keHijriah(tanggal)): JenisHari {
+  const ramadhan = h.bulan === 9;
+  const dilarang = ramadhan || (h.bulan === 10 && h.hari === 1) || (h.bulan === 12 && h.hari >= 10);
+  const dow = hariDalamMinggu(tanggal);
+  return {
+    besar: HARI_BESAR[`${h.hari}-${h.bulan}`] ?? null,
+    ramadhan,
+    bidh: !dilarang && [13, 14, 15].includes(h.hari),
+    senKam: dilarang ? null : dow === 1 ? 'Senin' : dow === 4 ? 'Kamis' : null,
+  };
+}
+
 export function infoHari(tanggal: Date, h: TanggalHijriah = keHijriah(tanggal)): string[] {
+  const j = jenisHari(tanggal, h);
   const info: string[] = [];
-  const besar = HARI_BESAR[`${h.hari}-${h.bulan}`];
-  if (besar) info.push(besar);
-  if (h.bulan === 9 && h.hari > 1) info.push('Bulan Ramadhan');
-  if ([13, 14, 15].includes(h.hari) && h.bulan !== 12) info.push('Puasa Ayyamul Bidh');
-  const dow = new Date(tanggal.toLocaleString('en-US', { timeZone: 'Asia/Jakarta' })).getDay();
-  if (dow === 1 || dow === 4) info.push(`Sunnah puasa ${dow === 1 ? 'Senin' : 'Kamis'}`);
+  if (j.besar) info.push(j.besar);
+  if (j.ramadhan && h.hari > 1) info.push('Bulan Ramadhan');
+  if (j.bidh) info.push('Puasa Ayyamul Bidh');
+  if (j.senKam) info.push(`Sunnah puasa ${j.senKam}`);
   return info;
 }
 

@@ -66,6 +66,11 @@ export const seoHalaman: Record<string, Seo> = {
     title: 'Arah Kiblat',
     description: "Cari arah kiblat dari lokasi Anda dengan kompas digital menuju Ka'bah.",
   },
+  '/kalender': {
+    title: 'Kalender Hijriah',
+    description:
+      'Kalender Hijriah bulanan dengan hari besar Islam dan jadwal puasa sunnah Senin-Kamis serta Ayyamul Bidh.',
+  },
   '/quran': {
     title: "Al-Qur'an Digital 30 Juz",
     description:

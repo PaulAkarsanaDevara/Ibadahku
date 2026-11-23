@@ -4,7 +4,17 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-const HALAMAN = ['/', '/sholat', '/kiblat', '/quran', '/hadis', '/doa', '/dzikir', '/tasbih'];
+const HALAMAN = [
+  '/',
+  '/sholat',
+  '/kiblat',
+  '/kalender',
+  '/quran',
+  '/hadis',
+  '/doa',
+  '/dzikir',
+  '/tasbih',
+];
 
 function bacaJson<T>(file: string): T | null {
   const p = path.resolve(__dirname, 'public/data', file);
