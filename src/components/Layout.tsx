@@ -18,11 +18,14 @@ export default function Layout() {
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const apply = () =>
-      document.documentElement.classList.toggle(
-        'dark',
-        tema === 'dark' || tema === 'oled' || (tema === 'system' && mq.matches),
-      );
+    const apply = () => {
+      const gelap = tema === 'dark' || tema === 'oled' || (tema === 'system' && mq.matches);
+      document.documentElement.classList.toggle('dark', gelap);
+      // Warna bilah status dan bilah navigasi Android mengikuti tema
+      const warna =
+        tema === 'sepia' ? '#f1e5c9' : tema === 'oled' ? '#000000' : gelap ? '#121212' : '#f6f3ec';
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', warna);
+    };
     if (tema === 'sepia' || tema === 'oled') document.documentElement.dataset.tema = tema;
     else delete document.documentElement.dataset.tema;
     apply();
