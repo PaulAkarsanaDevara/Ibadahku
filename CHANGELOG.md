@@ -13,6 +13,8 @@ Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a 
 - SEO: meta tag, Open Graph, JSON-LD, sitemap, robots, dan judul per halaman.
 - GitHub workflow CI untuk lint, typecheck, dan build.
 - Konfigurasi Docker dengan nginx dan docker compose.
+- Navigasi bulan pada tabel jadwal sholat untuk melihat bulan sebelumnya dan berikutnya.
+- Waktu terbit matahari pada daftar jadwal hari ini dan tabel bulanan.
 
 ### Diubah
 - Tema gelap memakai abu netral yang lebih lembut, tidak lagi bernuansa hijau.

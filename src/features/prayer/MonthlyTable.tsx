@@ -1,5 +1,5 @@
 import type { JadwalBulan } from '@/types';
-import { WAKTU_TAMPIL } from '@/utils/time';
+import { KOLOM_JADWAL } from '@/utils/time';
 
 interface Props {
   data: JadwalBulan;
@@ -11,11 +11,11 @@ export default function MonthlyTable({ data, hariIni }: Props) {
 
   return (
     <div className="overflow-x-auto rounded-md border border-stone-300/70 dark:border-neutral-800">
-      <table className="w-full min-w-[420px] text-center text-sm tabular-nums">
+      <table className="w-full min-w-[480px] text-center text-sm tabular-nums">
         <thead className="bg-stone-200/50 text-xs text-stone-500 dark:bg-neutral-900">
           <tr>
             <th className="px-3 py-2 text-left font-medium">Tgl</th>
-            {WAKTU_TAMPIL.map((w) => (
+            {KOLOM_JADWAL.map((w) => (
               <th key={w.key} className="px-2 py-2 font-medium">
                 {w.label}
               </th>
@@ -32,7 +32,7 @@ export default function MonthlyTable({ data, hariIni }: Props) {
                 className={aktif ? 'bg-brand-100 font-semibold dark:bg-neutral-900' : undefined}
               >
                 <td className="px-3 py-2 text-left">{Number(tgl.slice(8))}</td>
-                {WAKTU_TAMPIL.map((w) => (
+                {KOLOM_JADWAL.map((w) => (
                   <td key={w.key} className="px-2 py-2">
                     {j[w.key]}
                   </td>

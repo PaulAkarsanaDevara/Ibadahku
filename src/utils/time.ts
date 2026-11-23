@@ -10,6 +10,12 @@ export const WAKTU_TAMPIL: { key: WaktuSholat; label: string }[] = [
   { key: 'isya', label: 'Isya' },
 ];
 
+export const KOLOM_JADWAL: { key: WaktuSholat | 'terbit'; label: string }[] = [
+  ...WAKTU_TAMPIL.slice(0, 2),
+  { key: 'terbit', label: 'Terbit' },
+  ...WAKTU_TAMPIL.slice(2),
+];
+
 const WAKTU_HITUNG = WAKTU_TAMPIL.filter((w) => w.key !== 'imsak');
 
 export const kunciHari = (d: Date) => format(d, 'yyyy-MM-dd');
