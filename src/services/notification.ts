@@ -216,7 +216,7 @@ export async function tampilkanNotif(item: ItemNotif) {
     body: item.body,
     tag: item.tag,
     icon: '/icons/icon-192.png',
-    badge: '/icons/icon-192.png',
+    badge: '/icons/badge-96.png',
     vibrate: POLA_GETAR,
     data: { url: item.url ?? '/sholat' },
   };

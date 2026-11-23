@@ -2,6 +2,11 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+
+### Diperbaiki
+- Ikon kecil di sisi kiri notifikasi tidak lagi berupa kotak putih; kini berbentuk bulan sabit dan bintang.
+
 ## [0.10.1] - 2026-11-23
 
 ### Diperbaiki

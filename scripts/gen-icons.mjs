@@ -19,6 +19,11 @@ for (const [svg, ukuran, nama] of tugas) {
   console.log(nama);
 }
 
+const bentuk = (await readFile(`${dir}/icon.svg`, 'utf8')).replace(/^.*?<rect[^>]*\/>/s, '').replace('</svg>', '').replace(/#f6f3ec/g, '#fff');
+const badge = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="100 100 330 330">${bentuk}</svg>`;
+await sharp(Buffer.from(badge)).resize(96, 96).png().toFile(`${dir}/badge-96.png`);
+console.log('badge-96.png');
+
 const lambang = (await readFile(`${dir}/icon.svg`, 'utf8')).replace(/^.*?<rect[^>]*\/>/s, '').replace('</svg>', '');
 const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="#2f5743"/>
