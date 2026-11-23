@@ -2,12 +2,14 @@ import { memo } from 'react';
 import { Bookmark, BookText, Pause, Play } from 'lucide-react';
 import ShareButton from '@/components/ShareButton';
 import type { Ayat } from '@/types';
+import { buatPotongan, type AyatTajwid } from './tajwid';
 
 interface Props {
   ayat: Ayat;
   fontSize: number;
   showLatin: boolean;
   showTerjemah: boolean;
+  tajwid?: AyatTajwid | null;
   aktif: boolean;
   playing: boolean;
   bookmarked: boolean;
@@ -26,6 +28,7 @@ function AyahItem({
   fontSize,
   showLatin,
   showTerjemah,
+  tajwid,
   aktif,
   playing,
   bookmarked,
@@ -74,7 +77,17 @@ function AyahItem({
         </div>
       </div>
       <p dir="rtl" lang="ar" className="font-arab" style={{ fontSize, lineHeight: 2 }}>
-        {ayat.teksArab}
+        {tajwid
+          ? buatPotongan(tajwid).map((p, i) =>
+              p.aturan === null ? (
+                p.teks
+              ) : (
+                <span key={i} className={`tj-${p.aturan}`}>
+                  {p.teks}
+                </span>
+              ),
+            )
+          : ayat.teksArab}
       </p>
       {showLatin && (
         <p className="mt-3 text-sm italic text-brand-700 dark:text-brand-300">{ayat.teksLatin}</p>

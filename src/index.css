@@ -31,3 +31,42 @@ button,
 a {
   touch-action: manipulation;
 }
+
+/* Warna tajwid; urutan sama dengan ATURAN_TAJWID di src/features/quran/tajwid.ts */
+.tj-0 { color: #15803d; }
+.tj-1 { color: #2563eb; }
+.tj-2 { color: #0284c7; }
+.tj-3 { color: #4f46e5; }
+.tj-4 { color: #7c3aed; }
+.tj-5 { color: #0f766e; }
+.tj-6 { color: #9333ea; }
+.tj-7 { color: #c026d3; }
+.tj-8 { color: #db2777; }
+.tj-9 { color: #c2410c; }
+.tj-10 { color: #a16207; }
+.tj-11 { color: #dc2626; }
+.tj-12 { color: #e11d48; }
+.tj-13 { color: #991b1b; }
+.tj-14 { color: #4d7c0f; }
+.tj-15,
+.tj-16,
+.tj-17 { color: #9ca3af; }
+
+.dark .tj-0 { color: #4ade80; }
+.dark .tj-1 { color: #60a5fa; }
+.dark .tj-2 { color: #38bdf8; }
+.dark .tj-3 { color: #818cf8; }
+.dark .tj-4 { color: #a78bfa; }
+.dark .tj-5 { color: #2dd4bf; }
+.dark .tj-6 { color: #c084fc; }
+.dark .tj-7 { color: #e879f9; }
+.dark .tj-8 { color: #f472b6; }
+.dark .tj-9 { color: #fb923c; }
+.dark .tj-10 { color: #fbbf24; }
+.dark .tj-11 { color: #f87171; }
+.dark .tj-12 { color: #fb7185; }
+.dark .tj-13 { color: #fca5a5; }
+.dark .tj-14 { color: #a3e635; }
+.dark .tj-15,
+.dark .tj-16,
+.dark .tj-17 { color: #6b7280; }

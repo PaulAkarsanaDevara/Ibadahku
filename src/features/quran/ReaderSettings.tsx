@@ -1,13 +1,16 @@
+import { useState } from 'react';
 import Pilihan from '@/components/Pilihan';
-import { Minus, Plus } from 'lucide-react';
+import { Info, Minus, Plus } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import {
   setFontSizeArab,
   setQari,
   setShowLatin,
+  setShowTajwid,
   setShowTerjemah,
 } from '@/features/setting/settingSlice';
 import { QARI } from './qari';
+import TajwidLegenda from './TajwidLegenda';
 
 function Toggle({
   label,
@@ -33,9 +36,18 @@ function Toggle({
   );
 }
 
-export default function ReaderSettings({ tanpaQari = false }: { tanpaQari?: boolean }) {
+export default function ReaderSettings({
+  tanpaQari = false,
+  denganTajwid = false,
+}: {
+  tanpaQari?: boolean;
+  denganTajwid?: boolean;
+}) {
   const dispatch = useAppDispatch();
-  const { fontSizeArab, showLatin, showTerjemah, qariId } = useAppSelector((s) => s.setting);
+  const { fontSizeArab, showLatin, showTerjemah, showTajwid, qariId } = useAppSelector(
+    (s) => s.setting,
+  );
+  const [legenda, setLegenda] = useState(false);
 
   return (
     <div className="flex flex-wrap items-center gap-2 py-3">
@@ -62,6 +74,21 @@ export default function ReaderSettings({ tanpaQari = false }: { tanpaQari?: bool
         aktif={showTerjemah}
         onChange={(v) => dispatch(setShowTerjemah(v))}
       />
+      {denganTajwid && (
+        <>
+          <Toggle label="Tajwid" aktif={showTajwid} onChange={(v) => dispatch(setShowTajwid(v))} />
+          {showTajwid && (
+            <button
+              aria-label="Keterangan warna tajwid"
+              onClick={() => setLegenda(true)}
+              className="flex h-10 w-10 items-center justify-center rounded-md border border-stone-300 text-stone-600 dark:border-neutral-700 dark:text-neutral-300"
+            >
+              <Info size={18} />
+            </button>
+          )}
+          {legenda && <TajwidLegenda onTutup={() => setLegenda(false)} />}
+        </>
+      )}
       {!tanpaQari && (
         <Pilihan
           className="min-w-[200px]"

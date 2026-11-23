@@ -146,8 +146,69 @@ async function seedHadis() {
   }
 }
 
+const TAJWID_BASE = 'https://raw.githubusercontent.com/cpfair/quran-tajweed/master/output';
+const TAJWID_TEKS = 'https://github.com/cpfair/quran-tajweed/files/7281388/quran-uthmani.txt';
+// Urutan harus sama dengan RULE_TAJWID di src/features/quran/tajwid.ts
+const RULE_TAJWID = [
+  'ghunnah',
+  'idghaam_ghunnah',
+  'idghaam_no_ghunnah',
+  'idghaam_mutajanisayn',
+  'idghaam_mutaqaribayn',
+  'idghaam_shafawi',
+  'ikhfa',
+  'ikhfa_shafawi',
+  'iqlab',
+  'madd_2',
+  'madd_246',
+  'madd_muttasil',
+  'madd_munfasil',
+  'madd_6',
+  'qalqalah',
+  'hamzat_wasl',
+  'lam_shamsiyyah',
+  'silent',
+];
+
+async function seedTajwid() {
+  const anotasi = await ambil(`${TAJWID_BASE}/tajweed.hafs.uthmani-pause-sajdah.json`);
+  const res = await fetch(TAJWID_TEKS);
+  if (!res.ok) throw new Error(`Teks Utsmani: HTTP ${res.status}`);
+  const teks = new Map();
+  for (const baris of (await res.text()).split(String.fromCharCode(10))) {
+    const m = /^(\d+)\|(\d+)\|(.+?)\s*$/.exec(baris);
+    if (m) teks.set(`${m[1]}:${m[2]}`, m[3]);
+  }
+  const basmalah = teks.get('1:1').length + 1;
+
+  const perSurah = new Map();
+  for (const { surah, ayah, annotations } of anotasi) {
+    let t = teks.get(`${surah}:${ayah}`);
+    if (t === undefined) throw new Error(`Teks ${surah}:${ayah} tidak ditemukan`);
+    // Berkas Tanzil menyisipkan basmalah di depan ayat 1 (kecuali Al-Fatihah dan At-Taubah)
+    const geser = ayah === 1 && surah !== 1 && surah !== 9 ? basmalah : 0;
+    t = t.slice(geser);
+    const a = annotations
+      .filter((x) => x.start >= geser && RULE_TAJWID.includes(x.rule))
+      .map((x) => [RULE_TAJWID.indexOf(x.rule), x.start - geser, x.end - geser])
+      .sort((x, y) => x[1] - y[1] || x[2] - y[2]);
+    if (!perSurah.has(surah)) perSurah.set(surah, []);
+    perSurah.get(surah)[ayah - 1] = { t, a };
+  }
+  for (const [surah, ayat] of perSurah) await tulis(path.join(OUT, 'tajwid', `${surah}.json`), ayat);
+  console.log(`Tajwid: ${perSurah.size} surah`);
+}
+
 if (!only || only === 'quran') await seedQuran();
 if (!only || only === 'hadis') await seedHadis();
 if (!only || only === 'doa') await seedDoa();
 if (!only || only === 'dzikir') await seedDzikir();
+if (!only || only === 'tajwid') {
+  try {
+    await seedTajwid();
+  } catch (e) {
+    if (only) throw e;
+    console.warn(`Tajwid dilewati: ${e.message}`);
+  }
+}
 console.log('Selesai. Data tersimpan di public/data/');

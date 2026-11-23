@@ -17,6 +17,7 @@ interface SettingState {
   skalaTeks: number;
   showLatin: boolean;
   showTerjemah: boolean;
+  showTajwid: boolean;
   notifAktif: NotifAktif;
   notifSebelum: number;
   adzanAktif: boolean;
@@ -29,9 +30,15 @@ interface Tampilan {
   fontSizeArab: number;
   showLatin: boolean;
   showTerjemah: boolean;
+  showTajwid: boolean;
 }
 
-const tampilanAwal: Tampilan = { fontSizeArab: 28, showLatin: true, showTerjemah: true };
+const tampilanAwal: Tampilan = {
+  fontSizeArab: 28,
+  showLatin: true,
+  showTerjemah: true,
+  showTajwid: false,
+};
 
 const notifAwal: NotifAktif = {
   imsak: false,
@@ -91,6 +98,7 @@ const simpanTampilan = (s: SettingState) =>
       fontSizeArab: s.fontSizeArab,
       showLatin: s.showLatin,
       showTerjemah: s.showTerjemah,
+      showTajwid: s.showTajwid,
     }),
   );
 
@@ -121,6 +129,10 @@ const settingSlice = createSlice({
     },
     setShowTerjemah(state, action: PayloadAction<boolean>) {
       state.showTerjemah = action.payload;
+      simpanTampilan(state);
+    },
+    setShowTajwid(state, action: PayloadAction<boolean>) {
+      state.showTajwid = action.payload;
       simpanTampilan(state);
     },
     setQari(state, action: PayloadAction<string>) {
@@ -157,6 +169,7 @@ export const {
   setFontSizeArab,
   setShowLatin,
   setShowTerjemah,
+  setShowTajwid,
   setAdzanAktif,
   setAdzanWaktu,
   setSunnahAktif,

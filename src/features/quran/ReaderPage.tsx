@@ -12,6 +12,7 @@ import type { Ayat, Surah } from '@/types';
 import AudioPlayer, { useAyatAudio } from './AudioPlayer';
 import AyahItem from './AyahItem';
 import ReaderSettings from './ReaderSettings';
+import { muatTajwid, type AyatTajwid } from './tajwid';
 import SurahPlayer, { useSurahAudio } from './SurahPlayer';
 import TafsirSheet from './TafsirSheet';
 
@@ -34,7 +35,26 @@ export default function ReaderPage() {
 function ReaderData({ surahId, ayatTujuan }: { surahId: number; ayatTujuan: number }) {
   const [surah, setSurah] = useState<Surah | null>(null);
   const [ayat, setAyat] = useState<Ayat[] | null>(null);
-  const { fontSizeArab, showLatin, showTerjemah, qariId } = useAppSelector((s) => s.setting);
+  const { fontSizeArab, showLatin, showTerjemah, showTajwid, qariId } = useAppSelector(
+    (s) => s.setting,
+  );
+  const [tajwid, setTajwid] = useState<AyatTajwid[] | null>(null);
+  const [tajwidGagal, setTajwidGagal] = useState(false);
+
+  useEffect(() => {
+    if (!showTajwid) return;
+    let batal = false;
+    muatTajwid(surahId)
+      .then((d) => {
+        if (batal) return;
+        setTajwid(d);
+        setTajwidGagal(false);
+      })
+      .catch(() => !batal && setTajwidGagal(true));
+    return () => {
+      batal = true;
+    };
+  }, [surahId, showTajwid]);
 
   useEffect(() => {
     let batal = false;
@@ -66,6 +86,8 @@ function ReaderData({ surahId, ayatTujuan }: { surahId: number; ayatTujuan: numb
       ayat={ayat}
       ayatTujuan={ayatTujuan}
       tampilan={{ fontSize: fontSizeArab, showLatin, showTerjemah, qariId }}
+      tajwid={showTajwid ? tajwid : null}
+      tajwidGagal={showTajwid && tajwidGagal}
     />
   );
 }
@@ -75,9 +97,11 @@ interface ReaderProps {
   ayat: Ayat[];
   ayatTujuan: number;
   tampilan: { fontSize: number; showLatin: boolean; showTerjemah: boolean; qariId: string };
+  tajwid: AyatTajwid[] | null;
+  tajwidGagal: boolean;
 }
 
-function Reader({ surah, ayat, ayatTujuan, tampilan }: ReaderProps) {
+function Reader({ surah, ayat, ayatTujuan, tampilan, tajwid, tajwidGagal }: ReaderProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const [offset, setOffset] = useState(0);
   const [tafsirAyat, setTafsirAyat] = useState<number | null>(null);
@@ -193,7 +217,12 @@ function Reader({ surah, ayat, ayatTujuan, tampilan }: ReaderProps) {
         )}
       </header>
 
-      <ReaderSettings />
+      <ReaderSettings denganTajwid />
+      {tajwidGagal && (
+        <p role="status" className="pb-2 text-sm text-red-700 dark:text-red-400">
+          Data tajwid belum bisa dimuat. Periksa koneksi internet lalu coba lagi.
+        </p>
+      )}
 
       <div ref={listRef} style={{ height: virtualizer.getTotalSize(), position: 'relative' }}>
         {virtualizer.getVirtualItems().map((v) => (
@@ -214,6 +243,7 @@ function Reader({ surah, ayat, ayatTujuan, tampilan }: ReaderProps) {
               fontSize={tampilan.fontSize}
               showLatin={tampilan.showLatin}
               showTerjemah={tampilan.showTerjemah}
+              tajwid={tajwid?.[ayat[v.index].nomorAyat - 1]}
               aktif={audio.index === v.index}
               playing={audio.index === v.index && audio.playing}
               bookmarked={tersimpan.has(`${surah.id}:${ayat[v.index].nomorAyat}`)}

@@ -13,6 +13,7 @@
     "seed:hadis": "node scripts/seed-fetch.mjs --only=hadis",
     "seed:doa": "node scripts/seed-fetch.mjs --only=doa",
     "seed:dzikir": "node scripts/seed-fetch.mjs --only=dzikir",
+    "seed:tajwid": "node scripts/seed-fetch.mjs --only=tajwid",
     "vapid": "node scripts/gen-vapid.mjs",
     "format": "prettier --write ."
   },
