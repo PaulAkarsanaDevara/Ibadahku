@@ -1,12 +1,21 @@
 import { getDb } from '@/db/idb';
+import { bacaPelacak, hariLengkap } from '@/features/pelacak/pelacak';
 import type { JadwalHari, WaktuSholat } from '@/types';
 import { jenisHari, keHijriah, puasaTahunanBesok } from '@/utils/hijri';
-import { AKHIR_WAKTU, keJam, keTanggal, menitSepertigaMalam, WAKTU_TAMPIL } from '@/utils/time';
+import {
+  AKHIR_WAKTU,
+  keJam,
+  keTanggal,
+  kunciHari,
+  menitSepertigaMalam,
+  WAKTU_TAMPIL,
+} from '@/utils/time';
 import { addDays, addMinutes } from 'date-fns';
 import { POLA_GETAR } from './getar';
 import {
   MENIT_PENGINGAT_JUMAT,
   MENIT_PENGINGAT_MALAM,
+  MENIT_PENGINGAT_PELACAK,
   MENIT_SETELAH_SHOLAT,
   type SunnahAktif,
 } from './sunnah';
@@ -166,6 +175,20 @@ export function hitungItemSunnah(
         body: 'Waktu yang dianjurkan untuk tahajud, doa, dan istighfar.',
         tag: `tahajud-${dasar.toDateString()}`,
         url: '/sholat',
+      });
+    }
+
+    if (aktif.isiPelacak && !hariLengkap(bacaPelacak(), kunciHari(dasar))) {
+      const malam = new Date(dasar);
+      malam.setHours(0, MENIT_PENGINGAT_PELACAK, 0, 0);
+      tambah({
+        key: 'isiPelacak',
+        label: 'Pelacak sholat',
+        judul: 'Catatan sholat hari ini',
+        at: malam.getTime(),
+        body: 'Tandai sholat hari ini di Pelacak.',
+        tag: `pelacak-${dasar.toDateString()}`,
+        url: '/pelacak',
       });
     }
 

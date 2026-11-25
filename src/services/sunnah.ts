@@ -1,4 +1,4 @@
-// Selain pengingat sunnah, tipe ini juga memuat 'versiBaru' (kabar versi baru lewat push).
+// Selain pengingat sunnah, tipe ini juga memuat 'isiPelacak' dan 'versiBaru' (kabar lewat push).
 export type JenisSunnah =
   | 'senKam'
   | 'bidh'
@@ -8,6 +8,7 @@ export type JenisSunnah =
   | 'dhuha'
   | 'tahajud'
   | 'puasaTahunan'
+  | 'isiPelacak'
   | 'versiBaru';
 export type SunnahAktif = Record<JenisSunnah, boolean>;
 
@@ -47,6 +48,7 @@ export const sunnahAwal: SunnahAktif = {
   dhuha: false,
   tahajud: false,
   puasaTahunan: false,
+  isiPelacak: false,
   versiBaru: false,
 };
 
@@ -54,4 +56,5 @@ export const adaSunnahAktif = (s: SunnahAktif) => Object.values(s).some(Boolean)
 
 export const MENIT_PENGINGAT_MALAM = 20 * 60;
 export const MENIT_PENGINGAT_JUMAT = 7 * 60;
+export const MENIT_PENGINGAT_PELACAK = 21 * 60;
 export const MENIT_SETELAH_SHOLAT = 20;

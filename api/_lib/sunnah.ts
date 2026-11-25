@@ -7,12 +7,14 @@ export const JENIS_SUNNAH = [
   'dhuha',
   'tahajud',
   'puasaTahunan',
+  'isiPelacak',
   'versiBaru',
 ] as const;
 export type JenisSunnah = (typeof JENIS_SUNNAH)[number];
 
 export const MENIT_PENGINGAT_MALAM = 20 * 60;
 export const MENIT_PENGINGAT_JUMAT = 7 * 60;
+export const MENIT_PENGINGAT_PELACAK = 21 * 60;
 export const MENIT_SETELAH_SHOLAT = 20;
 
 export const hariJumat = (tanggal: string) => new Date(`${tanggal}T12:00:00Z`).getUTCDay() === 5;

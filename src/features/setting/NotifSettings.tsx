@@ -8,6 +8,7 @@ import { WAKTU_TAMPIL } from '@/utils/time';
 import type { WaktuSholat } from '@/types';
 import Pilihan from '@/components/Pilihan';
 import Switch from '@/components/Switch';
+import PengingatPelacak from '@/features/pelacak/PengingatPelacak';
 import {
   OPSI_AKHIR,
   OPSI_IQAMAH,
@@ -157,6 +158,13 @@ export default function NotifSettings() {
               onChange={(v) => ubahSunnah('versiBaru', v)}
             />
           </div>
+        </>
+      )}
+
+      {izin !== 'tidak-didukung' && (
+        <>
+          <h2 className="mb-1 mt-8 text-sm text-stone-500">Pelacak sholat</h2>
+          <PengingatPelacak />
         </>
       )}
 

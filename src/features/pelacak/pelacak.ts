@@ -40,7 +40,16 @@ export function bacaPelacak(): Pelacak {
   }
 }
 
-export const simpanPelacak = (p: Pelacak) => localStorage.setItem(KUNCI, JSON.stringify(p));
+/** Dikirim setiap catatan berubah, supaya jadwal pengingat dihitung ulang. */
+export const PERISTIWA_PELACAK = 'pelacak-ubah';
+
+export function simpanPelacak(p: Pelacak) {
+  localStorage.setItem(KUNCI, JSON.stringify(p));
+  window.dispatchEvent(new Event(PERISTIWA_PELACAK));
+}
+
+export const hariLengkap = (p: Pelacak, tanggal: string) =>
+  FARDHU.every((w) => p.harian[tanggal]?.[w.key]);
 
 export const ubahQadha = (p: Pelacak, waktu: WaktuFardhu, jumlah: number): Pelacak => ({
   ...p,

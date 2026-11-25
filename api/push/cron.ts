@@ -16,6 +16,7 @@ import {
   mulaiSepertigaMalam,
   MENIT_PENGINGAT_JUMAT,
   MENIT_PENGINGAT_MALAM,
+  MENIT_PENGINGAT_PELACAK,
   MENIT_SETELAH_SHOLAT,
   puasaBesok,
 } from '../_lib/sunnah.js';
@@ -148,6 +149,18 @@ export async function GET(request: Request) {
           url: '/kalender',
         });
       }
+    }
+
+    if (sunnah.has('isiPelacak') && dalamJendela(menit, MENIT_PENGINGAT_PELACAK)) {
+      antrean.push({
+        id,
+        rec,
+        dedup: `${tanggal}:pelacak`,
+        judul: 'Catatan sholat hari ini',
+        body: 'Tandai sholat hari ini di Pelacak. Abaikan bila sudah lengkap.',
+        tag: `pelacak-${tanggal}`,
+        url: '/pelacak',
+      });
     }
 
     if (sunnah.has('puasaTahunan') && dalamJendela(menit, MENIT_PENGINGAT_MALAM)) {

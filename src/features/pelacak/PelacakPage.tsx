@@ -21,6 +21,7 @@ import {
   type Pelacak,
   type Status,
 } from './pelacak';
+import PengingatPelacak from './PengingatPelacak';
 
 const WARNA: Record<Status, string> = {
   jamaah: 'border-brand-700 bg-brand-700 text-white dark:border-brand-600 dark:bg-brand-600',
@@ -236,6 +237,10 @@ export default function PelacakPage() {
         diganti dan biarkan catatan harinya. Untuk hutang lama, ketik jumlahnya langsung di kotak
         angka.
       </p>
+
+      <div className="mt-8">
+        <PengingatPelacak />
+      </div>
     </section>
   );
 }

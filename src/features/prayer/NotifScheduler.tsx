@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { addDays } from 'date-fns';
 import { useAppSelector } from '@/app/hooks';
+import { PERISTIWA_PELACAK } from '@/features/pelacak/pelacak';
 import { adaSunnahAktif } from '@/services/sunnah';
 import {
   hitungItemNotif,
@@ -54,8 +55,13 @@ export default function NotifScheduler() {
       mintaServiceWorkerCek();
       setTick((n) => n + 1);
     };
+    const hitungUlang = () => setTick((n) => n + 1);
     document.addEventListener('visibilitychange', onVisible);
-    return () => document.removeEventListener('visibilitychange', onVisible);
+    window.addEventListener(PERISTIWA_PELACAK, hitungUlang);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener(PERISTIWA_PELACAK, hitungUlang);
+    };
   }, []);
 
   useEffect(() => {
