@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { hapusSemuaHadis, listKitabTersimpan } from '@/db/queries';
+import { diApk } from '@/native/platform';
 
 interface Info {
   pakai: number;
@@ -66,12 +67,13 @@ export default function PenyimpananSetting() {
           {info.kuota > 0 && <span className="text-stone-500"> dari ± {ukuran(info.kuota)}</span>}
         </p>
         <p className="mt-1 text-sm text-stone-500">
-          Mencakup Al-Qur&apos;an, hadis unduhan, jadwal, dan file offline. Ukuran ini tidak muncul
-          di info aplikasi Android; lihat di Chrome &gt; Setelan situs.
+          {diApk
+            ? 'Mencakup Al-Qur’an, hadis yang dibuka, dan jadwal.'
+            : 'Mencakup Al-Qur’an, hadis unduhan, jadwal, dan file offline. Ukuran ini tidak muncul di info aplikasi Android; lihat di Chrome > Setelan situs.'}
         </p>
       </div>
 
-      {info.persisten === false && (
+      {!diApk && info.persisten === false && (
         <button
           onClick={mintaPersisten}
           className="flex min-h-[52px] w-full items-center justify-between border-b border-stone-300/70 text-left active:bg-stone-200/50 dark:border-neutral-800 dark:active:bg-stone-900"

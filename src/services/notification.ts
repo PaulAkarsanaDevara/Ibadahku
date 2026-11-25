@@ -1,4 +1,7 @@
+import { useSyncExternalStore } from 'react';
+import { LocalNotifications } from '@capacitor/local-notifications';
 import { getDb } from '@/db/idb';
+import { diApk } from '@/native/platform';
 import type { JadwalHari, WaktuSholat } from '@/types';
 import { jenisHari, keHijriah, puasaTahunanBesok } from '@/utils/hijri';
 import { keJam, keTanggal, menitSepertigaMalam, WAKTU_TAMPIL } from '@/utils/time';
@@ -19,31 +22,67 @@ export interface ItemNotif {
   body: string;
   tag: string;
   url?: string;
+  /** Terisi pada notifikasi yang tiba tepat saat waktu sholat masuk */
+  waktuAdzan?: WaktuSholat;
+}
+
+export interface HariJadwal {
+  dasar: Date;
+  jadwal: JadwalHari | undefined;
 }
 
 export const judulNotif = (label: string, menitSebelum: number) =>
   menitSebelum > 0 ? `${menitSebelum} menit lagi ${label}` : `Waktu ${label}`;
 
-export const notifDidukung = () => 'Notification' in window;
+export const notifDidukung = () => diApk || 'Notification' in window;
+
+// Di APK status izin hanya bisa ditanyakan secara asinkron, jadi disimpan di sini
+let izinApk: NotificationPermission = 'default';
+const pendengarIzin = new Set<() => void>();
+
+function simpanIzinApk(status: string) {
+  const baru = status === 'granted' || status === 'denied' ? status : 'default';
+  if (baru === izinApk) return;
+  izinApk = baru;
+  pendengarIzin.forEach((fn) => fn());
+}
+
+export function izinNotif(): NotificationPermission {
+  if (diApk) return izinApk;
+  return notifDidukung() ? Notification.permission : 'denied';
+}
+
+export function useIzinNotif() {
+  return useSyncExternalStore((cb) => {
+    pendengarIzin.add(cb);
+    return () => {
+      pendengarIzin.delete(cb);
+    };
+  }, izinNotif);
+}
+
+export async function segarkanIzin() {
+  if (diApk) simpanIzinApk((await LocalNotifications.checkPermissions()).display);
+  return izinNotif();
+}
 
 export async function mintaIzin(): Promise<NotificationPermission> {
+  if (diApk) {
+    simpanIzinApk((await LocalNotifications.requestPermissions()).display);
+    return izinApk;
+  }
   if (!notifDidukung()) return 'denied';
   return Notification.requestPermission();
 }
 
 export function hitungItemNotif(
-  hariIni: JadwalHari | undefined,
-  besok: JadwalHari | undefined,
+  hari: HariJadwal[],
   aktif: Record<WaktuSholat, boolean>,
   lokasi: string,
   sekarang: Date,
   menitSebelum = 0,
   iqamah?: Partial<Record<WaktuSholat, number>> | null,
 ): ItemNotif[] {
-  const hari = [
-    { jadwal: hariIni, dasar: sekarang },
-    { jadwal: besok, dasar: addDays(sekarang, 1) },
-  ];
   const items: ItemNotif[] = [];
 
   for (const { jadwal, dasar } of hari) {
@@ -79,6 +118,7 @@ export function hitungItemNotif(
           body: `Pukul ${jadwal[w.key]} · ${lokasi}`,
           tag: `${w.key}-${waktuSholat.toDateString()}-${sebelum}`,
           url: sebelum === 0 && w.key !== 'imsak' ? `/sholat?adzan=${w.key}` : undefined,
+          waktuAdzan: sebelum === 0 && w.key !== 'imsak' ? w.key : undefined,
         });
       }
     }
@@ -87,16 +127,11 @@ export function hitungItemNotif(
 }
 
 export function hitungItemSunnah(
-  hariIni: JadwalHari | undefined,
-  besok: JadwalHari | undefined,
+  hari: HariJadwal[],
   aktif: SunnahAktif,
   sekarang: Date,
 ): ItemNotif[] {
   const items: ItemNotif[] = [];
-  const hari = [
-    { jadwal: hariIni, dasar: sekarang },
-    { jadwal: besok, dasar: addDays(sekarang, 1) },
-  ];
 
   const tambah = (item: ItemNotif) => {
     if (item.at > sekarang.getTime()) items.push(item);

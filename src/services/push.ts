@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { diApk } from '@/native/platform';
 import type { Lokasi, WaktuSholat } from '@/types';
 import { notifDidukung } from './notification';
 import { adaSunnahAktif, type SunnahAktif } from './sunnah';
@@ -8,6 +9,7 @@ const KUNCI_STATUS = 'pushAktif';
 const PERISTIWA = 'push-status';
 
 export const pushDidukung = () =>
+  !diApk &&
   Boolean(KUNCI_PUBLIK) &&
   notifDidukung() &&
   'serviceWorker' in navigator &&

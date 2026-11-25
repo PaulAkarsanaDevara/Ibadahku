@@ -108,6 +108,24 @@ Aplikasi mengirim langganan beserta lokasi, zona waktu perangkat, dan waktu shol
 
 Fitur suara adzan memutar `public/audio/adzan.mp3` saat waktu sholat tiba dan aplikasi sedang terbuka. Berkas bawaan adalah rekaman berlisensi CC BY-SA 4.0 (lihat `THIRD_PARTY.md`); boleh diganti dengan berkas lain yang lisensinya jelas. Opsional: `public/audio/adzan-subuh.mp3` untuk adzan Subuh (jika tidak ada, dipakai `adzan.mp3`). Berkas `.mp3` ikut di-precache sehingga bisa diputar offline.
 
+## APK Android
+
+Dibungkus dengan Capacitor. Prasyarat: Node.js 22 atau lebih baru, Android Studio beserta Android SDK 36, dan JDK 21 (sudah disertakan Android Studio). Siapkan dulu data dengan `npm run seed:fetch`, karena seluruh isi `public/data/` ikut dikemas ke APK.
+
+```bash
+npm run build:apk     # build web mode apk lalu salin ke proyek android/
+npm run apk:buka      # buka di Android Studio, lalu Build > Build APK(s)
+```
+
+Lewat terminal: `cd android` lalu `./gradlew assembleDebug` (Windows: `.\gradlew assembleDebug`). Hasilnya di `android/app/build/outputs/apk/debug/`. Versi APK mengikuti `version` di `package.json`. Setelah mengganti ikon atau suara adzan, jalankan `node scripts/gen-android-assets.mjs`.
+
+Perbedaan dengan versi web:
+
+- Pengingat memakai notifikasi lokal Android yang dijadwalkan 14 hari ke depan, tanpa Web Push dan tanpa server. Adzan ikut berbunyi dari notifikasi.
+- Tidak ada service worker. Pembaruan dilakukan dengan memasang APK baru.
+- Pencarian masjid langsung ke server Overpass.
+- Izin `USE_EXACT_ALARM` dibatasi Google Play untuk aplikasi tertentu; tinjau kebijakannya sebelum mengunggah ke Play Store.
+
 ## Batasan
 
 - **Notifikasi sholat** tanpa Web Push (belum dikonfigurasi atau tidak didukung perangkat) hanya tepat waktu saat aplikasi terbuka atau berjalan di latar belakang. Dengan Web Push, notifikasi tetap muncul saat aplikasi ditutup, tetapi pengiriman bergantung pada layanan push browser dan pemicu cron.
