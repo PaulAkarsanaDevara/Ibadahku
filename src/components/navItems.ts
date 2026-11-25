@@ -11,6 +11,7 @@ import {
   Sunrise,
   type LucideIcon,
 } from 'lucide-react';
+import { TAMPILKAN_MASJID } from '@/config';
 
 export interface NavItem {
   to: string;
@@ -31,7 +32,7 @@ export const mainNav: NavItem[] = [
   {
     to: '/sholat',
     label: 'Sholat',
-    desc: 'Jadwal, pelacak, kiblat, kalender, masjid, panduan, dan Ramadhan',
+    desc: 'Jadwal, pelacak, kiblat, kalender, panduan, dan Ramadhan',
     icon: Moon,
     cocok: ['/sholat', '/pelacak', '/kiblat', '/kalender', '/masjid', '/panduan', '/ramadhan'],
   },
@@ -64,7 +65,7 @@ export const tabSholat: TabItem[] = [
   { to: '/pelacak', label: 'Pelacak' },
   { to: '/kiblat', label: 'Kiblat' },
   { to: '/kalender', label: 'Kalender' },
-  { to: '/masjid', label: 'Masjid' },
+  ...(TAMPILKAN_MASJID ? [{ to: '/masjid', label: 'Masjid' }] : []),
   { to: '/panduan', label: 'Panduan' },
   { to: '/ramadhan', label: 'Ramadhan' },
 ];

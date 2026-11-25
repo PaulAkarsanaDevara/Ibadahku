@@ -13,7 +13,7 @@ Aplikasi web (PWA) untuk jadwal sholat, Al-Qur'an, dan hadis. Data Qur'an dan ha
 - **Tasbih digital**: penghitung dzikir dengan preset (Subhanallah, Alhamdulillah, Allahu Akbar, dan lainnya), target 33/99/100/1000/tanpa batas, getar, dan layar tetap menyala.
 - **Arah kiblat**: kompas berbasis sensor perangkat.
 - **Kalender Hijriah**: kalender bulanan dengan hari besar, puasa sunnah, dan agenda bulan ini.
-- **Masjid terdekat**: daftar masjid dan musholla di sekitar lokasi dari data OpenStreetMap. Titik kotak sekitar 1 km dikirim ke server Ibadahku lalu diteruskan ke Overpass API hanya setelah user menyetujui di halamannya. Hasil di-cache di Upstash per area.
+- **Masjid terdekat** (menunya sementara disembunyikan): daftar masjid dan musholla di sekitar lokasi dari data OpenStreetMap. Titik kotak sekitar 1 km dikirim ke server Ibadahku lalu diteruskan ke Overpass API hanya setelah user menyetujui di halamannya. Hasil di-cache di Upstash per area.
 - **Umum**: dashboard, bookmark gabungan ayat dan hadis, mode terang/gelap/sistem, dan bisa dipasang sebagai aplikasi.
 
 ## Teknologi

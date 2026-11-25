@@ -1,8 +1,9 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { halaman } from '@/app/halaman';
 import Layout from '@/components/Layout';
 import RequireSeed from '@/components/RequireSeed';
 import ErrorBoundary from '@/components/ErrorBoundary';
+import { TAMPILKAN_MASJID } from '@/config';
 import HomePage from '@/pages/HomePage';
 import LanjutBacaPage from '@/pages/LanjutBacaPage';
 
@@ -54,7 +55,10 @@ export default function App() {
             <Route path="asmaul-husna" element={<AsmaPage />} />
             <Route path="kiblat" element={<QiblaPage />} />
             <Route path="kalender" element={<KalenderPage />} />
-            <Route path="masjid" element={<MasjidPage />} />
+            <Route
+              path="masjid"
+              element={TAMPILKAN_MASJID ? <MasjidPage /> : <Navigate to="/sholat" replace />}
+            />
             <Route path="panduan" element={<PanduanListPage />} />
             <Route path="panduan/:id" element={<PanduanDetailPage />} />
             <Route path="ramadhan" element={<RamadhanPage />} />

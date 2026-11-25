@@ -7,3 +7,6 @@ export const config = {
 };
 
 export const SEED_VERSION = 1;
+
+// Menu Masjid disembunyikan sementara; ubah ke true untuk menampilkannya lagi
+export const TAMPILKAN_MASJID: boolean = false;
