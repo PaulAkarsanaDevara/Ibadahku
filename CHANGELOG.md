@@ -2,6 +2,13 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+
+### Diubah
+- Izin lokasi dan notifikasi kini wajib: layar permintaan izin tampil dan tidak bisa ditutup sampai keduanya diberikan. Notifikasi dilewati di perangkat yang tidak mendukungnya.
+- Titik lokasi dibulatkan sekitar 1 km sebelum dikirim untuk mencari nama kota.
+- Pengingat Subuh, Dzuhur, Ashar, Maghrib, dan Isya kini aktif secara bawaan (Imsak tetap mati), dan berlaku setelah izin notifikasi diberikan. Pilihan yang sudah pernah Anda atur tidak berubah.
+
 ## [0.24.0] - 2026-11-25
 
 ### Ditambahkan

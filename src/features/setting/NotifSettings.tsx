@@ -10,6 +10,7 @@ import Pilihan from '@/components/Pilihan';
 import {
   OPSI_IQAMAH,
   OPSI_SEBELUM,
+  aktifkanPengingatSholat,
   setIqamahAktif,
   setIqamahMenit,
   setIqamahNotif,
@@ -62,15 +63,16 @@ export default function NotifSettings() {
   const { memutar } = useAdzan();
   const [hasilUji, setHasilUji] = useState<HasilPutar | null>(null);
   const pushAktif = usePushAktif();
-  const [izin, setIzin] = useState<NotificationPermission | 'tidak-didukung'>(
-    notifDidukung() ? Notification.permission : 'tidak-didukung',
-  );
+  // Dibaca tiap render karena izin juga bisa diberikan lewat modal ajakan
+  const izin = notifDidukung() ? Notification.permission : 'tidak-didukung';
+  const [, setHasilIzin] = useState<NotificationPermission>();
 
   async function ubah(key: WaktuSholat, aktif: boolean) {
     if (aktif && izin !== 'granted') {
       const hasil = await mintaIzin();
-      setIzin(hasil);
+      setHasilIzin(hasil);
       if (hasil !== 'granted') return;
+      dispatch(aktifkanPengingatSholat());
     }
     dispatch(setNotifAktif({ key, aktif }));
   }
@@ -78,7 +80,7 @@ export default function NotifSettings() {
   async function ubahSunnah(key: JenisSunnah, aktif: boolean) {
     if (aktif && izin !== 'granted') {
       const hasil = await mintaIzin();
-      setIzin(hasil);
+      setHasilIzin(hasil);
       if (hasil !== 'granted') return;
     }
     dispatch(setSunnahAktif({ key, aktif }));
@@ -111,7 +113,7 @@ export default function NotifSettings() {
             <li key={w.key} className="flex min-h-[52px] items-center justify-between">
               <span>{w.label}</span>
               <Switch
-                aktif={notifAktif[w.key]}
+                aktif={izin === 'granted' && notifAktif[w.key]}
                 label={`Pengingat ${w.label}`}
                 onChange={(v) => ubah(w.key, v)}
               />

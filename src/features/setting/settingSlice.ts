@@ -50,11 +50,11 @@ const tampilanAwal: Tampilan = {
 
 const notifAwal: NotifAktif = {
   imsak: false,
-  subuh: false,
-  dzuhur: false,
-  ashar: false,
-  maghrib: false,
-  isya: false,
+  subuh: true,
+  dzuhur: true,
+  ashar: true,
+  maghrib: true,
+  isya: true,
 };
 
 const adzanAwal: NotifAktif = {
@@ -186,9 +186,7 @@ const settingSlice = createSlice({
     aktifkanPengingatSholat(state) {
       const adaPilihan = Object.values(state.notifAktif).some(Boolean);
       // Selalu objek baru agar jadwal dan push disinkronkan ulang setelah izin diberikan
-      state.notifAktif = adaPilihan
-        ? { ...state.notifAktif }
-        : { imsak: false, subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true };
+      state.notifAktif = adaPilihan ? { ...state.notifAktif } : { ...notifAwal };
       localStorage.setItem('notifAktif', JSON.stringify(state.notifAktif));
     },
   },

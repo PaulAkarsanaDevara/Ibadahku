@@ -31,14 +31,6 @@ export async function mintaIzin(): Promise<NotificationPermission> {
   return Notification.requestPermission();
 }
 
-const KUNCI_TUNDA_AJAKAN = 'ajakanNotifDitunda';
-const LAMA_TUNDA_AJAKAN = 7 * 24 * 60 * 60 * 1000;
-
-export const tundaAjakanNotif = () => localStorage.setItem(KUNCI_TUNDA_AJAKAN, String(Date.now()));
-
-export const ajakanNotifDitunda = () =>
-  Date.now() - Number(localStorage.getItem(KUNCI_TUNDA_AJAKAN)) < LAMA_TUNDA_AJAKAN;
-
 export function hitungItemNotif(
   hariIni: JadwalHari | undefined,
   besok: JadwalHari | undefined,

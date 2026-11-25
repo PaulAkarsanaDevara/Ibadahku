@@ -7,6 +7,8 @@ export interface Koordinat {
   lng: number;
 }
 
+export const IZIN_LOKASI_DITOLAK = 'Izin lokasi ditolak';
+
 export function getPosisi(): Promise<Koordinat> {
   return new Promise((resolve, reject) => {
     if (!('geolocation' in navigator)) {
@@ -18,7 +20,7 @@ export function getPosisi(): Promise<Koordinat> {
       (e) =>
         reject(
           new Error(
-            e.code === e.PERMISSION_DENIED ? 'Izin lokasi ditolak' : 'Lokasi tidak dapat ditentukan',
+            e.code === e.PERMISSION_DENIED ? IZIN_LOKASI_DITOLAK : 'Lokasi tidak dapat ditentukan',
           ),
         ),
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 10 * 60 * 1000 },
@@ -38,10 +40,20 @@ const bersihkan = (s: string) =>
 
 export async function cariLokasiDariKoordinat({ lat, lng }: Koordinat): Promise<Lokasi | null> {
   const res = await getJson<NominatimResponse>(
-    `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=id&lat=${lat}&lon=${lng}`,
+    `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=id&lat=${lat.toFixed(2)}&lon=${lng.toFixed(2)}`,
   );
   const a = res.address ?? {};
-  const kandidat = [a.city, a.regency, a.county, a.town, a.municipality, a.city_district, a.state_district, a.district, a.state]
+  const kandidat = [
+    a.city,
+    a.regency,
+    a.county,
+    a.town,
+    a.municipality,
+    a.city_district,
+    a.state_district,
+    a.district,
+    a.state,
+  ]
     .filter((v): v is string => Boolean(v))
     .map(bersihkan);
 
@@ -50,7 +62,9 @@ export async function cariLokasiDariKoordinat({ lat, lng }: Koordinat): Promise<
       const hasil = await cariKota(kata);
       if (hasil.length === 0) continue;
       const kota = Boolean(a.city) && !a.regency;
-      const cocok = hasil.find((h) => (kota ? h.lokasi.startsWith('KOTA') : h.lokasi.startsWith('KAB')));
+      const cocok = hasil.find((h) =>
+        kota ? h.lokasi.startsWith('KOTA') : h.lokasi.startsWith('KAB'),
+      );
       return cocok ?? hasil[0];
     }
   }

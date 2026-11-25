@@ -3,7 +3,7 @@ import { BellRing, BookOpen, MapPin, Moon, WifiOff } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import LocationPicker from '@/features/setting/LocationPicker';
 import { aktifkanPengingatSholat, setLokasi } from '@/features/setting/settingSlice';
-import { mintaIzin, notifDidukung, tundaAjakanNotif } from '@/services/notification';
+import { mintaIzin, notifDidukung } from '@/services/notification';
 import { KUNCI_ONBOARDING, onboardingSelesai } from './status';
 
 const fitur = [
@@ -26,7 +26,6 @@ export default function Welcome() {
 
   const tutup = () => {
     localStorage.setItem(KUNCI_ONBOARDING, '1');
-    tundaAjakanNotif();
     setSelesai(true);
   };
   const lanjut = () => (langkah === LANGKAH - 1 ? tutup() : setLangkah((n) => n + 1));
