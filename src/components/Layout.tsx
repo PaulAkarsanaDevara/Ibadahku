@@ -5,6 +5,7 @@ import AdzanPlayer from '@/features/prayer/AdzanPlayer';
 import WajibIzin from '@/features/izin/WajibIzin';
 import NotifScheduler from '@/features/prayer/NotifScheduler';
 import IqamahBanner from '@/features/prayer/IqamahBanner';
+import PindahKotaBanner from '@/features/prayer/PindahKotaBanner';
 import PushSync from '@/features/prayer/PushSync';
 import PemutarQuran from '@/features/quran/PemutarQuran';
 import { seoHalaman, useSeo } from '@/lib/seo';
@@ -51,6 +52,7 @@ export default function Layout() {
         <TopBar />
         <main className="mx-auto w-full max-w-3xl px-4 pb-[calc(5rem+var(--tinggi-pemutar,0px)+env(safe-area-inset-bottom))] pt-4 sm:px-6 md:pb-[calc(2rem+var(--tinggi-pemutar,0px))] md:pt-8">
           <IqamahBanner />
+          <PindahKotaBanner />
           <Outlet />
         </main>
         <BottomNav />

@@ -18,6 +18,7 @@ interface SettingState {
   tema: Tema;
   lokasiId: string;
   lokasiNama: string;
+  deteksiPindah: boolean;
   fontSizeArab: number;
   skalaTeks: number;
   showLatin: boolean;
@@ -88,6 +89,7 @@ function muat(): SettingState {
     tema: (localStorage.getItem('tema') as Tema | null) ?? 'system',
     lokasiId: lokasi?.id ?? config.defaultLokasiId,
     lokasiNama: lokasi?.lokasi ?? config.defaultLokasiNama,
+    deteksiPindah: localStorage.getItem('deteksiPindah') === '1',
     ...tampilanAwal,
     ...tampilan,
     skalaTeks: OPSI_SKALA_TEKS.includes(skala) ? skala : 100,
@@ -130,6 +132,10 @@ const settingSlice = createSlice({
       state.lokasiId = action.payload.id;
       state.lokasiNama = action.payload.lokasi;
       localStorage.setItem('lokasi', JSON.stringify(action.payload));
+    },
+    setDeteksiPindah(state, action: PayloadAction<boolean>) {
+      state.deteksiPindah = action.payload;
+      localStorage.setItem('deteksiPindah', action.payload ? '1' : '0');
     },
     setFontSizeArab(state, action: PayloadAction<number>) {
       state.fontSizeArab = Math.min(48, Math.max(20, action.payload));
@@ -196,6 +202,7 @@ export const {
   setTema,
   setSkalaTeks,
   setLokasi,
+  setDeteksiPindah,
   setFontSizeArab,
   setShowLatin,
   setShowTerjemah,

@@ -12,6 +12,14 @@ export function hitungBearing(lat: number, lng: number, tujuan = KABAH): number 
   return (deg(Math.atan2(y, x)) + 360) % 360;
 }
 
+export function jarakMeter(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const dLat = rad(b.lat - a.lat);
+  const dLng = rad(b.lng - a.lng);
+  const h =
+    Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.sqrt(h));
+}
+
 export function selisihSudut(a: number, b: number): number {
   return ((a - b + 540) % 360) - 180;
 }

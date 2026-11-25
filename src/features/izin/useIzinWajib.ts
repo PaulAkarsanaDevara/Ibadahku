@@ -13,7 +13,7 @@ const statusNotif = (): StatusIzin => {
   return Notification.permission === 'denied' ? 'ditolak' : 'belum';
 };
 
-async function statusLokasi(): Promise<StatusIzin> {
+export async function statusLokasi(): Promise<StatusIzin> {
   if (!('geolocation' in navigator)) return 'ok';
   const izin = await navigator.permissions?.query({ name: 'geolocation' }).catch(() => null);
   if (izin?.state === 'granted') return 'ok';
