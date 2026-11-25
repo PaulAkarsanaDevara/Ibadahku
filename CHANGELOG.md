@@ -2,7 +2,7 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
-## [Belum dirilis]
+## [0.25.0] - 2026-11-25
 
 ### Diubah
 - Izin lokasi dan notifikasi kini wajib: layar permintaan izin tampil dan tidak bisa ditutup sampai keduanya diberikan. Notifikasi dilewati di perangkat yang tidak mendukungnya.
