@@ -11,6 +11,7 @@ import { useSeo } from '@/lib/seo';
 import type { Ayat, Surah } from '@/types';
 import AyahItem from './AyahItem';
 import { mulaiSurahPenuh, tekanAyat, useAudio, type MetaSurah } from './audioStore';
+import GulirOtomatis from './GulirOtomatis';
 import ReaderSettings from './ReaderSettings';
 import { muatTajwid, type AyatTajwid } from './tajwid';
 import TafsirSheet from './TafsirSheet';
@@ -177,10 +178,11 @@ function Reader({ surah, ayat, ayatTujuan, tampilan, tajwid, tajwidGagal }: Read
   }, []);
 
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // Dibatasi, bukan ditunda: gulir otomatis memicu scroll tanpa henti
     const simpan = () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
+      timer ??= setTimeout(() => {
+        timer = undefined;
         const mulai = virtualizer.range?.startIndex ?? 0;
         putLastRead(surah.id, ayat[mulai].nomorAyat);
       }, 800);
@@ -193,7 +195,7 @@ function Reader({ surah, ayat, ayatTujuan, tampilan, tajwid, tajwidGagal }: Read
   }, [virtualizer, surah.id, ayat]);
 
   return (
-    <section>
+    <section className="pb-16">
       <Link
         to="/quran"
         className="-ml-2 inline-flex min-h-[44px] items-center gap-1 px-2 text-sm text-stone-500"
@@ -284,6 +286,11 @@ function Reader({ surah, ayat, ayatTujuan, tampilan, tajwid, tajwidGagal }: Read
           </Link>
         )}
       </nav>
+
+      <GulirOtomatis
+        tertutup={tafsirAyat !== null}
+        murottal={indexAudio !== null && playingAudio}
+      />
 
       {tafsirAyat !== null && (
         <TafsirSheet

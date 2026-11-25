@@ -3,36 +3,11 @@ import { tabDoa } from '@/components/navItems';
 import { useEffect, useState } from 'react';
 import { RotateCcw, Undo2, Vibrate, VibrateOff } from 'lucide-react';
 import { useAppSelector } from '@/app/hooks';
+import { useLayarMenyala } from '@/services/useLayarMenyala';
 import { OPSI_TARGET, PRESET } from './presets';
 import { useTasbih } from './useTasbih';
 
 const KELILING = 2 * Math.PI * 46;
-
-function useLayarMenyala() {
-  useEffect(() => {
-    let kunci: WakeLockSentinel | null = null;
-    let batal = false;
-
-    const minta = async () => {
-      try {
-        const k = await navigator.wakeLock?.request('screen');
-        if (batal) await k?.release();
-        else kunci = k ?? null;
-      } catch {
-        /* wake lock tidak tersedia */
-      }
-    };
-    const onVisible = () => document.visibilityState === 'visible' && minta();
-
-    minta();
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      batal = true;
-      document.removeEventListener('visibilitychange', onVisible);
-      kunci?.release();
-    };
-  }, []);
-}
 
 export default function TasbihPage() {
   const t = useTasbih();
