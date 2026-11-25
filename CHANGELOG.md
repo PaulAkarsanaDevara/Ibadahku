@@ -2,7 +2,7 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
-## [Belum dirilis]
+## [0.24.0] - 2026-11-25
 
 ### Ditambahkan
 - Ajakan mengaktifkan notifikasi saat aplikasi dibuka bila pengingat belum aktif. Setelah memilih Nanti saja, ajakan baru muncul lagi 7 hari kemudian.
