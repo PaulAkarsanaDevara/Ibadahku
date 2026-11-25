@@ -1,7 +1,7 @@
 import { getDb } from '@/db/idb';
 import type { JadwalHari, WaktuSholat } from '@/types';
 import { jenisHari, keHijriah, puasaTahunanBesok } from '@/utils/hijri';
-import { keJam, keTanggal, menitSepertigaMalam, WAKTU_TAMPIL } from '@/utils/time';
+import { AKHIR_WAKTU, keJam, keTanggal, menitSepertigaMalam, WAKTU_TAMPIL } from '@/utils/time';
 import { addDays, addMinutes } from 'date-fns';
 import { POLA_GETAR } from './getar';
 import {
@@ -39,6 +39,7 @@ export function hitungItemNotif(
   sekarang: Date,
   menitSebelum = 0,
   iqamah?: Partial<Record<WaktuSholat, number>> | null,
+  menitAkhir?: number | null,
 ): ItemNotif[] {
   const hari = [
     { jadwal: hariIni, dasar: sekarang },
@@ -64,6 +65,22 @@ export function hitungItemNotif(
             at: at.getTime(),
             body: 'Luruskan dan rapatkan shaf. Pastikan HP sudah disenyapkan.',
             tag: `iqamah-${w.key}-${waktuSholat.toDateString()}`,
+            url: '/sholat',
+          });
+        }
+      }
+      const batas = AKHIR_WAKTU.find((a) => a.key === w.key);
+      if (menitAkhir && batas) {
+        const jamAkhir = jadwal[batas.akhir];
+        const at = keTanggal(dasar, jamAkhir).getTime() - menitAkhir * 60_000;
+        if (at > sekarang.getTime()) {
+          items.push({
+            key: `akhir-${w.key}`,
+            label: w.label,
+            judul: `Waktu ${w.label} hampir habis`,
+            at,
+            body: `${menitAkhir} menit lagi ${batas.penanda} (${jamAkhir}). Bila belum sholat, segera tunaikan.`,
+            tag: `akhir-${w.key}-${waktuSholat.toDateString()}`,
             url: '/sholat',
           });
         }

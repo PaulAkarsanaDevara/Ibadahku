@@ -16,6 +16,14 @@ export const KOLOM_JADWAL: { key: WaktuSholat | 'terbit'; label: string }[] = [
   ...WAKTU_TAMPIL.slice(2),
 ];
 
+// Isya sengaja tidak ada: akhirnya Subuh, sehingga peringatannya akan membangunkan orang
+export const AKHIR_WAKTU = [
+  { key: 'subuh', label: 'Subuh', akhir: 'terbit', penanda: 'matahari terbit' },
+  { key: 'dzuhur', label: 'Dzuhur', akhir: 'ashar', penanda: 'masuk waktu Ashar' },
+  { key: 'ashar', label: 'Ashar', akhir: 'maghrib', penanda: 'masuk waktu Maghrib' },
+  { key: 'maghrib', label: 'Maghrib', akhir: 'isya', penanda: 'masuk waktu Isya' },
+] as const;
+
 const WAKTU_HITUNG = WAKTU_TAMPIL.filter((w) => w.key !== 'imsak');
 
 export const keMenit = (hhmm: string) => {

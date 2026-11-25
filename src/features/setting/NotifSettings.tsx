@@ -9,12 +9,15 @@ import type { WaktuSholat } from '@/types';
 import Pilihan from '@/components/Pilihan';
 import Switch from '@/components/Switch';
 import {
+  OPSI_AKHIR,
   OPSI_IQAMAH,
   OPSI_SEBELUM,
   aktifkanPengingatSholat,
   setIqamahAktif,
   setIqamahMenit,
   setIqamahNotif,
+  setAkhirAktif,
+  setAkhirMenit,
   type WaktuIqamah,
   setAdzanAktif,
   setAdzanWaktu,
@@ -33,6 +36,8 @@ export default function NotifSettings() {
   const iqamahAktif = useAppSelector((s) => s.setting.iqamahAktif);
   const iqamahMenit = useAppSelector((s) => s.setting.iqamahMenit);
   const iqamahNotif = useAppSelector((s) => s.setting.iqamahNotif);
+  const akhirAktif = useAppSelector((s) => s.setting.akhirAktif);
+  const akhirMenit = useAppSelector((s) => s.setting.akhirMenit);
   const { memutar } = useAdzan();
   const [hasilUji, setHasilUji] = useState<HasilPutar | null>(null);
   const pushAktif = usePushAktif();
@@ -152,6 +157,40 @@ export default function NotifSettings() {
               onChange={(v) => ubahSunnah('versiBaru', v)}
             />
           </div>
+        </>
+      )}
+
+      <h2 className="mb-1 mt-8 text-sm text-stone-500">Akhir waktu sholat</h2>
+      <div className="flex min-h-[52px] items-center justify-between border-y border-stone-300/70 py-1 dark:border-neutral-800">
+        <span className="pr-3">
+          <span className="block text-[15px]">Peringatan waktu hampir habis</span>
+          <span className="block text-xs text-stone-500">
+            Untuk Subuh, Dzuhur, Ashar, dan Maghrib
+          </span>
+        </span>
+        <Switch
+          aktif={akhirAktif}
+          label="Peringatan waktu hampir habis"
+          onChange={(v) => dispatch(setAkhirAktif(v))}
+        />
+      </div>
+      {akhirAktif && (
+        <>
+          <div className="mt-3">
+            <Pilihan
+              label="Jarak peringatan"
+              value={String(akhirMenit)}
+              onChange={(v) => dispatch(setAkhirMenit(Number(v)))}
+              opsi={OPSI_AKHIR.map((m) => ({
+                value: String(m),
+                label: `${m} menit sebelum waktu habis`,
+              }))}
+            />
+          </div>
+          <p className="mt-1 text-xs leading-relaxed text-stone-500">
+            Notifikasi hanya untuk waktu sholat yang pengingatnya Anda aktifkan di atas. Aplikasi
+            tidak tahu apakah Anda sudah sholat, jadi peringatan tetap muncul.
+          </p>
         </>
       )}
 

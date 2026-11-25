@@ -12,6 +12,7 @@ export type WaktuIqamah = Exclude<WaktuSholat, 'imsak'>;
 export type MenitIqamah = Record<WaktuIqamah, number>;
 export const OPSI_IQAMAH = [3, 5, 10, 15, 20, 25, 30];
 const iqamahAwal: MenitIqamah = { subuh: 15, dzuhur: 10, ashar: 10, maghrib: 5, isya: 10 };
+export const OPSI_AKHIR = [10, 15, 20, 30];
 export const OPSI_SKALA_TEKS = [90, 100, 115, 130];
 
 interface SettingState {
@@ -32,6 +33,8 @@ interface SettingState {
   iqamahAktif: boolean;
   iqamahNotif: boolean;
   iqamahMenit: MenitIqamah;
+  akhirAktif: boolean;
+  akhirMenit: number;
   qariId: string;
 }
 
@@ -85,6 +88,7 @@ function muat(): SettingState {
   const qari = localStorage.getItem('qariId');
   const sebelum = localStorage.getItem('notifSebelum');
   const skala = Number(localStorage.getItem('skalaTeks'));
+  const akhir = Number(localStorage.getItem('akhirMenit'));
   return {
     tema: (localStorage.getItem('tema') as Tema | null) ?? 'system',
     lokasiId: lokasi?.id ?? config.defaultLokasiId,
@@ -100,6 +104,8 @@ function muat(): SettingState {
     iqamahAktif: localStorage.getItem('iqamahAktif') !== '0',
     iqamahNotif: localStorage.getItem('iqamahNotif') === '1',
     iqamahMenit: { ...iqamahAwal, ...iqamah },
+    akhirAktif: localStorage.getItem('akhirAktif') === '1',
+    akhirMenit: OPSI_AKHIR.includes(akhir) ? akhir : 15,
     notifSebelum: OPSI_SEBELUM.includes(Number(sebelum)) ? Number(sebelum) : 0,
     qariId: QARI.some((q) => q.id === qari) ? (qari as string) : QARI_AWAL,
   };
@@ -181,6 +187,14 @@ const settingSlice = createSlice({
       state.iqamahMenit[action.payload.key] = action.payload.menit;
       localStorage.setItem('iqamahMenit', JSON.stringify(state.iqamahMenit));
     },
+    setAkhirAktif(state, action: PayloadAction<boolean>) {
+      state.akhirAktif = action.payload;
+      localStorage.setItem('akhirAktif', action.payload ? '1' : '0');
+    },
+    setAkhirMenit(state, action: PayloadAction<number>) {
+      state.akhirMenit = action.payload;
+      localStorage.setItem('akhirMenit', String(action.payload));
+    },
     setSunnahAktif(state, action: PayloadAction<{ key: JenisSunnah; aktif: boolean }>) {
       state.sunnahAktif[action.payload.key] = action.payload.aktif;
       localStorage.setItem('sunnahAktif', JSON.stringify(state.sunnahAktif));
@@ -213,6 +227,8 @@ export const {
   setIqamahAktif,
   setIqamahNotif,
   setIqamahMenit,
+  setAkhirAktif,
+  setAkhirMenit,
   setNotifAktif,
   setNotifSebelum,
   setQari,

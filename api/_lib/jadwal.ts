@@ -1,6 +1,10 @@
 import { redis, type Waktu } from './umum.js';
 
-export type JadwalHari = Record<Waktu, string> & { tanggal: string; dhuha?: string };
+export type JadwalHari = Record<Waktu, string> & {
+  tanggal: string;
+  terbit?: string;
+  dhuha?: string;
+};
 export type JadwalBulan = Record<string, JadwalHari>;
 
 const API = process.env.PRAYER_API_BASE ?? 'https://api.myquran.com/v3';

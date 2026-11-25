@@ -25,8 +25,11 @@ export default function NotifScheduler() {
     iqamahAktif,
     iqamahNotif,
     iqamahMenit,
+    akhirAktif,
+    akhirMenit,
   } = useAppSelector((s) => s.setting);
   const iqamah = iqamahAktif && iqamahNotif ? iqamahMenit : null;
+  const menitAkhir = akhirAktif ? akhirMenit : null;
   const now = useNow(60_000);
   const [tick, setTick] = useState(0);
   const pushAktif = usePushAktif();
@@ -62,7 +65,16 @@ export default function NotifScheduler() {
     }
     const sekarang = new Date();
     const items = [
-      ...hitungItemNotif(hariIni, besok, notifAktif, lokasiNama, sekarang, notifSebelum, iqamah),
+      ...hitungItemNotif(
+        hariIni,
+        besok,
+        notifAktif,
+        lokasiNama,
+        sekarang,
+        notifSebelum,
+        iqamah,
+        menitAkhir,
+      ),
       ...hitungItemSunnah(hariIni, besok, sunnahAktif, sekarang),
     ].sort((a, b) => a.at - b.at);
     simpanJadwal(items);
@@ -72,13 +84,25 @@ export default function NotifScheduler() {
 
     const timer = setTimeout(
       () => {
-        tampilkanNotif(berikutnya);
+        // Beberapa pengingat bisa jatuh pada menit yang sama
+        items.filter((i) => i.at === berikutnya.at).forEach(tampilkanNotif);
         setTick((n) => n + 1);
       },
       Math.max(0, berikutnya.at - Date.now()),
     );
     return () => clearTimeout(timer);
-  }, [hariIni, besok, notifAktif, notifSebelum, sunnahAktif, lokasiNama, tick, pushAktif, iqamah]);
+  }, [
+    hariIni,
+    besok,
+    notifAktif,
+    notifSebelum,
+    sunnahAktif,
+    lokasiNama,
+    tick,
+    pushAktif,
+    iqamah,
+    menitAkhir,
+  ]);
 
   return null;
 }

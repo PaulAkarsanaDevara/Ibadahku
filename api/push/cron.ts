@@ -1,6 +1,7 @@
 import * as webpush from 'web-push';
 import { ambilJadwal, type JadwalBulan } from '../_lib/jadwal.js';
 import {
+  AKHIR_WAKTU,
   json,
   judulNotif,
   KUNCI_LANGGANAN,
@@ -103,6 +104,23 @@ export async function GET(request: Request) {
           judul: `Iqamah ${LABEL[waktu]}`,
           body: 'Luruskan dan rapatkan shaf. Pastikan HP sudah disenyapkan.',
           tag: `iqamah-${waktu}-${tanggal}`,
+          url: '/sholat',
+        });
+      }
+    }
+
+    if (hari && rec.menitAkhir) {
+      for (const waktu of rec.waktu) {
+        const batas = AKHIR_WAKTU[waktu];
+        const jamAkhir = batas && hari[batas.akhir];
+        if (!jamAkhir || !dalamJendela(menit, menitDari(jamAkhir) - rec.menitAkhir)) continue;
+        antrean.push({
+          id,
+          rec,
+          dedup: `${tanggal}:${waktu}:akhir`,
+          judul: `Waktu ${LABEL[waktu]} hampir habis`,
+          body: `${rec.menitAkhir} menit lagi ${batas.penanda} (${jamAkhir}). Bila belum sholat, segera tunaikan.`,
+          tag: `akhir-${waktu}-${tanggal}`,
           url: '/sholat',
         });
       }

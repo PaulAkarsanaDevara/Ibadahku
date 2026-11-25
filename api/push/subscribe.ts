@@ -22,18 +22,29 @@ export async function POST(request: Request) {
     return json({ error: 'Permintaan tidak valid' }, 400);
   }
 
-  const { subscription, lokasiId, lokasiNama, tz, waktu, menitSebelum, sunnah, versiApp, iqamah } =
-    body as {
-      subscription?: { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } };
-      lokasiId?: unknown;
-      lokasiNama?: unknown;
-      tz?: unknown;
-      waktu?: unknown;
-      menitSebelum?: unknown;
-      sunnah?: unknown;
-      versiApp?: unknown;
-      iqamah?: unknown;
-    };
+  const {
+    subscription,
+    lokasiId,
+    lokasiNama,
+    tz,
+    waktu,
+    menitSebelum,
+    sunnah,
+    versiApp,
+    iqamah,
+    menitAkhir,
+  } = body as {
+    subscription?: { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } };
+    lokasiId?: unknown;
+    lokasiNama?: unknown;
+    tz?: unknown;
+    waktu?: unknown;
+    menitSebelum?: unknown;
+    sunnah?: unknown;
+    versiApp?: unknown;
+    iqamah?: unknown;
+    menitAkhir?: unknown;
+  };
 
   const endpoint = subscription?.endpoint;
   const p256dh = subscription?.keys?.p256dh;
@@ -84,6 +95,14 @@ export async function POST(request: Request) {
     }
   }
 
+  const akhir =
+    typeof menitAkhir === 'number' &&
+    Number.isInteger(menitAkhir) &&
+    menitAkhir >= 1 &&
+    menitAkhir <= 60
+      ? menitAkhir
+      : 0;
+
   const rec: Langganan = {
     endpoint,
     keys: { p256dh, auth },
@@ -93,6 +112,7 @@ export async function POST(request: Request) {
     waktu: daftarWaktu,
     menitSebelum: sebelum,
     iqamah: daftarIqamah,
+    menitAkhir: akhir,
     sunnah: daftarSunnah,
     versiApp:
       typeof versiApp === 'string' && /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(versiApp)

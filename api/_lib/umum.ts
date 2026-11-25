@@ -17,6 +17,13 @@ export const LABEL: Record<Waktu, string> = {
   isya: 'Isya',
 };
 
+export const AKHIR_WAKTU: Partial<Record<Waktu, { akhir: Waktu | 'terbit'; penanda: string }>> = {
+  subuh: { akhir: 'terbit', penanda: 'matahari terbit' },
+  dzuhur: { akhir: 'ashar', penanda: 'masuk waktu Ashar' },
+  ashar: { akhir: 'maghrib', penanda: 'masuk waktu Maghrib' },
+  maghrib: { akhir: 'isya', penanda: 'masuk waktu Isya' },
+};
+
 export interface Langganan {
   endpoint: string;
   keys: { p256dh: string; auth: string };
@@ -27,6 +34,8 @@ export interface Langganan {
   menitSebelum?: number;
   /** Menit dari adzan ke iqamah per waktu sholat; kosong bila tidak mau notifikasi iqamah */
   iqamah?: Partial<Record<Waktu, number>>;
+  /** Menit sebelum waktu sholat habis; 0 bila tidak mau diperingatkan */
+  menitAkhir?: number;
   sunnah?: JenisSunnah[];
   versiApp?: string;
   updatedAt: number;
