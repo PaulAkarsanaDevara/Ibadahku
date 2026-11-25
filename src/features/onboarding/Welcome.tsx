@@ -2,14 +2,9 @@ import { useState } from 'react';
 import { BellRing, BookOpen, MapPin, Moon, WifiOff } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import LocationPicker from '@/features/setting/LocationPicker';
-import { setLokasi, setNotifAktif } from '@/features/setting/settingSlice';
-import { mintaIzin, notifDidukung } from '@/services/notification';
-import { WAKTU_TAMPIL } from '@/utils/time';
-
-const KUNCI = 'onboardingSelesai';
-
-const sudahSelesai = () =>
-  localStorage.getItem(KUNCI) === '1' || localStorage.getItem('lokasi') !== null;
+import { aktifkanPengingatSholat, setLokasi } from '@/features/setting/settingSlice';
+import { mintaIzin, notifDidukung, tundaAjakanNotif } from '@/services/notification';
+import { KUNCI_ONBOARDING, onboardingSelesai } from './status';
 
 const fitur = [
   { ikon: Moon, teks: 'Jadwal sholat dan hitung mundur untuk kotamu' },
@@ -22,7 +17,7 @@ const LANGKAH = 3;
 export default function Welcome() {
   const dispatch = useAppDispatch();
   const lokasiNama = useAppSelector((s) => s.setting.lokasiNama);
-  const [selesai, setSelesai] = useState(sudahSelesai);
+  const [selesai, setSelesai] = useState(onboardingSelesai);
   const [langkah, setLangkah] = useState(0);
   const [pilihLokasi, setPilihLokasi] = useState(false);
   const [izinDitolak, setIzinDitolak] = useState(false);
@@ -30,7 +25,8 @@ export default function Welcome() {
   if (selesai) return null;
 
   const tutup = () => {
-    localStorage.setItem(KUNCI, '1');
+    localStorage.setItem(KUNCI_ONBOARDING, '1');
+    tundaAjakanNotif();
     setSelesai(true);
   };
   const lanjut = () => (langkah === LANGKAH - 1 ? tutup() : setLangkah((n) => n + 1));
@@ -40,9 +36,7 @@ export default function Welcome() {
       setIzinDitolak(true);
       return;
     }
-    for (const w of WAKTU_TAMPIL) {
-      if (w.key !== 'imsak') dispatch(setNotifAktif({ key: w.key, aktif: true }));
-    }
+    dispatch(aktifkanPengingatSholat());
     tutup();
   }
 

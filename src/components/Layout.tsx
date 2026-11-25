@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks';
 import AdzanPlayer from '@/features/prayer/AdzanPlayer';
+import AjakNotif from '@/features/prayer/AjakNotif';
 import NotifScheduler from '@/features/prayer/NotifScheduler';
 import IqamahBanner from '@/features/prayer/IqamahBanner';
 import PushSync from '@/features/prayer/PushSync';
@@ -54,6 +55,7 @@ export default function Layout() {
         </main>
         <BottomNav />
         <UpdateBanner />
+        <AjakNotif />
       </div>
     </div>
   );

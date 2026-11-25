@@ -183,6 +183,14 @@ const settingSlice = createSlice({
       state.notifAktif[action.payload.key] = action.payload.aktif;
       localStorage.setItem('notifAktif', JSON.stringify(state.notifAktif));
     },
+    aktifkanPengingatSholat(state) {
+      const adaPilihan = Object.values(state.notifAktif).some(Boolean);
+      // Selalu objek baru agar jadwal dan push disinkronkan ulang setelah izin diberikan
+      state.notifAktif = adaPilihan
+        ? { ...state.notifAktif }
+        : { imsak: false, subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true };
+      localStorage.setItem('notifAktif', JSON.stringify(state.notifAktif));
+    },
   },
 });
 
@@ -203,5 +211,6 @@ export const {
   setNotifAktif,
   setNotifSebelum,
   setQari,
+  aktifkanPengingatSholat,
 } = settingSlice.actions;
 export default settingSlice.reducer;
