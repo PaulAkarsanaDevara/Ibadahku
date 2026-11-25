@@ -5,6 +5,7 @@ Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a 
 ## [0.26.0] - 2026-11-25
 
 ### Ditambahkan
+- Pelacak sholat (tab Pelacak di menu Sholat): tandai tiap sholat fardhu sebagai jamaah, sendiri, atau terlewat, lihat ringkasan tujuh hari dan rekap bulanan, serta hitung hutang qadha per waktu sholat. Data hanya tersimpan di perangkat.
 - Peringatan waktu sholat hampir habis untuk Subuh, Dzuhur, Ashar, dan Maghrib (opt-in di Setelan > Akhir waktu sholat): kartu hitung mundur di aplikasi dan notifikasi 10 sampai 30 menit sebelum waktunya habis.
 - Deteksi pindah kota (opt-in di Setelan > Lokasi): saat aplikasi dibuka di kota lain, muncul tawaran untuk mengganti jadwal sholat ke kota tersebut.
 

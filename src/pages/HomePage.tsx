@@ -6,6 +6,7 @@ import { id } from 'date-fns/locale';
 import AsmaHarian from '@/components/AsmaHarian';
 import HariBesarCard from '@/components/HariBesarCard';
 import InstallCard from '@/components/InstallCard';
+import PelacakCard from '@/components/PelacakCard';
 import Welcome from '@/features/onboarding/Welcome';
 import { mainNav, pintasan } from '@/components/navItems';
 import { getAllSurah, getLastRead, hadisPertamaSetelah, listKitabTersimpan } from '@/db/queries';
@@ -153,6 +154,7 @@ export default function HomePage() {
 
         <div className="mt-6">
           <SholatBerikutnya />
+          <PelacakCard />
           <LanjutBaca />
           <HadisHarian />
           <AsmaHarian />

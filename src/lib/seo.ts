@@ -121,6 +121,7 @@ export const seoHalaman: Record<string, Seo> = {
     title: 'Tasbih Digital',
     description: 'Tasbih digital untuk menghitung dzikir, dengan target hitungan dan getar.',
   },
+  '/pelacak': { title: 'Pelacak Sholat', noindex: true },
   '/bookmark': { title: 'Bookmark', noindex: true },
   '/setting': { title: 'Setelan', noindex: true },
   '/onboarding': { title: 'Mulai', noindex: true },
