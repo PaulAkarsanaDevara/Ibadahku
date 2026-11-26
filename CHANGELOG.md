@@ -2,7 +2,7 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
-## [Belum dirilis]
+## [0.28.0] - 2026-11-26
 
 ### Ditambahkan
 - Mode siaga adzan (Setelan > Suara adzan): adzan tetap bisa berbunyi saat membuka aplikasi lain atau layar terkunci selama aplikasi belum ditutup, dengan pilihan layar tetap menyala.
