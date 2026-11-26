@@ -5,13 +5,24 @@ import ChangelogSheet from './ChangelogSheet';
 
 const CEK_ULANG_MS = 30 * 60 * 1000;
 const JEDA_CEK_MS = 60 * 1000;
+const BATAS_TUNGGU_MS = 4000;
+
+// Muat ulang bawaan plugin diam saja bila halaman dibuka sebelum dikontrol service worker
+async function pasangVersiBaru() {
+  const sw = navigator.serviceWorker;
+  const reg = await sw.getRegistration().catch(() => undefined);
+  if (!reg?.waiting) return location.reload();
+  sw.addEventListener('controllerchange', () => location.reload(), { once: true });
+  setTimeout(() => location.reload(), BATAS_TUNGGU_MS);
+  reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+}
 
 export default function UpdateBanner() {
   const [lihat, setLihat] = useState(false);
   const [ditunda, setDitunda] = useState(false);
+  const [memuat, setMemuat] = useState(false);
   const {
     needRefresh: [perluMuat],
-    updateServiceWorker,
   } = useRegisterSW({
     onRegisteredSW(_url, reg) {
       if (!reg) return;
@@ -59,10 +70,14 @@ export default function UpdateBanner() {
             Nanti
           </button>
           <button
-            onClick={() => void updateServiceWorker(true)}
-            className="min-h-[44px] shrink-0 rounded-md bg-brand-600 px-4 text-sm text-white"
+            onClick={() => {
+              setMemuat(true);
+              void pasangVersiBaru();
+            }}
+            disabled={memuat}
+            className="min-h-[44px] shrink-0 rounded-md bg-brand-600 px-4 text-sm text-white disabled:opacity-70"
           >
-            Muat ulang
+            {memuat ? 'Memuat…' : 'Muat ulang'}
           </button>
         </div>
       )}
