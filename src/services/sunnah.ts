@@ -40,16 +40,16 @@ export const DAFTAR_SUNNAH: { key: JenisSunnah; label: string; ket: string }[] =
 ];
 
 export const sunnahAwal: SunnahAktif = {
-  senKam: false,
-  bidh: false,
-  jumat: false,
-  dzikirPagi: false,
-  dzikirPetang: false,
-  dhuha: false,
-  tahajud: false,
-  puasaTahunan: false,
-  isiPelacak: false,
-  versiBaru: false,
+  senKam: true,
+  bidh: true,
+  jumat: true,
+  dzikirPagi: true,
+  dzikirPetang: true,
+  dhuha: true,
+  tahajud: true,
+  puasaTahunan: true,
+  isiPelacak: true,
+  versiBaru: true,
 };
 
 export const adaSunnahAktif = (s: SunnahAktif) => Object.values(s).some(Boolean);

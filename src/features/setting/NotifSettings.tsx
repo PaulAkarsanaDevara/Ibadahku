@@ -133,7 +133,7 @@ export default function NotifSettings() {
                   <span className="block text-xs text-stone-500">{s.ket}</span>
                 </span>
                 <Switch
-                  aktif={sunnahAktif[s.key]}
+                  aktif={izin === 'granted' && sunnahAktif[s.key]}
                   label={`Pengingat ${s.label}`}
                   onChange={(v) => ubahSunnah(s.key, v)}
                 />
@@ -154,7 +154,7 @@ export default function NotifSettings() {
               </span>
             </span>
             <Switch
-              aktif={sunnahAktif.versiBaru}
+              aktif={izin === 'granted' && sunnahAktif.versiBaru}
               label="Kabar versi baru"
               onChange={(v) => ubahSunnah('versiBaru', v)}
             />

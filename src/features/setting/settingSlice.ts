@@ -108,7 +108,7 @@ function muat(): SettingState {
     iqamahAktif: localStorage.getItem('iqamahAktif') !== '0',
     iqamahNotif: localStorage.getItem('iqamahNotif') === '1',
     iqamahMenit: { ...iqamahAwal, ...iqamah },
-    akhirAktif: localStorage.getItem('akhirAktif') === '1',
+    akhirAktif: localStorage.getItem('akhirAktif') !== '0',
     akhirMenit: OPSI_AKHIR.includes(akhir) ? akhir : 15,
     notifSebelum: OPSI_SEBELUM.includes(Number(sebelum)) ? Number(sebelum) : 0,
     qariId: QARI.some((q) => q.id === qari) ? (qari as string) : QARI_AWAL,
