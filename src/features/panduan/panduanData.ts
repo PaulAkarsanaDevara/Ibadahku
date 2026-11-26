@@ -1,3 +1,5 @@
+import { PANDUAN_HAJI } from './hajiData';
+
 /** Murottal yang sudah ada di aplikasi, diputar lewat pemutar Qur'an. */
 export interface AudioSurah {
   surahId: number;
@@ -375,6 +377,11 @@ export const PANDUAN: Panduan[] = [
   },
 ];
 
+export const KELOMPOK_PANDUAN = [
+  { judul: 'Bersuci dan sholat', daftar: PANDUAN },
+  { judul: 'Haji dan umrah', daftar: PANDUAN_HAJI },
+];
+
 export function cariPanduan(id: string | undefined) {
-  return PANDUAN.find((p) => p.id === id);
+  return KELOMPOK_PANDUAN.flatMap((k) => k.daftar).find((p) => p.id === id);
 }

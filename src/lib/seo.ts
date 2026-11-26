@@ -78,9 +78,9 @@ export const seoHalaman: Record<string, Seo> = {
     noindex: true,
   },
   '/panduan': {
-    title: 'Panduan Wudhu dan Sholat',
+    title: 'Panduan Wudhu, Sholat, Haji, dan Umrah',
     description:
-      'Tata cara wudhu, tayamum, mandi wajib, sholat fardhu, sholat jenazah, dan sholat sunnah lengkap dengan bacaan Arab, latin, dan artinya.',
+      'Tata cara wudhu, tayamum, mandi wajib, sholat, haji, dan umrah lengkap dengan bacaan Arab, latin, dan artinya.',
   },
   '/ramadhan': {
     title: 'Jadwal Imsakiyah dan Pelacak Ramadhan',

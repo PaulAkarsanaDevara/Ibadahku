@@ -194,8 +194,9 @@ export default function PanduanDetailPage() {
 
       {adaBacaan && (
         <p className="mt-6 text-xs leading-relaxed text-stone-500">
-          Audio tersedia untuk Al-Fatihah dari murottal di aplikasi. Bacaan lain belum punya audio;
-          pelajari pelafalannya dari guru atau imam.
+          {p.bagian.some((b) => b.langkah.some((l) => l.audio))
+            ? 'Audio tersedia untuk Al-Fatihah dari murottal di aplikasi. Bacaan lain belum punya audio; pelajari pelafalannya dari guru atau imam.'
+            : 'Bacaan di panduan ini belum punya audio; pelajari pelafalannya dari guru atau pembimbing ibadah.'}
         </p>
       )}
       <p className="mt-6 text-xs leading-relaxed text-stone-500">{CATATAN_MAZHAB}</p>
