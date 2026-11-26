@@ -2,6 +2,11 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+
+### Diperbaiki
+- Notifikasi Web Push tidak lagi mudah hilang: pengiriman yang tertunda atau gagal masih disusulkan beberapa menit kemudian, dan perangkat yang sedang tidak terjangkau punya waktu lebih lama untuk menerimanya.
+
 ## [0.26.0] - 2026-11-25
 
 ### Ditambahkan

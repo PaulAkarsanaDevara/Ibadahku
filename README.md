@@ -102,7 +102,7 @@ Pengingat sholat yang tetap muncul saat aplikasi ditutup memakai Web Push. Serve
 3. Isi environment variables di Vercel, lalu deploy ulang. Daftarnya ada di `.env.example`: `VITE_VAPID_PUBLIC_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `CRON_SECRET`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`.
 4. Buat pemicu tiap menit di [cron-job.org](https://cron-job.org): `GET https://DOMAIN-KAMU/api/push/cron` dengan header `Authorization: Bearer <CRON_SECRET>`. Paket Vercel Hobby hanya mengizinkan cron harian, jadi pemicu menitan dari luar.
 
-Aplikasi mengirim langganan beserta lokasi, zona waktu perangkat, dan waktu sholat yang diaktifkan. Server menghitung waktunya dari jadwal lokasi itu dan mengirim dalam toleransi 2 menit, tanpa duplikat. Di iPhone, Web Push hanya jalan setelah aplikasi dipasang ke Layar Utama (iOS 16.4 atau lebih baru).
+Aplikasi mengirim langganan beserta lokasi, zona waktu perangkat, dan waktu sholat yang diaktifkan. Server menghitung waktunya dari jadwal lokasi itu dan mengirim dalam toleransi 10 menit (iqamah 5 menit), tanpa duplikat. Pengiriman yang gagal dicoba lagi pada pemicu berikutnya. Di iPhone, Web Push hanya jalan setelah aplikasi dipasang ke Layar Utama (iOS 16.4 atau lebih baru).
 
 ## Suara adzan
 

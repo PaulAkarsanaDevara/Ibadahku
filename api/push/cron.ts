@@ -21,7 +21,9 @@ import {
   puasaBesok,
 } from '../_lib/sunnah.js';
 
-const TOLERANSI_MENIT = 2;
+const TOLERANSI_MENIT = 10;
+const TOLERANSI_IQAMAH_MENIT = 5;
+const TTL_PUSH_DETIK = 15 * 60;
 const TTL_DEDUP_DETIK = 26 * 3600;
 const TTL_DEDUP_INFO_DETIK = 60 * 24 * 3600;
 const PAKET = 50;
@@ -34,12 +36,19 @@ interface Kiriman {
   body: string;
   tag: string;
   url: string;
+  ttl?: number;
   info?: boolean;
 }
 
-const dalamJendela = (menit: number, target: number) => {
+const dalamJendela = (menit: number, target: number, toleransi = TOLERANSI_MENIT) => {
   const selisih = menit - target;
-  return selisih >= 0 && selisih <= TOLERANSI_MENIT;
+  return selisih >= 0 && selisih <= toleransi;
+};
+
+// Pengingat "N menit lagi" tidak boleh terkirim setelah batasnya lewat
+const sisaMenit = (menit: number, batas: number, jarak: number) => {
+  const sisa = batas - menit;
+  return dalamJendela(menit, batas - jarak, Math.min(TOLERANSI_MENIT, jarak - 1)) ? sisa : null;
 };
 
 const menitDari = (hhmm: string) => {
@@ -77,12 +86,14 @@ export async function GET(request: Request) {
         if (!jam) continue;
         const awal = rec.menitSebelum ?? 0;
         for (const sebelum of awal > 0 ? [awal, 0] : [0]) {
-          if (!dalamJendela(menit, menitDari(jam) - sebelum)) continue;
+          const sisa = sebelum > 0 ? sisaMenit(menit, menitDari(jam), sebelum) : 0;
+          if (sisa === null || (sebelum === 0 && !dalamJendela(menit, menitDari(jam)))) continue;
           antrean.push({
             id,
             rec,
             dedup: `${tanggal}:${waktu}${sebelum > 0 ? `:${sebelum}` : ''}`,
-            judul: judulNotif(LABEL[waktu], sebelum),
+            judul: judulNotif(LABEL[waktu], sisa),
+            ttl: sisa > 0 ? sisa * 60 : undefined,
             body: `Pukul ${jam} · ${rec.lokasiNama}`,
             tag: `${waktu}-${tanggal}-${sebelum}`,
             url: sebelum === 0 && waktu !== 'imsak' ? `/sholat?adzan=${waktu}` : '/sholat',
@@ -97,10 +108,11 @@ export async function GET(request: Request) {
         const jam = hari[waktu];
         const menitIqamah = rec.iqamah?.[waktu];
         if (!jam || !menitIqamah || waktu === 'imsak' || (jumat && waktu === 'dzuhur')) continue;
-        if (!dalamJendela(menit, menitDari(jam) + menitIqamah)) continue;
+        if (!dalamJendela(menit, menitDari(jam) + menitIqamah, TOLERANSI_IQAMAH_MENIT)) continue;
         antrean.push({
           id,
           rec,
+          ttl: TOLERANSI_IQAMAH_MENIT * 60,
           dedup: `${tanggal}:${waktu}:iqamah`,
           judul: `Iqamah ${LABEL[waktu]}`,
           body: 'Luruskan dan rapatkan shaf. Pastikan HP sudah disenyapkan.',
@@ -114,13 +126,16 @@ export async function GET(request: Request) {
       for (const waktu of rec.waktu) {
         const batas = AKHIR_WAKTU[waktu];
         const jamAkhir = batas && hari[batas.akhir];
-        if (!jamAkhir || !dalamJendela(menit, menitDari(jamAkhir) - rec.menitAkhir)) continue;
+        if (!jamAkhir) continue;
+        const sisa = sisaMenit(menit, menitDari(jamAkhir), rec.menitAkhir);
+        if (sisa === null) continue;
         antrean.push({
           id,
           rec,
+          ttl: sisa * 60,
           dedup: `${tanggal}:${waktu}:akhir`,
           judul: `Waktu ${LABEL[waktu]} hampir habis`,
-          body: `${rec.menitAkhir} menit lagi ${batas.penanda} (${jamAkhir}). Bila belum sholat, segera tunaikan.`,
+          body: `${sisa} menit lagi ${batas.penanda} (${jamAkhir}). Bila belum sholat, segera tunaikan.`,
           tag: `akhir-${waktu}-${tanggal}`,
           url: '/sholat',
         });
@@ -263,11 +278,14 @@ export async function GET(request: Request) {
 
   let terkirim = 0;
   let dihapus = 0;
+  let gagal = 0;
 
   for (let i = 0; i < antrean.length; i += PAKET) {
     await Promise.all(
-      antrean.slice(i, i + PAKET).map(async ({ id, rec, dedup, judul, body, tag, url, info }) => {
-        const baru = await db.set(`push:terkirim:${id}:${dedup}`, 1, {
+      antrean.slice(i, i + PAKET).map(async (k) => {
+        const { id, rec, judul, body, tag, url, info, ttl = TTL_PUSH_DETIK } = k;
+        const kunciDedup = `push:terkirim:${id}:${k.dedup}`;
+        const baru = await db.set(kunciDedup, 1, {
           nx: true,
           ex: info ? TTL_DEDUP_INFO_DETIK : TTL_DEDUP_DETIK,
         });
@@ -276,7 +294,7 @@ export async function GET(request: Request) {
           await webpush.sendNotification(
             { endpoint: rec.endpoint, keys: rec.keys },
             JSON.stringify({ title: judul, body, tag, url }),
-            info ? { TTL: 24 * 3600, urgency: 'normal' } : { TTL: 300, urgency: 'high' },
+            info ? { TTL: 24 * 3600, urgency: 'normal' } : { TTL: ttl, urgency: 'high' },
           );
           terkirim++;
         } catch (e) {
@@ -284,11 +302,16 @@ export async function GET(request: Request) {
           if (status === 404 || status === 410) {
             await db.hdel(KUNCI_LANGGANAN, id);
             dihapus++;
+          } else {
+            // Lepas penanda agar dicoba lagi pada pemicu berikutnya
+            await db.del(kunciDedup);
+            gagal++;
+            console.error('Push gagal', status ?? (e as Error).message);
           }
         }
       }),
     );
   }
 
-  return json({ langganan: Object.keys(semua).length, terkirim, dihapus });
+  return json({ langganan: Object.keys(semua).length, terkirim, gagal, dihapus });
 }
