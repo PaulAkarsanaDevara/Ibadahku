@@ -102,7 +102,7 @@ function muat(): SettingState {
     notifAktif: { ...notifAwal, ...notif },
     adzanAktif: localStorage.getItem('adzanAktif') === '1',
     adzanWaktu: { ...adzanAwal, ...adzanWaktu },
-    siagaAktif: localStorage.getItem('siagaAktif') === '1',
+    siagaAktif: localStorage.getItem('siagaAktif') !== '0',
     siagaLayar: localStorage.getItem('siagaLayar') === '1',
     sunnahAktif: { ...sunnahAwal, ...sunnah },
     iqamahAktif: localStorage.getItem('iqamahAktif') !== '0',
