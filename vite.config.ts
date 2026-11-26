@@ -91,6 +91,16 @@ export default defineConfig(({ mode }) => {
   ).version;
   return {
     resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
+    build: {
+      rollupOptions: {
+        output: {
+          // Pola nama diganti dari bawaan agar cache perangkat yang sudah rusak tidak terpakai lagi
+          entryFileNames: 'assets/[name].[hash].js',
+          chunkFileNames: 'assets/[name].[hash].js',
+          assetFileNames: 'assets/[name].[hash][extname]',
+        },
+      },
+    },
     define: {
       'import.meta.env.VITE_SITE_URL': JSON.stringify(situs),
       __APP_VERSION__: JSON.stringify(versiApp),

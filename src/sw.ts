@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 import { clientsClaim } from 'workbox-core';
 import {
+  addPlugins,
   cleanupOutdatedCaches,
   createHandlerBoundToURL,
   precacheAndRoute,
@@ -38,6 +39,16 @@ const opsiAdzan = (url: string) =>
 
 clientsClaim();
 cleanupOutdatedCaches();
+// Halaman HTML yang menyamar sebagai berkas lain tidak boleh masuk cache
+addPlugins([
+  {
+    cacheWillUpdate: async ({ request, response }) => {
+      const html = response.headers.get('content-type')?.startsWith('text/html');
+      const wajar = !html || new URL(request.url).pathname.endsWith('.html');
+      return response.status < 400 && wajar ? response : null;
+    },
+  },
+]);
 precacheAndRoute(self.__WB_MANIFEST);
 registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html')));
 

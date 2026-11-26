@@ -74,6 +74,32 @@
         <li><a href="/kiblat">Arah kiblat</a></li>
       </ul>
     </noscript>
+    <script>
+      // Bila berkas aplikasi gagal dimuat, buang cache aplikasi lalu muat ulang sekali
+      addEventListener(
+        'error',
+        async (e) => {
+          if (e.target?.tagName !== 'SCRIPT' || !e.target.src || !navigator.onLine) return;
+          if (sessionStorage.getItem('pulihkan')) return;
+          sessionStorage.setItem('pulihkan', '1');
+          try {
+            const nama = await caches.keys();
+            await Promise.all(
+              nama.filter((n) => n.startsWith('workbox-precache')).map((n) => caches.delete(n)),
+            );
+            const daftar = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(daftar.map((r) => r.unregister()));
+            const berkas = document.querySelectorAll('script[src], link[href^="/assets/"]');
+            await Promise.all(
+              [...berkas].map((el) => fetch(el.src || el.href, { cache: 'reload' })),
+            );
+          } finally {
+            location.reload();
+          }
+        },
+        true,
+      );
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
