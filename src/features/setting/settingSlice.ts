@@ -29,6 +29,8 @@ interface SettingState {
   notifSebelum: number;
   adzanAktif: boolean;
   adzanWaktu: NotifAktif;
+  siagaAktif: boolean;
+  siagaLayar: boolean;
   sunnahAktif: SunnahAktif;
   iqamahAktif: boolean;
   iqamahNotif: boolean;
@@ -100,6 +102,8 @@ function muat(): SettingState {
     notifAktif: { ...notifAwal, ...notif },
     adzanAktif: localStorage.getItem('adzanAktif') === '1',
     adzanWaktu: { ...adzanAwal, ...adzanWaktu },
+    siagaAktif: localStorage.getItem('siagaAktif') === '1',
+    siagaLayar: localStorage.getItem('siagaLayar') === '1',
     sunnahAktif: { ...sunnahAwal, ...sunnah },
     iqamahAktif: localStorage.getItem('iqamahAktif') !== '0',
     iqamahNotif: localStorage.getItem('iqamahNotif') === '1',
@@ -175,6 +179,14 @@ const settingSlice = createSlice({
       state.adzanWaktu[action.payload.key] = action.payload.aktif;
       localStorage.setItem('adzanWaktu', JSON.stringify(state.adzanWaktu));
     },
+    setSiagaAktif(state, action: PayloadAction<boolean>) {
+      state.siagaAktif = action.payload;
+      localStorage.setItem('siagaAktif', action.payload ? '1' : '0');
+    },
+    setSiagaLayar(state, action: PayloadAction<boolean>) {
+      state.siagaLayar = action.payload;
+      localStorage.setItem('siagaLayar', action.payload ? '1' : '0');
+    },
     setIqamahAktif(state, action: PayloadAction<boolean>) {
       state.iqamahAktif = action.payload;
       localStorage.setItem('iqamahAktif', action.payload ? '1' : '0');
@@ -223,6 +235,8 @@ export const {
   setShowTajwid,
   setAdzanAktif,
   setAdzanWaktu,
+  setSiagaAktif,
+  setSiagaLayar,
   setSunnahAktif,
   setIqamahAktif,
   setIqamahNotif,

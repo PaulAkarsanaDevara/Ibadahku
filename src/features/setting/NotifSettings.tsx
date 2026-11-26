@@ -9,6 +9,7 @@ import type { WaktuSholat } from '@/types';
 import Pilihan from '@/components/Pilihan';
 import Switch from '@/components/Switch';
 import PengingatPelacak from '@/features/pelacak/PengingatPelacak';
+import AdzanLatarSettings from './AdzanLatarSettings';
 import {
   OPSI_AKHIR,
   OPSI_IQAMAH,
@@ -308,10 +309,11 @@ export default function NotifSettings() {
         <p className="text-sm text-red-700 dark:text-red-400">Adzan tidak bisa diputar.</p>
       )}
       <p className="mt-1 text-xs leading-relaxed text-stone-500">
-        Adzan hanya terdengar saat aplikasi sedang terbuka. Saat aplikasi tertutup, yang muncul
-        tetap notifikasi dengan nada bawaan perangkat. Ketuk &ldquo;Tes suara adzan&rdquo; sekali
-        agar browser mengizinkan suara otomatis.
+        Adzan diputar oleh aplikasi, jadi aplikasinya harus masih berjalan. Saat aplikasi ditutup,
+        yang muncul adalah notifikasi dengan nada dari pengaturan HP. Ketuk &ldquo;Tes suara
+        adzan&rdquo; sekali agar browser mengizinkan suara otomatis.
       </p>
+      <AdzanLatarSettings />
 
       <p className="mt-3 text-xs leading-relaxed text-stone-500">
         {pushAktif

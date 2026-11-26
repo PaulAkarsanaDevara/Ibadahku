@@ -28,6 +28,14 @@ const GETAR = { vibrate: POLA_GETAR } as NotificationOptions;
 
 const JENDELA_TERLAMBAT_MS = 10 * 60 * 1000;
 
+const waktuAdzan = (url: string) => new URL(url, self.location.origin).searchParams.get('adzan');
+
+// Notifikasi waktu sholat ditahan di layar dan diberi tombol, bila perangkat mendukung
+const opsiAdzan = (url: string) =>
+  (waktuAdzan(url)
+    ? { requireInteraction: true, actions: [{ action: 'putar', title: 'Putar adzan' }] }
+    : {}) as NotificationOptions;
+
 clientsClaim();
 cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
@@ -48,6 +56,7 @@ async function cekJadwal() {
           icon: '/icons/icon-192.png',
           badge: '/icons/badge-96.png',
           ...GETAR,
+          ...opsiAdzan(i.url ?? '/sholat'),
           data: { url: i.url ?? '/sholat' },
         }),
       ),
@@ -78,26 +87,40 @@ self.addEventListener('push', (event) => {
   } catch {
     data = { body: event.data?.text() };
   }
+  const url = data.url ?? '/sholat';
+  const waktu = waktuAdzan(url);
   event.waitUntil(
-    self.registration.showNotification(data.title ?? 'Waktu sholat', {
-      body: data.body,
-      tag: data.tag,
-      icon: '/icons/icon-192.png',
-      badge: '/icons/badge-96.png',
-      ...GETAR,
-      data: { url: data.url ?? '/sholat' },
-    }),
+    Promise.all([
+      self.registration.showNotification(data.title ?? 'Waktu sholat', {
+        body: data.body,
+        tag: data.tag,
+        icon: '/icons/icon-192.png',
+        badge: '/icons/badge-96.png',
+        ...GETAR,
+        ...opsiAdzan(url),
+        data: { url },
+      }),
+      waktu
+        ? jendelaTerbuka().then((daftar) =>
+            daftar.forEach((c) => c.postMessage({ type: 'ADZAN', waktu })),
+          )
+        : undefined,
+    ]),
   );
 });
+
+const jendelaTerbuka = () => self.clients.matchAll({ type: 'window', includeUncontrolled: true });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const url = (event.notification.data as { url?: string } | undefined)?.url ?? '/';
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((daftar) => {
+    jendelaTerbuka().then(async (daftar) => {
       const ada = daftar[0];
-      if (ada) return ada.focus().then(() => ada.navigate(url));
-      return self.clients.openWindow(url);
+      if (!ada) return self.clients.openWindow(url);
+      await ada.focus();
+      // Pindah halaman tanpa memuat ulang agar adzan dan mode siaga tidak terputus
+      ada.postMessage({ type: 'BUKA', url });
     }),
   );
 });

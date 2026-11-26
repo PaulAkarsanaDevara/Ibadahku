@@ -2,6 +2,17 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+
+### Ditambahkan
+- Mode siaga adzan (Setelan > Suara adzan): adzan tetap bisa berbunyi saat membuka aplikasi lain atau layar terkunci selama aplikasi belum ditutup, dengan pilihan layar tetap menyala.
+- Panduan mengganti nada notifikasi menjadi adzan di Android, beserta unduhan berkas adzannya.
+- Notifikasi push waktu sholat kini ikut memicu adzan bila aplikasi masih berjalan.
+
+### Diperbaiki
+- Mengetuk notifikasi tidak lagi memuat ulang aplikasi yang sedang terbuka.
+- Adzan Subuh tidak lagi gagal diputar saat perangkat offline.
+
 ## [0.27.0] - 2026-11-26
 
 ### Ditambahkan

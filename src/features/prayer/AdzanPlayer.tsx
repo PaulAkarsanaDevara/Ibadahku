@@ -1,15 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
-import { addDays } from 'date-fns';
-import { useSearchParams } from 'react-router-dom';
+import { addDays, format } from 'date-fns';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Volume2 } from 'lucide-react';
 import { useAppSelector } from '@/app/hooks';
-import { hentikanAdzan, putarAdzan, useAdzan } from '@/services/adzan';
+import {
+  aturKeteranganSiaga,
+  hentikanAdzan,
+  hentikanSiaga,
+  mulaiSiaga,
+  padaDetak,
+  putarAdzan,
+  useAdzan,
+} from '@/services/adzan';
+import { useLayarMenyala } from '@/services/useLayarMenyala';
 import type { WaktuSholat } from '@/types';
 import { ambilHari, keTanggal, kunciBulan, WAKTU_TAMPIL } from '@/utils/time';
 import { useGetJadwalBulanQuery } from './prayerApi';
 import { useNow } from './useNow';
 
-const JENDELA_TERLAMBAT_MS = 60_000;
+const JENDELA_TERLAMBAT_MS = 2 * 60_000;
+// Sedikit di atas toleransi keterlambatan pengiriman push di server
+const JENDELA_PUSH_MS = 11 * 60_000;
 const WAKTU_ADZAN = WAKTU_TAMPIL.filter((w) => w.key !== 'imsak');
 
 interface Kandidat {
@@ -19,7 +30,11 @@ interface Kandidat {
 }
 
 export default function AdzanPlayer() {
-  const { lokasiId, adzanAktif, adzanWaktu } = useAppSelector((s) => s.setting);
+  const { lokasiId, adzanAktif, adzanWaktu, siagaAktif, siagaLayar } = useAppSelector(
+    (s) => s.setting,
+  );
+  const siaga = adzanAktif && siagaAktif;
+  useLayarMenyala(siaga && siagaLayar);
   const now = useNow(60_000);
   const [tick, setTick] = useState(0);
   const sudah = useRef(new Set<string>());
@@ -43,7 +58,7 @@ export default function AdzanPlayer() {
   useEffect(() => {
     if (!dariNotif) return;
     const w = WAKTU_ADZAN.find((x) => x.key === dariNotif);
-    if (w && adzanAktif && adzanWaktu[w.key]) void putarAdzan(w.key);
+    if (w && adzanAktif && adzanWaktu[w.key] && !memutar) void putarAdzan(w.key);
     setParams(
       (p) => {
         p.delete('adzan');
@@ -58,8 +73,39 @@ export default function AdzanPlayer() {
   useEffect(() => {
     const onVisible = () => document.visibilityState === 'visible' && setTick((n) => n + 1);
     document.addEventListener('visibilitychange', onVisible);
-    return () => document.removeEventListener('visibilitychange', onVisible);
+    const lepasDetak = padaDetak(() => setTick((n) => n + 1));
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      lepasDetak();
+    };
   }, []);
+
+  // Browser bisa menolak putar otomatis atau memutus siaga, jadi dicoba lagi saat pengguna kembali
+  useEffect(() => {
+    if (!siaga) {
+      hentikanSiaga();
+      return;
+    }
+    const sambung = () => document.visibilityState === 'visible' && mulaiSiaga();
+    sambung();
+    document.addEventListener('click', sambung, true);
+    document.addEventListener('visibilitychange', sambung);
+    return () => {
+      document.removeEventListener('click', sambung, true);
+      document.removeEventListener('visibilitychange', sambung);
+    };
+  }, [siaga]);
+
+  const navigate = useNavigate();
+  useEffect(() => {
+    const sw = navigator.serviceWorker;
+    if (!sw) return;
+    const onPesan = (e: MessageEvent) => {
+      if (e.data?.type === 'BUKA') navigate(e.data.url);
+    };
+    sw.addEventListener('message', onPesan);
+    return () => sw.removeEventListener('message', onPesan);
+  }, [navigate]);
 
   useEffect(() => {
     if (!adzanAktif) {
@@ -85,6 +131,20 @@ export default function AdzanPlayer() {
       setTick((n) => n + 1);
     };
 
+    // Push menjadi pemicu cadangan bila timer halaman tertidur
+    const onPush = (e: MessageEvent) => {
+      if (e.data?.type !== 'ADZAN') return;
+      const k = semua.find(
+        (x) =>
+          x.key === e.data.waktu &&
+          Math.abs(Date.now() - x.at) < JENDELA_PUSH_MS &&
+          !sudah.current.has(x.id),
+      );
+      if (k) bunyi(k);
+    };
+    navigator.serviceWorker?.addEventListener('message', onPush);
+    const lepasPush = () => navigator.serviceWorker?.removeEventListener('message', onPush);
+
     const terlambat = semua.find(
       (k) =>
         k.at <= sekarang.getTime() &&
@@ -93,16 +153,22 @@ export default function AdzanPlayer() {
     );
     if (terlambat) {
       bunyi(terlambat);
-      return;
+      return lepasPush;
     }
 
     const berikutnya = semua
-      .filter((k) => k.at > sekarang.getTime())
+      .filter((k) => k.at > sekarang.getTime() && !sudah.current.has(k.id))
       .sort((a, b) => a.at - b.at)[0];
-    if (!berikutnya) return;
+    if (!berikutnya) return lepasPush;
+
+    const label = WAKTU_ADZAN.find((w) => w.key === berikutnya.key)?.label;
+    aturKeteranganSiaga(`Berikutnya ${label} pukul ${format(berikutnya.at, 'HH:mm')}`);
 
     const timer = setTimeout(() => bunyi(berikutnya), berikutnya.at - sekarang.getTime());
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      lepasPush();
+    };
   }, [adzanAktif, adzanWaktu, hariIni, besok, tick]);
 
   if (!memutar && !tertahan) return null;
