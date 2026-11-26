@@ -39,7 +39,7 @@ SOFTWARE.
 
 | Data | Sumber | Catatan |
 |---|---|---|
-| Qur'an, tafsir, audio, doa harian | [equran.id](https://equran.id/apidev) | Doa harian bersumber dari Hisnul Muslim |
+| Qur'an, tafsir, audio, doa harian | [equran.id](https://equran.id/apidev) | Doa harian bersumber dari Hisnul Muslim; doa tambahan di `src/features/doa/doaTambahan.ts` diambil dari kitab hadis di atas, NU Online, dan detikHikmah (tautan ada di tiap doa) |
 | Hadis | [gadingnst/hadith-api](https://github.com/gadingnst/hadith-api) (MIT) | Teks asal tafsirq.com |
 | Jadwal sholat | [api.myquran.com](https://api.myquran.com) | Data Kemenag Bimas Islam |
 | Dzikir setelah sholat | Disusun untuk proyek ini dari hadis yang masyhur | Teks Qur'an (Ayat Kursi, Al-Ikhlas, Al-Falaq, An-Nas) dari equran.id. Perlu ditinjau oleh orang yang menguasai sebelum dipakai luas |

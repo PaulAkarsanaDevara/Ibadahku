@@ -109,8 +109,7 @@ export const seoHalaman: Record<string, Seo> = {
   },
   '/doa': {
     title: 'Doa Harian',
-    description:
-      'Kumpulan doa harian dari Hisnul Muslim lengkap dengan teks Arab, latin, dan artinya.',
+    description: 'Kumpulan doa harian lengkap dengan teks Arab, latin, artinya, dan sumbernya.',
   },
   '/dzikir': {
     title: 'Dzikir Pagi dan Petang',

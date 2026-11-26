@@ -53,7 +53,7 @@ export default function DoaListPage() {
       <SubNav tabs={tabDoa} />
       <h1 className="font-display text-2xl sm:text-3xl">Doa Harian</h1>
       <p className="mt-1 text-sm text-stone-500">
-        {data ? `${data.length} doa dan dzikir dari Hisnul Muslim.` : ' '}
+        {data ? `${data.length} doa dan dzikir. Sumbernya tercantum di tiap doa.` : ' '}
       </p>
 
       {error && (

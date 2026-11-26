@@ -2,6 +2,11 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+
+### Ditambahkan
+- 22 doa dan adab baru di menu Doa: masuk, keluar, dan pergi ke masjid, sayyidul istighfar, niat puasa Ramadhan dan puasa sunnah, niat dan doa menerima zakat, doa sholat jenazah, adab saat bermimpi, saat mendengar suara hewan, bercermin, dan pembuka doa khatam Al-Qur'an. Sumbernya tercantum di tiap doa.
+
 ## [0.28.4] - 2026-11-26
 
 ### Diubah
