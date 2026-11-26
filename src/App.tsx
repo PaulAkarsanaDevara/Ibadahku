@@ -4,6 +4,7 @@ import Layout from '@/components/Layout';
 import RequireSeed from '@/components/RequireSeed';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { TAMPILKAN_MASJID } from '@/config';
+import HanyaRamadhan from '@/features/ramadhan/HanyaRamadhan';
 import HomePage from '@/pages/HomePage';
 import LanjutBacaPage from '@/pages/LanjutBacaPage';
 
@@ -61,7 +62,14 @@ export default function App() {
             />
             <Route path="panduan" element={<PanduanListPage />} />
             <Route path="panduan/:id" element={<PanduanDetailPage />} />
-            <Route path="ramadhan" element={<RamadhanPage />} />
+            <Route
+              path="ramadhan"
+              element={
+                <HanyaRamadhan>
+                  <RamadhanPage />
+                </HanyaRamadhan>
+              }
+            />
             <Route path="pelacak" element={<PelacakPage />} />
             <Route path="iqra" element={<IqraListPage />} />
             <Route path="iqra/:id" element={<IqraDetailPage />} />

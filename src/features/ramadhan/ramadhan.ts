@@ -19,7 +19,8 @@ const siang = (d: Date, geser: number) => {
 
 /** Ramadhan yang sedang berlangsung, atau yang berikutnya bila belum/sudah lewat. */
 export function cariRamadhan(sekarang: Date): InfoRamadhan | null {
-  for (let i = -29; i <= 400; i++) {
+  // Mundur 30 hari supaya sehari setelah Ramadhan masih menampilkan tahun yang sama
+  for (let i = -30; i <= 400; i++) {
     const h = keHijriah(siang(sekarang, i));
     if (h.bulan !== 9 || h.hari !== 1) continue;
     const hari: HariRamadhan[] = [];

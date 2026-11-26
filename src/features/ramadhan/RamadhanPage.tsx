@@ -95,6 +95,11 @@ export default function RamadhanPage() {
   const sisa = differenceInCalendarDays(awal, now);
   const sedang = sisa <= 0 && differenceInCalendarDays(now, akhir) <= 0;
   const keHariIni = sedang ? Math.min(info.hari.length, 1 - sisa) : 0;
+  const status = sedang
+    ? `Hari ke-${keHariIni} dari ${info.hari.length}`
+    : sisa > 0
+      ? `${sisa} hari lagi, perkiraan mulai ${format(awal, 'd MMMM yyyy', { locale: bahasaId })}`
+      : 'Perkiraan Ramadhan sudah selesai';
 
   const jadwal = { ...(a.data ?? {}), ...(b.data ?? {}) };
   const memuat = a.isLoading || b.isLoading;
@@ -109,11 +114,7 @@ export default function RamadhanPage() {
     <section>
       <SubNav tabs={tabSholat} />
       <h1 className="font-display text-2xl sm:text-3xl">Ramadhan {info.tahun} H</h1>
-      <p className="mt-1 text-sm text-stone-500">
-        {sedang
-          ? `Hari ke-${keHariIni} dari ${info.hari.length}`
-          : `${sisa} hari lagi, perkiraan mulai ${format(awal, 'd MMMM yyyy', { locale: bahasaId })}`}
-      </p>
+      <p className="mt-1 text-sm text-stone-500">{status}</p>
       <p className="mt-1 text-xs text-stone-500">
         Perkiraan kalender Umm al-Qura. Penetapan resmi pemerintah bisa berbeda satu hari.
       </p>

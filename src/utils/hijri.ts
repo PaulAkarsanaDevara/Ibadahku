@@ -49,6 +49,12 @@ const HARI_BESAR: Record<string, string> = {
 
 export const namaBulanHijriah = (bulan: number) => NAMA_BULAN[bulan - 1];
 
+// Dilebihkan sehari di awal dan akhir karena penetapan resmi bisa berbeda
+export const musimRamadhan = (sekarang = new Date()) =>
+  [-1, 0, 1].some(
+    (geser) => keHijriah(new Date(sekarang.getTime() + geser * 86_400_000)).bulan === 9,
+  );
+
 export interface JenisHari {
   besar: string | null;
   ramadhan: boolean;

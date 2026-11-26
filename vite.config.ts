@@ -16,7 +16,6 @@ const HALAMAN = [
   '/tasbih',
   '/asmaul-husna',
   '/panduan',
-  '/ramadhan',
   '/iqra',
 ];
 

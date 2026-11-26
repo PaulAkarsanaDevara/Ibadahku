@@ -12,6 +12,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { TAMPILKAN_MASJID } from '@/config';
+import { musimRamadhan } from '@/utils/hijri';
 
 export interface NavItem {
   to: string;
@@ -25,6 +26,7 @@ export interface NavItem {
 export interface TabItem {
   to: string;
   label: string;
+  tampil?: () => boolean;
 }
 
 export const mainNav: NavItem[] = [
@@ -32,7 +34,7 @@ export const mainNav: NavItem[] = [
   {
     to: '/sholat',
     label: 'Sholat',
-    desc: 'Jadwal, pelacak, kiblat, kalender, panduan, dan Ramadhan',
+    desc: 'Jadwal, pelacak, kiblat, kalender, dan panduan',
     icon: Moon,
     cocok: ['/sholat', '/pelacak', '/kiblat', '/kalender', '/masjid', '/panduan', '/ramadhan'],
   },
@@ -67,7 +69,7 @@ export const tabSholat: TabItem[] = [
   { to: '/kalender', label: 'Kalender' },
   ...(TAMPILKAN_MASJID ? [{ to: '/masjid', label: 'Masjid' }] : []),
   { to: '/panduan', label: 'Panduan' },
-  { to: '/ramadhan', label: 'Ramadhan' },
+  { to: '/ramadhan', label: 'Ramadhan', tampil: musimRamadhan },
 ];
 
 export const tabDoa: TabItem[] = [
