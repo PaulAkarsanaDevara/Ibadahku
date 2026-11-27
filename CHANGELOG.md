@@ -2,7 +2,7 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
-## [Belum dirilis]
+## [0.31.1] - 2026-11-27
 
 ### Diperbaiki
 - Nama kecamatan atau kelurahan kini muncul juga di daerah yang sebelumnya hanya menampilkan nama kota, misalnya Bekasi dan Bandar Lampung, dan pencarian lokasi GPS di Surakarta diperbaiki.
