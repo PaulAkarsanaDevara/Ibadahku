@@ -2,6 +2,15 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+
+### Ditambahkan
+- Kartu status di Setelan > Suara adzan yang menunjukkan adzan otomatis siap atau belum.
+- Ajakan memasang aplikasi di kartu yang sama saat suara adzan aktif.
+
+### Diubah
+- Bila adzan diblokir browser, sentuhan di mana saja di layar kini langsung memutarnya. Tawaran memutar hilang setelah 5 menit.
+
 ## [0.29.0] - 2026-11-26
 
 ### Ditambahkan

@@ -21,6 +21,7 @@ import { useNow } from './useNow';
 const JENDELA_TERLAMBAT_MS = 2 * 60_000;
 // Sedikit di atas toleransi keterlambatan pengiriman push di server
 const JENDELA_PUSH_MS = 11 * 60_000;
+const BATAS_SENTUH_MS = 5 * 60_000;
 const WAKTU_ADZAN = WAKTU_TAMPIL.filter((w) => w.key !== 'imsak');
 
 interface Kandidat {
@@ -38,7 +39,19 @@ export default function AdzanPlayer() {
   const now = useNow(60_000);
   const [tick, setTick] = useState(0);
   const sudah = useRef(new Set<string>());
-  const { memutar, tertahan, lanjutkan } = useAdzan();
+  const { memutar, tertahan, diblokir, lanjutkan } = useAdzan();
+
+  // Sentuhan di mana saja cukup untuk memutar, tetapi dibatasi agar adzan lama tidak tiba-tiba bunyi
+  useEffect(() => {
+    if (!diblokir) return;
+    const sentuh = () => void lanjutkan();
+    document.addEventListener('click', sentuh, { capture: true, once: true });
+    const batas = setTimeout(hentikanAdzan, BATAS_SENTUH_MS);
+    return () => {
+      document.removeEventListener('click', sentuh, true);
+      clearTimeout(batas);
+    };
+  }, [diblokir, lanjutkan]);
 
   const besokDate = addDays(now, 1);
   const bulanIni = kunciBulan(now);
@@ -180,7 +193,11 @@ export default function AdzanPlayer() {
         className="pointer-events-auto flex min-h-[48px] items-center gap-2 rounded-full bg-brand-700 px-5 text-sm text-white shadow-lg active:opacity-90 dark:bg-brand-600"
       >
         <Volume2 size={18} />
-        {tertahan ? 'Ketuk untuk memutar adzan' : 'Adzan berkumandang · Hentikan'}
+        {diblokir
+          ? 'Sentuh layar untuk memutar adzan'
+          : tertahan
+            ? 'Ketuk untuk memutar adzan'
+            : 'Adzan berkumandang · Hentikan'}
       </button>
     </div>
   );

@@ -1,6 +1,6 @@
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import Switch from '@/components/Switch';
-import { mulaiSiaga, useAdzan } from '@/services/adzan';
+import { mulaiSiaga } from '@/services/adzan';
 import { setSiagaAktif, setSiagaLayar } from './settingSlice';
 
 const LANGKAH = [
@@ -15,7 +15,6 @@ export default function AdzanLatarSettings() {
   const adzanAktif = useAppSelector((s) => s.setting.adzanAktif);
   const siagaAktif = useAppSelector((s) => s.setting.siagaAktif);
   const siagaLayar = useAppSelector((s) => s.setting.siagaLayar);
-  const { siaga } = useAdzan();
 
   function ubahSiaga(aktif: boolean) {
     // Dipanggil langsung dari ketukan agar browser mengizinkan audio
@@ -38,30 +37,19 @@ export default function AdzanLatarSettings() {
             <Switch aktif={siagaAktif} label="Mode siaga adzan" onChange={ubahSiaga} />
           </div>
           {siagaAktif && (
-            <>
-              <div className="flex min-h-[56px] items-center justify-between gap-3 border-b border-stone-300/70 py-1 pl-4 dark:border-neutral-800">
-                <span className="min-w-0">
-                  <span className="block text-[15px]">Layar tetap menyala</span>
-                  <span className="block text-xs text-stone-500">
-                    Paling andal, cocok bila HP sedang diisi daya
-                  </span>
+            <div className="flex min-h-[56px] items-center justify-between gap-3 border-b border-stone-300/70 py-1 pl-4 dark:border-neutral-800">
+              <span className="min-w-0">
+                <span className="block text-[15px]">Layar tetap menyala</span>
+                <span className="block text-xs text-stone-500">
+                  Paling andal, cocok bila HP sedang diisi daya
                 </span>
-                <Switch
-                  aktif={siagaLayar}
-                  label="Layar tetap menyala"
-                  onChange={(v) => dispatch(setSiagaLayar(v))}
-                />
-              </div>
-              <p role="status" className="mt-2 text-sm">
-                {siaga === 'aktif' ? (
-                  <span className="text-brand-700 dark:text-brand-300">Siaga aktif.</span>
-                ) : (
-                  <span className="text-red-700 dark:text-red-400">
-                    Siaga belum berjalan. Ketuk di mana saja untuk menyambungkan.
-                  </span>
-                )}
-              </p>
-            </>
+              </span>
+              <Switch
+                aktif={siagaLayar}
+                label="Layar tetap menyala"
+                onChange={(v) => dispatch(setSiagaLayar(v))}
+              />
+            </div>
           )}
           <p className="mt-1 text-xs leading-relaxed text-stone-500">
             Jangan tutup aplikasi dari daftar aplikasi terbaru. Mode ini memakai baterai lebih

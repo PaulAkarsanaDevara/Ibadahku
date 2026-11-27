@@ -15,10 +15,12 @@ export type StatusSiaga = 'mati' | 'aktif' | 'terputus';
 interface Status {
   memutar: boolean;
   tertahan: boolean;
+  // Ditolak browser karena halaman belum disentuh, bukan dijeda
+  diblokir: boolean;
   siaga: StatusSiaga;
 }
 
-const awal: Status = { memutar: false, tertahan: false, siaga: 'mati' };
+const awal: Status = { memutar: false, tertahan: false, diblokir: false, siaga: 'mati' };
 let status = awal;
 // Satu elemen dipakai untuk hening dan adzan, agar izin putar di latar belakang tetap berlaku
 let audio: HTMLAudioElement | null = null;
@@ -138,7 +140,9 @@ export function hentikanAdzan() {
     if (siagaDiminta) void putarHening();
     else lepas();
   }
-  if (status.memutar || status.tertahan) ubah({ memutar: false, tertahan: false });
+  if (status.memutar || status.tertahan) {
+    ubah({ memutar: false, tertahan: false, diblokir: false });
+  }
 }
 
 export async function putarAdzan(waktu: WaktuSholat): Promise<HasilPutar> {
@@ -156,12 +160,12 @@ export async function putarAdzan(waktu: WaktuSholat): Promise<HasilPutar> {
   aturInfoMedia(JUDUL_ADZAN);
   try {
     await a.play();
-    ubah({ memutar: true, tertahan: false });
+    ubah({ memutar: true, tertahan: false, diblokir: false });
     return 'ok';
   } catch (e) {
     if (nomor !== urutan) return 'ok';
     if ((e as DOMException).name === 'NotAllowedError') {
-      ubah({ memutar: false, tertahan: true });
+      ubah({ memutar: false, tertahan: true, diblokir: true });
       return 'tertahan';
     }
     hentikanAdzan();
@@ -173,7 +177,7 @@ async function lanjutkan() {
   if (mode !== 'adzan' || !audio) return;
   try {
     await audio.play();
-    ubah({ memutar: true, tertahan: false });
+    ubah({ memutar: true, tertahan: false, diblokir: false });
   } catch {
     hentikanAdzan();
   }
