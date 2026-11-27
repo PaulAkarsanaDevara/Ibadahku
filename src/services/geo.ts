@@ -39,7 +39,9 @@ const bersihkan = (s: string) =>
     .trim();
 
 // Nama isian kecamatan di OpenStreetMap tidak seragam antar daerah, jadi dicoba berurutan
-const ISIAN_WILAYAH = ['municipality', 'city_district', 'district', 'town', 'suburb', 'village'];
+const ISIAN_WILAYAH = ['municipality', 'city_district', 'district', 'town', 'village', 'suburb'];
+// Batas layanan Nominatim satu permintaan per detik
+const JEDA_NOMINATIM_MS = 1100;
 
 function namaWilayah(a: Record<string, string>, kota: string) {
   const namaKota = kota.replace(/^(kota|kab\.?)\s+/i, '').toLowerCase();
@@ -51,11 +53,25 @@ function namaWilayah(a: Record<string, string>, kota: string) {
   );
 }
 
-export async function cariLokasiDariKoordinat({ lat, lng }: Koordinat): Promise<Lokasi | null> {
+async function alamatDari({ lat, lng }: Koordinat, zoom: number) {
   const res = await getJson<NominatimResponse>(
-    `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&accept-language=id&lat=${lat.toFixed(2)}&lon=${lng.toFixed(2)}`,
+    `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=${zoom}&accept-language=id&lat=${lat.toFixed(2)}&lon=${lng.toFixed(2)}`,
   );
-  const a = res.address ?? {};
+  return res.address ?? {};
+}
+
+// Di sebagian daerah tingkat kecamatan tidak memuat nama wilayah atau kotanya,
+// jadi dilengkapi dari tingkat yang lebih rinci
+async function cariAlamat(titik: Koordinat) {
+  const a = await alamatDari(titik, 12);
+  if ((a.city || a.county || a.regency) && namaWilayah(a, a.city ?? '')) return a;
+  await new Promise((r) => setTimeout(r, JEDA_NOMINATIM_MS));
+  const rinci = await alamatDari(titik, 14).catch(() => ({}));
+  return { ...rinci, ...a };
+}
+
+export async function cariLokasiDariKoordinat(titik: Koordinat): Promise<Lokasi | null> {
+  const a: Record<string, string> = await cariAlamat(titik);
   const kandidat = [
     a.city,
     a.regency,
