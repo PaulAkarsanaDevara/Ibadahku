@@ -3,6 +3,7 @@ import { BellRing, BookOpen, MapPin, Moon, WifiOff } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import LocationPicker from '@/features/setting/LocationPicker';
 import { aktifkanPengingatSholat, setLokasi } from '@/features/setting/settingSlice';
+import { labelLokasi } from '@/services/lokasi';
 import { mintaIzin, notifDidukung } from '@/services/notification';
 import { KUNCI_ONBOARDING, onboardingSelesai } from './status';
 
@@ -17,6 +18,7 @@ const LANGKAH = 3;
 export default function Welcome() {
   const dispatch = useAppDispatch();
   const lokasiNama = useAppSelector((s) => s.setting.lokasiNama);
+  const lokasiArea = useAppSelector((s) => s.setting.lokasiArea);
   const [selesai, setSelesai] = useState(onboardingSelesai);
   const [langkah, setLangkah] = useState(0);
   const [pilihLokasi, setPilihLokasi] = useState(false);
@@ -83,7 +85,9 @@ export default function Welcome() {
               onClick={() => setPilihLokasi(true)}
               className="mt-6 flex min-h-[52px] items-center justify-between gap-3 border-y border-stone-300/70 text-left dark:border-neutral-800"
             >
-              <span className="min-w-0 truncate text-[15px]">{lokasiNama}</span>
+              <span className="min-w-0 truncate text-[15px]">
+                {labelLokasi(lokasiNama, lokasiArea)}
+              </span>
               <span className="shrink-0 text-sm text-brand-700 dark:text-brand-300">Ubah</span>
             </button>
           </>

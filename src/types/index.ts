@@ -3,6 +3,8 @@ export type Tema = 'light' | 'sepia' | 'dark' | 'oled' | 'system';
 export interface Lokasi {
   id: string;
   lokasi: string;
+  // Kecamatan atau kelurahan dari GPS, hanya untuk tampilan
+  area?: string;
 }
 
 export interface JadwalHari {

@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { MapPin } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import Switch from '@/components/Switch';
+import { labelLokasi } from '@/services/lokasi';
 import LocationPicker from './LocationPicker';
 import { setDeteksiPindah, setLokasi } from './settingSlice';
 
 export default function LokasiSetting() {
   const dispatch = useAppDispatch();
   const lokasiNama = useAppSelector((s) => s.setting.lokasiNama);
+  const lokasiArea = useAppSelector((s) => s.setting.lokasiArea);
   const deteksiPindah = useAppSelector((s) => s.setting.deteksiPindah);
   const [buka, setBuka] = useState(false);
 
@@ -24,7 +26,7 @@ export default function LokasiSetting() {
           className="shrink-0 text-brand-600 dark:text-brand-300"
         />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px]">{lokasiNama}</span>
+          <span className="block truncate text-[15px]">{labelLokasi(lokasiNama, lokasiArea)}</span>
           <span className="block text-xs text-stone-500">Dipakai untuk jadwal sholat</span>
         </span>
         <span className="shrink-0 text-sm text-brand-700 dark:text-brand-300">Ubah</span>
@@ -46,7 +48,7 @@ export default function LokasiSetting() {
       <p className="mt-1 text-xs leading-relaxed text-stone-500">
         Bila aktif, lokasi diperiksa saat aplikasi dibuka. Setelah berpindah sekitar 15 km, titik
         yang dibulatkan sekitar 1 km dikirim ke nominatim.openstreetmap.org untuk mengetahui nama
-        kota, lalu nama itu dicari di api.myquran.com.
+        wilayah dan kota, lalu nama kotanya dicari di api.myquran.com.
       </p>
 
       {buka && (

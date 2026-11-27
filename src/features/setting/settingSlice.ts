@@ -19,6 +19,7 @@ interface SettingState {
   tema: Tema;
   lokasiId: string;
   lokasiNama: string;
+  lokasiArea: string;
   deteksiPindah: boolean;
   fontSizeArab: number;
   skalaTeks: number;
@@ -95,6 +96,7 @@ function muat(): SettingState {
     tema: (localStorage.getItem('tema') as Tema | null) ?? 'system',
     lokasiId: lokasi?.id ?? config.defaultLokasiId,
     lokasiNama: lokasi?.lokasi ?? config.defaultLokasiNama,
+    lokasiArea: lokasi?.area ?? '',
     deteksiPindah: localStorage.getItem('deteksiPindah') === '1',
     ...tampilanAwal,
     ...tampilan,
@@ -141,6 +143,7 @@ const settingSlice = createSlice({
     setLokasi(state, action: PayloadAction<Lokasi>) {
       state.lokasiId = action.payload.id;
       state.lokasiNama = action.payload.lokasi;
+      state.lokasiArea = action.payload.area ?? '';
       localStorage.setItem('lokasi', JSON.stringify(action.payload));
     },
     setDeteksiPindah(state, action: PayloadAction<boolean>) {

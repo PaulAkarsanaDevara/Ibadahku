@@ -21,8 +21,18 @@ import { useJadwal } from './useJadwal';
 export default function PrayerPage() {
   const dispatch = useAppDispatch();
   const [pilihLokasi, setPilihLokasi] = useState(false);
-  const { now, lokasiId, lokasiNama, data, hariIni, besok, berikutnya, error, isLoading, refetch } =
-    useJadwal();
+  const {
+    now,
+    lokasiId,
+    lokasiLabel,
+    data,
+    hariIni,
+    besok,
+    berikutnya,
+    error,
+    isLoading,
+    refetch,
+  } = useJadwal();
   const [geser, setGeser] = useState(0);
 
   const bulanLihat = addMonths(startOfMonth(now), geser);
@@ -48,7 +58,7 @@ export default function PrayerPage() {
           className="-mr-2 flex min-h-[44px] max-w-[55%] items-center gap-1.5 px-2 text-sm text-brand-700 dark:text-brand-300"
         >
           <MapPin size={16} strokeWidth={1.75} className="shrink-0" />
-          <span className="truncate">{lokasiNama}</span>
+          <span className="truncate">{lokasiLabel}</span>
         </button>
       </div>
 

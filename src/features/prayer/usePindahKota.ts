@@ -66,6 +66,8 @@ export function usePindahKota() {
         if (kota.id === idSekarang.current) {
           simpan({ titik });
           setTemuan(null);
+          // Masih satu kota, cukup perbarui nama wilayahnya
+          dispatch(setLokasi(kota));
         } else if (kota.id === catatan.abaikanId) {
           simpan({ ...catatan, titik });
         } else {
@@ -86,7 +88,7 @@ export function usePindahKota() {
       document.removeEventListener('visibilitychange', cek);
       window.removeEventListener('online', cek);
     };
-  }, [aktif]);
+  }, [aktif, dispatch]);
 
   const ganti = useCallback(() => {
     if (!temuan) return;

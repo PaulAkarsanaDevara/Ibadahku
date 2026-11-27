@@ -85,8 +85,8 @@ export default function WajibIzin() {
         </ul>
         <p className="mt-2 text-xs leading-relaxed text-stone-500">
           Titik lokasi dibulatkan sekitar 1 km lalu dikirim ke nominatim.openstreetmap.org untuk
-          mengetahui nama kota. Nama kota itu dicari di api.myquran.com. Izin bisa dicabut kapan
-          saja lewat pengaturan browser.
+          mengetahui nama wilayah dan kota. Nama kota itu dicari di api.myquran.com. Izin bisa
+          dicabut kapan saja lewat pengaturan browser.
         </p>
       </div>
     </div>

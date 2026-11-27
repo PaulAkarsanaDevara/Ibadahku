@@ -38,9 +38,22 @@ const bersihkan = (s: string) =>
     .replace(/^daerah khusus ibukota\s+/i, '')
     .trim();
 
+// Nama isian kecamatan di OpenStreetMap tidak seragam antar daerah, jadi dicoba berurutan
+const ISIAN_WILAYAH = ['municipality', 'city_district', 'district', 'town', 'suburb', 'village'];
+
+function namaWilayah(a: Record<string, string>, kota: string) {
+  const namaKota = kota.replace(/^(kota|kab\.?)\s+/i, '').toLowerCase();
+  return ISIAN_WILAYAH.map((k) => a[k]?.replace(/^(kecamatan|kec\.?)\s+/i, '').trim()).find(
+    (v) =>
+      v &&
+      bersihkan(v).toLowerCase() !== namaKota &&
+      !/^jakarta (pusat|utara|barat|selatan|timur)$/i.test(v),
+  );
+}
+
 export async function cariLokasiDariKoordinat({ lat, lng }: Koordinat): Promise<Lokasi | null> {
   const res = await getJson<NominatimResponse>(
-    `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=id&lat=${lat.toFixed(2)}&lon=${lng.toFixed(2)}`,
+    `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&accept-language=id&lat=${lat.toFixed(2)}&lon=${lng.toFixed(2)}`,
   );
   const a = res.address ?? {};
   const kandidat = [
@@ -65,7 +78,8 @@ export async function cariLokasiDariKoordinat({ lat, lng }: Koordinat): Promise<
       const cocok = hasil.find((h) =>
         kota ? h.lokasi.startsWith('KOTA') : h.lokasi.startsWith('KAB'),
       );
-      return cocok ?? hasil[0];
+      const lokasi = cocok ?? hasil[0];
+      return { ...lokasi, area: namaWilayah(a, lokasi.lokasi) };
     }
   }
   return null;

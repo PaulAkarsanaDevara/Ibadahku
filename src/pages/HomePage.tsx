@@ -18,7 +18,7 @@ import { formatHitungMundur } from '@/utils/time';
 const items = mainNav.slice(1);
 
 function SholatBerikutnya() {
-  const { now, lokasiNama, berikutnya, error, isLoading } = useJadwal();
+  const { now, lokasiLabel, berikutnya, error, isLoading } = useJadwal();
 
   return (
     <Link
@@ -40,7 +40,7 @@ function SholatBerikutnya() {
             </p>
           </div>
           <p className="mt-3 flex items-center gap-1.5 text-xs text-brand-100">
-            <MapPin size={13} strokeWidth={1.75} /> {lokasiNama}
+            <MapPin size={13} strokeWidth={1.75} /> {lokasiLabel}
           </p>
         </>
       ) : (
