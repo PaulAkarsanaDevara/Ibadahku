@@ -7,6 +7,7 @@ Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a 
 ### Ditambahkan
 - Kartu status di Setelan > Suara adzan yang menunjukkan adzan otomatis siap atau belum.
 - Ajakan memasang aplikasi di kartu yang sama saat suara adzan aktif.
+- Suara adzan khusus Subuh.
 
 ### Diubah
 - Bila adzan diblokir browser, sentuhan di mana saja di layar kini langsung memutarnya. Tawaran memutar hilang setelah 5 menit.
