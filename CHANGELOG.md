@@ -2,7 +2,7 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
-## [Belum dirilis]
+## [0.32.0] - 2026-11-27
 
 ### Ditambahkan
 - Setelah aplikasi diperbarui, muncul jendela berisi apa saja yang baru dan diperbaiki di versi tersebut.
