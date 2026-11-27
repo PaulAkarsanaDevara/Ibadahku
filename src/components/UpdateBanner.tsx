@@ -14,7 +14,7 @@ async function pasangVersiBaru() {
   if (!reg?.waiting) return location.reload();
   sw.addEventListener('controllerchange', () => location.reload(), { once: true });
   setTimeout(() => location.reload(), BATAS_TUNGGU_MS);
-  reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+  reg.waiting.postMessage({ type: 'SKIP_WAITING', muatSendiri: true });
 }
 
 export default function UpdateBanner() {

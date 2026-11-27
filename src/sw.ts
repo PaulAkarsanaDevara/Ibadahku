@@ -74,8 +74,26 @@ async function cekJadwal() {
   );
 }
 
+// Tombol Muat ulang versi lama bisa mengaktifkan versi baru tanpa memuat ulang halaman,
+// jadi halaman yang tidak memuat ulang sendiri dibantu dari sini
+let bantuMuatUlang = false;
+
+async function muatUlangHalaman() {
+  await self.clients.claim();
+  const daftar = await self.clients.matchAll({ type: 'window' });
+  // Tidak ditunggu: permintaan halaman baru tertahan sampai aktivasi selesai
+  daftar.forEach((c) => void c.navigate(c.url).catch(() => null));
+}
+
+self.addEventListener('activate', (event) => {
+  if (bantuMuatUlang) event.waitUntil(muatUlangHalaman());
+});
+
 self.addEventListener('message', (event) => {
-  if (event.data?.type === 'SKIP_WAITING') void self.skipWaiting();
+  if (event.data?.type === 'SKIP_WAITING') {
+    bantuMuatUlang = !event.data.muatSendiri;
+    void self.skipWaiting();
+  }
   if (event.data?.type === 'CEK_JADWAL') event.waitUntil(cekJadwal());
 });
 
