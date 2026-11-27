@@ -14,6 +14,7 @@ import BottomNav from './BottomNav';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
 import UpdateBanner from './UpdateBanner';
+import YangBaru from './YangBaru';
 
 export default function Layout() {
   const tema = useAppSelector((s) => s.setting.tema);
@@ -59,6 +60,7 @@ export default function Layout() {
         </main>
         <BottomNav />
         <UpdateBanner />
+        <YangBaru />
         <WajibIzin />
       </div>
     </div>

@@ -47,34 +47,54 @@ export function useVersiTerbaru() {
   return useMemo(() => parse(changelogMd).find((r) => adalahVersi(r.versi))?.versi ?? null, []);
 }
 
+const bandingkan = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true });
+
+// Tanpa versi awal, hanya rilis yang sedang dipakai yang diambil
+export function useRilisBaru(sejak: string, sampai: string) {
+  return useMemo(
+    () =>
+      parse(changelogMd).filter(
+        (r) =>
+          adalahVersi(r.versi) &&
+          bandingkan(r.versi, sampai) <= 0 &&
+          (sejak ? bandingkan(r.versi, sejak) > 0 : r.versi === sampai),
+      ),
+    [sejak, sampai],
+  );
+}
+
+export function DaftarRilis({ rilis }: { rilis: Rilis[] }) {
+  return (
+    <div className="space-y-6">
+      {rilis.map((r) => (
+        <article key={r.versi}>
+          <h3 className="font-display text-base">
+            {adalahVersi(r.versi) ? `Versi ${r.versi}` : r.versi}
+            {r.tanggal && <span className="ml-2 text-sm text-stone-500">{r.tanggal}</span>}
+          </h3>
+          {r.catatan && <p className="mt-1 text-sm text-stone-500">{r.catatan}</p>}
+          {r.bagian.map((b) => (
+            <div key={b.judul} className="mt-3">
+              <h4 className="text-sm font-medium text-brand-700 dark:text-brand-300">{b.judul}</h4>
+              <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">
+                {b.butir.map((t) => (
+                  <li key={t}>{bersihkan(t)}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </article>
+      ))}
+    </div>
+  );
+}
+
 export default function ChangelogSheet({ onTutup }: { onTutup: () => void }) {
   const rilis = useMemo(() => parse(changelogMd), []);
 
   return (
     <Sheet judul="Riwayat perubahan" onTutup={onTutup}>
-      <div className="space-y-6">
-        {rilis.map((r) => (
-          <article key={r.versi}>
-            <h3 className="font-display text-base">
-              {adalahVersi(r.versi) ? `Versi ${r.versi}` : r.versi}
-              {r.tanggal && <span className="ml-2 text-sm text-stone-500">{r.tanggal}</span>}
-            </h3>
-            {r.catatan && <p className="mt-1 text-sm text-stone-500">{r.catatan}</p>}
-            {r.bagian.map((b) => (
-              <div key={b.judul} className="mt-3">
-                <h4 className="text-sm font-medium text-brand-700 dark:text-brand-300">
-                  {b.judul}
-                </h4>
-                <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">
-                  {b.butir.map((t) => (
-                    <li key={t}>{bersihkan(t)}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </article>
-        ))}
-      </div>
+      <DaftarRilis rilis={rilis} />
     </Sheet>
   );
 }
