@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
+import { DESKTOP } from '@/services/desktop';
 import { mintaIzin, notifDidukung } from '@/services/notification';
 import { hentikanAdzan, putarAdzan, useAdzan, type HasilPutar } from '@/services/adzan';
 import { usePushAktif } from '@/services/push';
@@ -144,7 +145,7 @@ export default function NotifSettings() {
         </>
       )}
 
-      {izin !== 'tidak-didukung' && (
+      {!DESKTOP && izin !== 'tidak-didukung' && (
         <>
           <h2 className="mb-1 mt-8 text-sm text-stone-500">Info aplikasi</h2>
           <div className="flex min-h-[56px] items-center justify-between gap-3 border-y border-stone-300/70 py-1 dark:border-neutral-800">
@@ -250,8 +251,8 @@ export default function NotifSettings() {
             <span className="pr-3">
               <span className="block text-[15px]">Notifikasi saat iqamah tiba</span>
               <span className="block text-xs text-stone-500">
-                Juga muncul saat aplikasi tertutup. Hanya untuk waktu sholat yang pengingatnya Anda
-                aktifkan di atas.
+                {!DESKTOP && 'Juga muncul saat aplikasi tertutup. '}Hanya untuk waktu sholat yang
+                pengingatnya Anda aktifkan di atas.
               </span>
             </span>
             <Switch
@@ -310,19 +311,28 @@ export default function NotifSettings() {
       {hasilUji === 'gagal' && (
         <p className="text-sm text-red-700 dark:text-red-400">Adzan tidak bisa diputar.</p>
       )}
-      <p className="mt-1 text-xs leading-relaxed text-stone-500">
-        Adzan berbunyi otomatis hanya selama Ibadahku tidak ditutup. Untuk latar belakang, nyalakan
-        mode siaga di bawah. Saat aplikasi ditutup, yang muncul adalah notifikasi dengan nada dari
-        pengaturan HP. Ketuk &ldquo;Tes suara adzan&rdquo; sekali agar browser mengizinkan suara
-        otomatis.
-      </p>
-      <AdzanLatarSettings />
+      {DESKTOP ? (
+        <p className="mt-1 text-xs leading-relaxed text-stone-500">
+          Adzan dan pengingat tetap berjalan saat jendela ditutup, karena Ibadahku berpindah ke ikon
+          di dekat jam. Keduanya berhenti bila aplikasi dikeluarkan atau komputer tidur.
+        </p>
+      ) : (
+        <>
+          <p className="mt-1 text-xs leading-relaxed text-stone-500">
+            Adzan berbunyi otomatis hanya selama Ibadahku tidak ditutup. Untuk latar belakang,
+            nyalakan mode siaga di bawah. Saat aplikasi ditutup, yang muncul adalah notifikasi
+            dengan nada dari pengaturan HP. Ketuk &ldquo;Tes suara adzan&rdquo; sekali agar browser
+            mengizinkan suara otomatis.
+          </p>
+          <AdzanLatarSettings />
 
-      <p className="mt-3 text-xs leading-relaxed text-stone-500">
-        {pushAktif
-          ? 'Pengingat dikirim lewat Web Push, jadi tetap muncul tepat waktu meski aplikasi ditutup.'
-          : 'Notifikasi tepat waktu saat aplikasi terbuka atau berjalan di latar belakang. Jika browser ditutup penuh, pengingat bisa terlambat atau tidak muncul.'}
-      </p>
+          <p className="mt-3 text-xs leading-relaxed text-stone-500">
+            {pushAktif
+              ? 'Pengingat dikirim lewat Web Push, jadi tetap muncul tepat waktu meski aplikasi ditutup.'
+              : 'Notifikasi tepat waktu saat aplikasi terbuka atau berjalan di latar belakang. Jika browser ditutup penuh, pengingat bisa terlambat atau tidak muncul.'}
+          </p>
+        </>
+      )}
     </div>
   );
 }

@@ -12,6 +12,7 @@ import {
   putarAdzan,
   useAdzan,
 } from '@/services/adzan';
+import { DESKTOP } from '@/services/desktop';
 import { useLayarMenyala } from '@/services/useLayarMenyala';
 import type { WaktuSholat } from '@/types';
 import { ambilHari, keTanggal, kunciBulan, WAKTU_TAMPIL } from '@/utils/time';
@@ -34,7 +35,8 @@ export default function AdzanPlayer() {
   const { lokasiId, adzanAktif, adzanWaktu, siagaAktif, siagaLayar } = useAppSelector(
     (s) => s.setting,
   );
-  const siaga = adzanAktif && siagaAktif;
+  // Di desktop halaman tidak pernah ditidurkan, jadi mode siaga tidak diperlukan
+  const siaga = !DESKTOP && adzanAktif && siagaAktif;
   useLayarMenyala(siaga && siagaLayar);
   const now = useNow(60_000);
   const [tick, setTick] = useState(0);

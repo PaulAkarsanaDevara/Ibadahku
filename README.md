@@ -72,6 +72,16 @@ npm run seed:hadis
 - **Jadwal sholat**: diambil dari API per bulan, lalu di-cache di IndexedDB per lokasi dan bulan.
 - **Audio murottal**: di-stream, jadi butuh internet.
 
+## Aplikasi desktop (Electron)
+
+```bash
+npm run seed:fetch     # sekali, bila public/data belum ada
+npm run desktop        # build lalu jalankan
+npm run dist:desktop   # installer Windows di release/
+```
+
+Menutup jendela hanya menyembunyikannya ke ikon dekat jam, sehingga adzan dan pengingat tetap berjalan. Keduanya berhenti bila aplikasi dikeluarkan atau komputer tidur. Versi terpasang ikut berjalan saat Windows menyala (bisa dimatikan lewat menu ikon tersebut). Installer belum ditandatangani, jadi Windows SmartScreen akan menampilkan peringatan.
+
 ## Deploy
 
 Repo ini sudah menyertakan `vercel.json`. Impor repo ke Vercel tanpa mengubah pengaturan build. Build menjalankan `seed:fetch` terlebih dahulu, jadi butuh akses internet dan waktunya lebih lama. Output ± 85 MB karena data ikut ke `dist/`.

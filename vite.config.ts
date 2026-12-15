@@ -92,6 +92,7 @@ export default defineConfig(({ mode }) => {
   return {
     resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
     build: {
+      outDir: mode === 'desktop' ? 'dist-desktop' : 'dist',
       rollupOptions: {
         output: {
           // Pola nama diganti dari bawaan agar cache perangkat yang sudah rusak tidak terpakai lagi
@@ -110,6 +111,8 @@ export default defineConfig(({ mode }) => {
       versiPlugin(versiApp),
       react(),
       VitePWA({
+        // Aplikasi desktop membaca berkas dari paketnya sendiri, tidak perlu service worker
+        disable: mode === 'desktop',
         strategies: 'injectManifest',
         srcDir: 'src',
         filename: 'sw.ts',
