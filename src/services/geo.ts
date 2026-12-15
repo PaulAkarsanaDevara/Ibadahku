@@ -1,3 +1,5 @@
+import { Geolocation } from '@capacitor/geolocation';
+import { diApk } from '@/native/platform';
 import type { Lokasi } from '@/types';
 import { getJson } from './http';
 import { cariKota } from './lokasi';
@@ -9,7 +11,23 @@ export interface Koordinat {
 
 export const IZIN_LOKASI_DITOLAK = 'Izin lokasi ditolak';
 
+const OPSI_POSISI = { enableHighAccuracy: false, timeout: 10000, maximumAge: 10 * 60 * 1000 };
+
+async function posisiApk(): Promise<Koordinat> {
+  try {
+    let izin = await Geolocation.checkPermissions();
+    if (izin.coarseLocation !== 'granted') izin = await Geolocation.requestPermissions();
+    if (izin.coarseLocation !== 'granted') throw new Error(IZIN_LOKASI_DITOLAK);
+    const { coords } = await Geolocation.getCurrentPosition(OPSI_POSISI);
+    return { lat: coords.latitude, lng: coords.longitude };
+  } catch (e) {
+    if (e instanceof Error && e.message === IZIN_LOKASI_DITOLAK) throw e;
+    throw new Error('Lokasi tidak dapat ditentukan', { cause: e });
+  }
+}
+
 export function getPosisi(): Promise<Koordinat> {
+  if (diApk) return posisiApk();
   return new Promise((resolve, reject) => {
     if (!('geolocation' in navigator)) {
       reject(new Error('Perangkat tidak mendukung GPS'));
@@ -23,7 +41,7 @@ export function getPosisi(): Promise<Koordinat> {
             e.code === e.PERMISSION_DENIED ? IZIN_LOKASI_DITOLAK : 'Lokasi tidak dapat ditentukan',
           ),
         ),
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 10 * 60 * 1000 },
+      OPSI_POSISI,
     );
   });
 }

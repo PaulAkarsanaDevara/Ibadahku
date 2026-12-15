@@ -21,6 +21,7 @@ export default function Sheet({ judul, onTutup, children }: Props) {
     >
       <div
         role="dialog"
+        data-bisa-ditutup
         aria-label={judul}
         onClick={(e) => e.stopPropagation()}
         className="flex max-h-[85dvh] w-full flex-col rounded-t-xl bg-paper pb-[env(safe-area-inset-bottom)] sm:max-w-xl sm:rounded-xl dark:bg-night"

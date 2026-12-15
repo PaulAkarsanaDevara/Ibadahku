@@ -1,19 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Geolocation } from '@capacitor/geolocation';
 import { useAppDispatch } from '@/app/hooks';
 import { aktifkanPengingatSholat, setLokasi } from '@/features/setting/settingSlice';
 import { cariLokasiDariKoordinat, getPosisi, IZIN_LOKASI_DITOLAK } from '@/services/geo';
-import { mintaIzin, notifDidukung } from '@/services/notification';
+import { diApk } from '@/native/platform';
+import { izinNotif, mintaIzin, notifDidukung, segarkanIzin } from '@/services/notification';
 
 export type StatusIzin = 'cek' | 'belum' | 'ditolak' | 'ok';
 
 const KUNCI_LOKASI = 'lokasiDiizinkan';
 
 const statusNotif = (): StatusIzin => {
-  if (!notifDidukung() || Notification.permission === 'granted') return 'ok';
-  return Notification.permission === 'denied' ? 'ditolak' : 'belum';
+  if (!notifDidukung() || izinNotif() === 'granted') return 'ok';
+  return izinNotif() === 'denied' ? 'ditolak' : 'belum';
 };
 
 export async function statusLokasi(): Promise<StatusIzin> {
+  if (diApk) {
+    // Gagal diperiksa berarti layanan lokasi HP dimatikan; pengguna tidak ditahan
+    const izin = await Geolocation.checkPermissions().catch(() => null);
+    if (!izin || izin.coarseLocation === 'granted') return 'ok';
+    return izin.coarseLocation === 'denied' ? 'ditolak' : 'belum';
+  }
   if (!('geolocation' in navigator)) return 'ok';
   const izin = await navigator.permissions?.query({ name: 'geolocation' }).catch(() => null);
   if (izin?.state === 'granted') return 'ok';
@@ -31,16 +39,22 @@ export function useIzinWajib() {
   const [lokasi, setStatusLokasi] = useState<StatusIzin>('cek');
   const [mencari, setMencari] = useState(false);
   const notifSebelumnya = useRef(notif);
+  const notifDiketahui = useRef(!diApk);
 
   // Diperiksa ulang saat pengguna kembali, misalnya setelah mengubah izin di pengaturan browser
   useEffect(() => {
-    const segar = () => {
+    const segar = async () => {
+      await segarkanIzin().catch(() => undefined);
+      // Hasil pemeriksaan pertama di APK bukan izin yang baru diberikan
+      if (!notifDiketahui.current) {
+        notifDiketahui.current = true;
+        notifSebelumnya.current = statusNotif();
+      }
       setNotif(statusNotif());
-      statusLokasi().then((s) =>
-        setStatusLokasi((lama) => (lama === 'ditolak' && s === 'belum' ? lama : s)),
-      );
+      const s = await statusLokasi();
+      setStatusLokasi((lama) => (lama === 'ditolak' && s === 'belum' ? lama : s));
     };
-    segar();
+    void segar();
     window.addEventListener('focus', segar);
     document.addEventListener('visibilitychange', segar);
     return () => {

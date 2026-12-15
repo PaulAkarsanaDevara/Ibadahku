@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
-import { mintaIzin, notifDidukung } from '@/services/notification';
+import { diApk } from '@/native/platform';
+import { mintaIzin, notifDidukung, useIzinNotif } from '@/services/notification';
 import { hentikanAdzan, putarAdzan, useAdzan, type HasilPutar } from '@/services/adzan';
 import { usePushAktif } from '@/services/push';
 import { DAFTAR_SUNNAH, type JenisSunnah } from '@/services/sunnah';
@@ -45,7 +46,8 @@ export default function NotifSettings() {
   const [hasilUji, setHasilUji] = useState<HasilPutar | null>(null);
   const pushAktif = usePushAktif();
   // Dibaca tiap render karena izin juga bisa diberikan lewat modal ajakan
-  const izin = notifDidukung() ? Notification.permission : 'tidak-didukung';
+  const statusIzin = useIzinNotif();
+  const izin = notifDidukung() ? statusIzin : 'tidak-didukung';
   const [, setHasilIzin] = useState<NotificationPermission>();
 
   async function ubah(key: WaktuSholat, aktif: boolean) {
@@ -84,7 +86,9 @@ export default function NotifSettings() {
       )}
       {izin === 'denied' && (
         <p className="text-sm text-red-700 dark:text-red-400">
-          Izin notifikasi diblokir. Aktifkan lewat pengaturan situs di browser, lalu muat ulang.
+          {diApk
+            ? 'Izin notifikasi diblokir. Aktifkan lewat setelan aplikasi di HP, lalu kembali ke sini.'
+            : 'Izin notifikasi diblokir. Aktifkan lewat pengaturan situs di browser, lalu muat ulang.'}
         </p>
       )}
 
@@ -144,7 +148,7 @@ export default function NotifSettings() {
         </>
       )}
 
-      {izin !== 'tidak-didukung' && (
+      {izin !== 'tidak-didukung' && !diApk && (
         <>
           <h2 className="mb-1 mt-8 text-sm text-stone-500">Info aplikasi</h2>
           <div className="flex min-h-[56px] items-center justify-between gap-3 border-y border-stone-300/70 py-1 dark:border-neutral-800">
@@ -311,17 +315,25 @@ export default function NotifSettings() {
         <p className="text-sm text-red-700 dark:text-red-400">Adzan tidak bisa diputar.</p>
       )}
       <p className="mt-1 text-xs leading-relaxed text-stone-500">
-        Adzan berbunyi otomatis hanya selama Ibadahku tidak ditutup. Untuk latar belakang, nyalakan
-        mode siaga di bawah. Saat aplikasi ditutup, yang muncul adalah notifikasi dengan nada dari
-        pengaturan HP. Ketuk &ldquo;Tes suara adzan&rdquo; sekali agar browser mengizinkan suara
-        otomatis.
+        {diApk ? (
+          'Untuk waktu yang pengingatnya aktif, adzan berbunyi lewat notifikasi meski aplikasi ditutup. Suaranya mengikuti volume dan mode senyap HP. Geser notifikasi untuk menghentikannya.'
+        ) : (
+          <>
+            Adzan berbunyi otomatis hanya selama Ibadahku tidak ditutup. Untuk latar belakang,
+            nyalakan mode siaga di bawah. Saat aplikasi ditutup, yang muncul adalah notifikasi
+            dengan nada dari pengaturan HP. Ketuk &ldquo;Tes suara adzan&rdquo; sekali agar browser
+            mengizinkan suara otomatis.
+          </>
+        )}
       </p>
-      <AdzanLatarSettings />
+      {!diApk && <AdzanLatarSettings />}
 
       <p className="mt-3 text-xs leading-relaxed text-stone-500">
-        {pushAktif
-          ? 'Pengingat dikirim lewat Web Push, jadi tetap muncul tepat waktu meski aplikasi ditutup.'
-          : 'Notifikasi tepat waktu saat aplikasi terbuka atau berjalan di latar belakang. Jika browser ditutup penuh, pengingat bisa terlambat atau tidak muncul.'}
+        {diApk
+          ? 'Pengingat dijadwalkan di HP untuk 14 hari ke depan dan diperbarui tiap aplikasi dibuka. Bila HP membatasi aplikasi di latar belakang, matikan penghemat baterai untuk Ibadahku.'
+          : pushAktif
+            ? 'Pengingat dikirim lewat Web Push, jadi tetap muncul tepat waktu meski aplikasi ditutup.'
+            : 'Notifikasi tepat waktu saat aplikasi terbuka atau berjalan di latar belakang. Jika browser ditutup penuh, pengingat bisa terlambat atau tidak muncul.'}
       </p>
     </div>
   );

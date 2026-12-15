@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
+import { Share } from '@capacitor/share';
 import { Check, Share2 } from 'lucide-react';
+import { diApk } from '@/native/platform';
 
 interface Props {
   judul: string;
@@ -19,6 +21,11 @@ export default function ShareButton({ judul, getTeks, className = '', size = 18 
 
   async function bagikan() {
     const teks = getTeks();
+    if (diApk) {
+      // Menutup lembar bagikan juga dilaporkan sebagai galat
+      await Share.share({ title: judul, text: teks }).catch(() => undefined);
+      return;
+    }
     if (navigator.share) {
       try {
         await navigator.share({ title: judul, text: teks });
