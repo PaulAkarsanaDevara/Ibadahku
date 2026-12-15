@@ -5,6 +5,7 @@ import { useAppSelector } from '@/app/hooks';
 import AdzanPlayer from '@/features/prayer/AdzanPlayer';
 import WajibIzin from '@/features/izin/WajibIzin';
 import NotifScheduler from '@/features/prayer/NotifScheduler';
+import SinkronWidget from '@/features/prayer/SinkronWidget';
 import IqamahBanner from '@/features/prayer/IqamahBanner';
 import AkhirWaktuBanner from '@/features/prayer/AkhirWaktuBanner';
 import PindahKotaBanner from '@/features/prayer/PindahKotaBanner';
@@ -61,6 +62,7 @@ export default function Layout() {
     <div className="flex min-h-dvh">
       <JembatanApk />
       <NotifScheduler />
+      <SinkronWidget />
       <PushSync />
       <AdzanPlayer />
       <PemutarQuran />

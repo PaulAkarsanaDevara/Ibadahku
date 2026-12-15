@@ -2,6 +2,7 @@ import SubNav from '@/components/SubNav';
 import { tabSholat } from '@/components/navItems';
 import { useState } from 'react';
 import { Crosshair } from 'lucide-react';
+import { diApk } from '@/native/platform';
 import { getPosisi, type Koordinat } from '@/services/geo';
 import { hitungBearing, selisihSudut } from '@/utils/bearing';
 import CompassDial from './CompassDial';
@@ -21,7 +22,7 @@ export default function QiblaPage() {
   const [koordinat, setKoordinat] = useState<Koordinat | null>(muatKoordinat);
   const [memuat, setMemuat] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { heading, status, aktifkan } = useCompass();
+  const { heading, status, akurasi, aktifkan } = useCompass(koordinat);
 
   async function deteksi() {
     setMemuat(true);
@@ -90,9 +91,16 @@ export default function QiblaPage() {
                 Menunggu sensor. Perangkat tanpa sensor kompas hanya menampilkan sudut di atas.
               </p>
             )}
+            {diApk && status === 'aktif' && heading !== null && akurasi !== null && akurasi < 2 && (
+              <p className="text-stone-500">
+                Kompas kurang akurat. Gerakkan HP membentuk angka 8 beberapa kali, jauh dari logam
+                dan magnet.
+              </p>
+            )}
             {status === 'ditolak' && (
               <p className="text-stone-500">
-                Izin sensor ditolak. Aktifkan lewat pengaturan browser, lalu muat ulang halaman.
+                Izin sensor ditolak. Aktifkan lewat pengaturan {diApk ? 'aplikasi' : 'browser'},
+                lalu muat ulang halaman.
               </p>
             )}
             {status === 'tidak-didukung' && (

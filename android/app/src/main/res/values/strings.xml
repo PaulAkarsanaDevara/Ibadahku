@@ -4,4 +4,5 @@
     <string name="title_activity_main">Ibadahku</string>
     <string name="package_name">com.ibadahku.app</string>
     <string name="custom_url_scheme">com.ibadahku.app</string>
+    <string name="widget_deskripsi">Waktu sholat berikutnya dan jadwal hari ini</string>
 </resources>
