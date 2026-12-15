@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import type { Tema } from '@/types';
 import ChangelogSetting from './ChangelogSetting';
@@ -66,6 +67,14 @@ export default function SettingPage() {
       <NotifSettings />
       <PenyimpananSetting />
       <ChangelogSetting />
+
+      <h2 className="mb-2 mt-6 text-sm text-stone-500">Aplikasi</h2>
+      <Link
+        to="/unduh"
+        className="flex min-h-[44px] items-center text-sm text-brand-700 dark:text-brand-300"
+      >
+        Unduh aplikasi Android dan Windows
+      </Link>
     </section>
   );
 }

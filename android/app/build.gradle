@@ -20,7 +20,22 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Kunci tetap dari CI; tanpa itu Gradle memakai kunci debug bawaan
+    def kunciRilis = System.getenv('APK_KEYSTORE')
+    if (kunciRilis) {
+        signingConfigs {
+            rilis {
+                storeFile file(kunciRilis)
+                storePassword System.getenv('APK_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('APK_KEY_ALIAS')
+                keyPassword System.getenv('APK_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
+        debug {
+            if (kunciRilis) signingConfig signingConfigs.rilis
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'

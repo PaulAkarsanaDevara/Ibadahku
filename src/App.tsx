@@ -30,6 +30,7 @@ const IqraListPage = halaman(() => import('@/features/iqra/IqraListPage'));
 const IqraDetailPage = halaman(() => import('@/features/iqra/IqraDetailPage'));
 const QiblaPage = halaman(() => import('@/features/qibla/QiblaPage'));
 const BookmarkPage = halaman(() => import('@/features/bookmark/BookmarkPage'));
+const UnduhPage = halaman(() => import('@/features/unduh/UnduhPage'));
 const SettingPage = halaman(() => import('@/features/setting/SettingPage'));
 
 export default function App() {
@@ -75,6 +76,7 @@ export default function App() {
             <Route path="iqra/:id" element={<IqraDetailPage />} />
             <Route path="bookmark" element={<BookmarkPage />} />
             <Route path="setting" element={<SettingPage />} />
+            <Route path="unduh" element={<UnduhPage />} />
           </Route>
         </Routes>
       </BrowserRouter>

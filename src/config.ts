@@ -10,3 +10,6 @@ export const SEED_VERSION = 1;
 
 // Menu Masjid disembunyikan sementara; ubah ke true untuk menampilkannya lagi
 export const TAMPILKAN_MASJID: boolean = false;
+
+// Repo tempat APK dan installer desktop diterbitkan lewat GitHub Releases
+export const REPO_RILIS = 'PaulAkarsanaDevara/Ibadahku';
