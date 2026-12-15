@@ -16,6 +16,12 @@ export default function LocationPicker({ onPilih, onTutup }: Props) {
   const [pesan, setPesan] = useState<string | null>(null);
 
   useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onTutup();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onTutup]);
+
+  useEffect(() => {
     if (kata.trim().length < 3) return;
     let batal = false;
     const t = setTimeout(async () => {
@@ -60,6 +66,7 @@ export default function LocationPicker({ onPilih, onTutup }: Props) {
     >
       <div
         role="dialog"
+        data-bisa-ditutup
         aria-label="Pilih lokasi"
         onClick={(e) => e.stopPropagation()}
         className="flex max-h-[85dvh] w-full flex-col rounded-t-xl bg-paper pb-[env(safe-area-inset-bottom)] sm:max-w-md sm:rounded-xl dark:bg-night"

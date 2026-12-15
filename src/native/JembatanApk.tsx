@@ -11,7 +11,10 @@ export default function JembatanApk() {
   useEffect(() => {
     if (!diApk) return;
     const kembali = App.addListener('backButton', ({ canGoBack }) => {
-      if (canGoBack) window.history.back();
+      // Panel yang sedang terbuka ditutup dulu; semuanya sudah mendengarkan tombol Escape
+      if (document.querySelector('[data-bisa-ditutup]')) {
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      } else if (canGoBack) window.history.back();
       else void App.minimizeApp();
     });
     return () => void kembali.then((h) => h.remove());

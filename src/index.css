@@ -70,3 +70,14 @@ a {
 .dark .tj-15,
 .dark .tj-16,
 .dark .tj-17 { color: #6b7280; }
+
+/* Di APK, menekan lama tombol dan navigasi tidak menyorot teks seperti halaman web */
+html.apk :is(button, nav, header) {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html.apk nav a:active {
+  opacity: 0.6;
+}

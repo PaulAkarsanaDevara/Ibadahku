@@ -77,6 +77,7 @@ export default function DzikirTerpandu({ judul, item, onSelesaiItem, onTutup }: 
   return (
     <div
       role="dialog"
+      data-bisa-ditutup
       aria-label={`Dzikir terpandu: ${judul}`}
       className="fixed inset-0 z-[45] flex flex-col bg-paper pt-[env(safe-area-inset-top)] dark:bg-night"
     >

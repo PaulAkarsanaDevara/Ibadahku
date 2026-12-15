@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks';
@@ -24,6 +24,13 @@ export default function Layout() {
   const skalaTeks = useAppSelector((s) => s.setting.skalaTeks);
   const { pathname } = useLocation();
   useSeo(seoHalaman[pathname.replace(/\/$/, '') || '/'] ?? null);
+
+  const isi = useRef<HTMLElement>(null);
+  // Hanya opasitas, agar elemen fixed di dalam halaman tidak ikut bergeser
+  useLayoutEffect(() => {
+    if (!diApk || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    isi.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+  }, [pathname]);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -60,7 +67,7 @@ export default function Layout() {
       <Sidebar />
       <div className="min-w-0 flex-1">
         <TopBar />
-        <main className="mx-auto w-full max-w-3xl px-4 pb-[calc(5rem+var(--tinggi-pemutar,0px)+env(safe-area-inset-bottom))] pt-4 sm:px-6 md:pb-[calc(2rem+var(--tinggi-pemutar,0px))] md:pt-8">
+        <main ref={isi} className="mx-auto w-full max-w-3xl px-4 pb-[calc(5rem+var(--tinggi-pemutar,0px)+env(safe-area-inset-bottom))] pt-4 sm:px-6 md:pb-[calc(2rem+var(--tinggi-pemutar,0px))] md:pt-8">
           <IqamahBanner />
           <AkhirWaktuBanner />
           <PindahKotaBanner />
