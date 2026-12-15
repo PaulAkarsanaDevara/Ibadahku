@@ -1,4 +1,5 @@
 import { BellRing, Check, MapPin, type LucideIcon } from 'lucide-react';
+import { diApk } from '@/native/platform';
 import { useIzinWajib, type StatusIzin } from './useIzinWajib';
 
 interface BarisProps {
@@ -33,8 +34,9 @@ function Baris({ ikon: Ikon, judul, ket, status, sibuk, onIzinkan }: BarisProps)
       </div>
       {status === 'ditolak' && (
         <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-400">
-          Izin diblokir. Buka pengaturan situs lewat ikon di samping alamat (atau setelan aplikasi
-          di HP), pilih Izinkan, lalu ketuk Coba lagi.
+          {diApk
+            ? 'Izin diblokir. Buka setelan aplikasi Ibadahku di HP, izinkan, lalu ketuk Coba lagi.'
+            : 'Izin diblokir. Buka pengaturan situs lewat ikon di samping alamat (atau setelan aplikasi di HP), pilih Izinkan, lalu ketuk Coba lagi.'}
         </p>
       )}
       {status !== 'ok' && (
@@ -86,7 +88,7 @@ export default function WajibIzin() {
         <p className="mt-2 text-xs leading-relaxed text-stone-500">
           Titik lokasi dibulatkan sekitar 1 km lalu dikirim ke nominatim.openstreetmap.org untuk
           mengetahui nama wilayah dan kota. Nama kota itu dicari di api.myquran.com. Izin bisa
-          dicabut kapan saja lewat pengaturan browser.
+          dicabut kapan saja lewat {diApk ? 'setelan aplikasi di HP' : 'pengaturan browser'}.
         </p>
       </div>
     </div>

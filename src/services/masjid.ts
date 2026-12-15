@@ -1,3 +1,4 @@
+import { diApk } from '@/native/platform';
 import { hitungBearing, jarakMeter } from '@/utils/bearing';
 import type { Koordinat } from './geo';
 import { HttpError, getJson } from './http';
@@ -89,6 +90,8 @@ async function langsungKeOverpass(lat: number, lng: number, radius: number) {
 }
 
 async function ambilElemen(lat: number, lng: number, radius: number) {
+  // APK tidak punya proxy /api, jadi langsung ke Overpass
+  if (diApk) return langsungKeOverpass(lat, lng, radius);
   try {
     const res = await getJson<{ elements?: ElemenOverpass[] }>('/api/masjid', {
       method: 'POST',

@@ -3,6 +3,7 @@ import { addDays, format } from 'date-fns';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Volume2 } from 'lucide-react';
 import { useAppSelector } from '@/app/hooks';
+import { diApk } from '@/native/platform';
 import {
   aturKeteranganSiaga,
   hentikanAdzan,
@@ -12,6 +13,7 @@ import {
   putarAdzan,
   useAdzan,
 } from '@/services/adzan';
+import { useIzinNotif } from '@/services/notification';
 import { useLayarMenyala } from '@/services/useLayarMenyala';
 import type { WaktuSholat } from '@/types';
 import { ambilHari, keTanggal, kunciBulan, WAKTU_TAMPIL } from '@/utils/time';
@@ -31,11 +33,13 @@ interface Kandidat {
 }
 
 export default function AdzanPlayer() {
-  const { lokasiId, adzanAktif, adzanWaktu, siagaAktif, siagaLayar } = useAppSelector(
+  const { lokasiId, adzanAktif, adzanWaktu, siagaAktif, siagaLayar, notifAktif } = useAppSelector(
     (s) => s.setting,
   );
-  const siaga = adzanAktif && siagaAktif;
+  // Di APK adzan dibunyikan notifikasi sistem, jadi mode siaga tidak diperlukan
+  const siaga = !diApk && adzanAktif && siagaAktif;
   useLayarMenyala(siaga && siagaLayar);
+  const izin = useIzinNotif();
   const now = useNow(60_000);
   const [tick, setTick] = useState(0);
   const sudah = useRef(new Set<string>());
@@ -131,7 +135,10 @@ export default function AdzanPlayer() {
       { jadwal: besok, dasar: addDays(sekarang, 1) },
     ].flatMap(({ jadwal, dasar }) =>
       jadwal
-        ? WAKTU_ADZAN.filter((w) => adzanWaktu[w.key]).map((w) => {
+        ? WAKTU_ADZAN.filter(
+            // Di APK adzan untuk waktu berpengingat sudah dibunyikan oleh notifikasinya
+            (w) => adzanWaktu[w.key] && !(diApk && izin === 'granted' && notifAktif[w.key]),
+          ).map((w) => {
             const at = keTanggal(dasar, jadwal[w.key]).getTime();
             return { id: `${w.key}-${at}`, key: w.key, at };
           })
@@ -182,7 +189,7 @@ export default function AdzanPlayer() {
       clearTimeout(timer);
       lepasPush();
     };
-  }, [adzanAktif, adzanWaktu, hariIni, besok, tick]);
+  }, [adzanAktif, adzanWaktu, notifAktif, izin, hariIni, besok, tick]);
 
   if (!memutar && !tertahan) return null;
 

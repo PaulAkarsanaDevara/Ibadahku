@@ -110,6 +110,8 @@ export default defineConfig(({ mode }) => {
       versiPlugin(versiApp),
       react(),
       VitePWA({
+        // File di APK sudah tersimpan di perangkat, jadi tidak butuh service worker
+        disable: mode === 'apk',
         strategies: 'injectManifest',
         srcDir: 'src',
         filename: 'sw.ts',

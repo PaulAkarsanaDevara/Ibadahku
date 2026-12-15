@@ -4,6 +4,7 @@ import EmptyState from '@/components/EmptyState';
 import Loader from '@/components/Loader';
 import SubNav from '@/components/SubNav';
 import { tabSholat } from '@/components/navItems';
+import { diApk } from '@/native/platform';
 import { getPosisi } from '@/services/geo';
 import { cariMasjid, formatJarak, OPSI_RADIUS, type Masjid } from '@/services/masjid';
 
@@ -29,6 +30,8 @@ function simpanIzin(nilai: boolean) {
 }
 
 function Persetujuan({ onSetuju }: { onSetuju: () => void }) {
+  if (diApk) return <PersetujuanApk onSetuju={onSetuju} />;
+
   return (
     <div className="mt-4 rounded-md border border-stone-300 px-4 py-4 dark:border-neutral-700">
       <p className="font-medium">Cari masjid di sekitar Anda</p>
@@ -90,6 +93,32 @@ function ItemMasjid({ m }: { m: Masjid }) {
         </a>
       </div>
     </li>
+  );
+}
+
+function PersetujuanApk({ onSetuju }: { onSetuju: () => void }) {
+  return (
+    <div className="mt-4 rounded-md border border-stone-300 px-4 py-4 dark:border-neutral-700">
+      <p className="font-medium">Cari masjid di sekitar Anda</p>
+      <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-neutral-300">
+        Untuk menampilkan masjid terdekat, aplikasi memakai lokasi perangkat Anda. Yang dikirim
+        bukan posisi tepat, melainkan titik kotak berukuran sekitar 1 km. Titik itu dikirim langsung
+        dari perangkat Anda ke server Overpass API, yaitu layanan data OpenStreetMap yang dijalankan
+        beberapa penyedia publik (overpass.openstreetmap.fr, overpass.private.coffee,
+        overpass.kumi.systems, dan overpass-api.de). Jarak ke tiap masjid dihitung di perangkat
+        Anda.
+      </p>
+      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-stone-600 dark:text-neutral-300">
+        <li>Server Overpass bisa mencatat alamat IP seperti layanan web pada umumnya.</li>
+        <li>Izin ini bisa dicabut kapan saja dari halaman ini.</li>
+      </ul>
+      <button
+        onClick={onSetuju}
+        className="mt-4 min-h-[44px] w-full rounded-md bg-brand-600 px-5 text-sm text-white sm:w-auto"
+      >
+        Izinkan dan cari masjid
+      </button>
+    </div>
   );
 }
 

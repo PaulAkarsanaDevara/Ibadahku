@@ -7,14 +7,20 @@ import {
   hitungItemNotif,
   hitungItemSunnah,
   mintaServiceWorkerCek,
-  notifDidukung,
   simpanJadwal,
   tampilkanNotif,
+  useIzinNotif,
 } from '@/services/notification';
+import { jadwalkanNotifApk } from '@/native/notif';
+import { diApk } from '@/native/platform';
 import { usePushAktif } from '@/services/push';
 import { ambilHari, kunciBulan } from '@/utils/time';
 import { useGetJadwalBulanQuery } from './prayerApi';
 import { useNow } from './useNow';
+
+// Di APK notifikasi dijadwalkan sistem, jadi disiapkan jauh ke depan agar tetap muncul
+// walau aplikasi lama tidak dibuka. Batas Android 500 alarm per aplikasi.
+const JUMLAH_HARI = diApk ? 14 : 2;
 
 export default function NotifScheduler() {
   const {
@@ -28,26 +34,26 @@ export default function NotifScheduler() {
     iqamahMenit,
     akhirAktif,
     akhirMenit,
+    adzanAktif,
+    adzanWaktu,
   } = useAppSelector((s) => s.setting);
   const iqamah = iqamahAktif && iqamahNotif ? iqamahMenit : null;
   const menitAkhir = akhirAktif ? akhirMenit : null;
   const now = useNow(60_000);
   const [tick, setTick] = useState(0);
   const pushAktif = usePushAktif();
+  const izin = useIzinNotif();
 
   const adaAktif = Object.values(notifAktif).some(Boolean) || adaSunnahAktif(sunnahAktif);
-  const besokDate = addDays(now, 1);
+  const hariKe = now.toDateString();
   const bulanIni = kunciBulan(now);
-  const bulanBesok = kunciBulan(besokDate);
+  const bulanAkhir = kunciBulan(addDays(now, JUMLAH_HARI - 1));
 
   const { data } = useGetJadwalBulanQuery({ lokasiId, bulan: bulanIni }, { skip: !adaAktif });
-  const { data: dataBesok } = useGetJadwalBulanQuery(
-    { lokasiId, bulan: bulanBesok },
-    { skip: !adaAktif || bulanBesok === bulanIni },
+  const { data: dataAkhir } = useGetJadwalBulanQuery(
+    { lokasiId, bulan: bulanAkhir },
+    { skip: !adaAktif || bulanAkhir === bulanIni },
   );
-
-  const hariIni = ambilHari(data, now);
-  const besok = ambilHari(bulanBesok === bulanIni ? data : dataBesok, besokDate);
 
   useEffect(() => {
     const onVisible = () => {
@@ -65,24 +71,29 @@ export default function NotifScheduler() {
   }, []);
 
   useEffect(() => {
-    if (pushAktif || !notifDidukung() || Notification.permission !== 'granted') {
-      simpanJadwal([]);
+    if (pushAktif || izin !== 'granted' || (diApk && !adaAktif)) {
+      if (!diApk) simpanJadwal([]);
+      // Izin yang belum diketahui tidak boleh menghapus jadwal yang sudah terpasang
+      else if (izin !== 'default') void jadwalkanNotifApk([]);
       return;
     }
     const sekarang = new Date();
+    const hari = Array.from({ length: JUMLAH_HARI }, (_, i) => {
+      const dasar = addDays(sekarang, i);
+      const sumber = kunciBulan(dasar) === bulanIni ? data : dataAkhir;
+      return { dasar, jadwal: ambilHari(sumber, dasar) };
+    });
+    // Jadwal lama dibiarkan selama jadwal baru belum termuat
+    if (diApk && !hari[0].jadwal) return;
     const items = [
-      ...hitungItemNotif(
-        hariIni,
-        besok,
-        notifAktif,
-        lokasiNama,
-        sekarang,
-        notifSebelum,
-        iqamah,
-        menitAkhir,
-      ),
-      ...hitungItemSunnah(hariIni, besok, sunnahAktif, sekarang),
+      ...hitungItemNotif(hari, notifAktif, lokasiNama, sekarang, notifSebelum, iqamah, menitAkhir),
+      ...hitungItemSunnah(hari, sunnahAktif, sekarang),
     ].sort((a, b) => a.at - b.at);
+
+    if (diApk) {
+      void jadwalkanNotifApk(items, (w) => adzanAktif && adzanWaktu[w]);
+      return;
+    }
     simpanJadwal(items);
 
     const berikutnya = items[0];
@@ -98,12 +109,18 @@ export default function NotifScheduler() {
     );
     return () => clearTimeout(timer);
   }, [
-    hariIni,
-    besok,
+    data,
+    dataAkhir,
+    bulanIni,
+    hariKe,
+    adaAktif,
+    izin,
     notifAktif,
     notifSebelum,
     sunnahAktif,
     lokasiNama,
+    adzanAktif,
+    adzanWaktu,
     tick,
     pushAktif,
     iqamah,

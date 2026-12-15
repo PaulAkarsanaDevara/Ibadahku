@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks';
 import AdzanPlayer from '@/features/prayer/AdzanPlayer';
@@ -9,6 +10,8 @@ import AkhirWaktuBanner from '@/features/prayer/AkhirWaktuBanner';
 import PindahKotaBanner from '@/features/prayer/PindahKotaBanner';
 import PushSync from '@/features/prayer/PushSync';
 import PemutarQuran from '@/features/quran/PemutarQuran';
+import JembatanApk from '@/native/JembatanApk';
+import { diApk } from '@/native/platform';
 import { seoHalaman, useSeo } from '@/lib/seo';
 import BottomNav from './BottomNav';
 import Sidebar from './Sidebar';
@@ -31,6 +34,10 @@ export default function Layout() {
       const warna =
         tema === 'sepia' ? '#f1e5c9' : tema === 'oled' ? '#000000' : gelap ? '#121212' : '#f6f3ec';
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', warna);
+      if (diApk) {
+        const style = gelap ? SystemBarsStyle.Dark : SystemBarsStyle.Light;
+        void SystemBars.setStyle({ style });
+      }
     };
     if (tema === 'sepia' || tema === 'oled') document.documentElement.dataset.tema = tema;
     else delete document.documentElement.dataset.tema;
@@ -45,6 +52,7 @@ export default function Layout() {
 
   return (
     <div className="flex min-h-dvh">
+      <JembatanApk />
       <NotifScheduler />
       <PushSync />
       <AdzanPlayer />
