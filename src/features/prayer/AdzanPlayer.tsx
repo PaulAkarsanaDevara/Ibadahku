@@ -13,6 +13,7 @@ import {
   putarAdzan,
   useAdzan,
 } from '@/services/adzan';
+import { DESKTOP } from '@/services/desktop';
 import { useIzinNotif } from '@/services/notification';
 import { useLayarMenyala } from '@/services/useLayarMenyala';
 import type { WaktuSholat } from '@/types';
@@ -36,8 +37,8 @@ export default function AdzanPlayer() {
   const { lokasiId, adzanAktif, adzanWaktu, siagaAktif, siagaLayar, notifAktif } = useAppSelector(
     (s) => s.setting,
   );
-  // Di APK adzan dibunyikan notifikasi sistem, jadi mode siaga tidak diperlukan
-  const siaga = !diApk && adzanAktif && siagaAktif;
+  // Di APK adzan dibunyikan notifikasi sistem, dan di desktop halaman tidak pernah ditidurkan
+  const siaga = !diApk && !DESKTOP && adzanAktif && siagaAktif;
   useLayarMenyala(siaga && siagaLayar);
   const izin = useIzinNotif();
   const now = useNow(60_000);

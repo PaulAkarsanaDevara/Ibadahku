@@ -1,5 +1,8 @@
 node_modules
 dist
+dist-desktop
+release
+electron
 dev-dist
 .git
 .github

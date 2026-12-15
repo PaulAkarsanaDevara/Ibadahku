@@ -1,5 +1,8 @@
 {
   "name": "ibadahku",
+  "productName": "Ibadahku",
+  "description": "Jadwal sholat, adzan, Al-Qur'an, hadis, dan doa",
+  "author": "Farhan",
   "private": true,
   "version": "0.32.0",
   "type": "module",
@@ -17,7 +20,10 @@
     "seed:dzikir": "node scripts/seed-fetch.mjs --only=dzikir",
     "seed:tajwid": "node scripts/seed-fetch.mjs --only=tajwid",
     "vapid": "node scripts/gen-vapid.mjs",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "build:desktop": "tsc -b && vite build --mode desktop",
+    "desktop": "npm run build:desktop && electron .",
+    "dist:desktop": "npm run build:desktop && electron-builder --win"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.2",
@@ -52,6 +58,8 @@
     "@types/web-push": "^3.6.4",
     "@vitejs/plugin-react": "^6.3.0",
     "autoprefixer": "^10.7.0",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
     "eslint": "^10.15.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.14.0",
@@ -66,5 +74,26 @@
     "workbox-core": "^7.4.1",
     "workbox-precaching": "^7.4.1",
     "workbox-routing": "^7.4.1"
+  },
+  "main": "electron/main.js",
+  "build": {
+    "appId": "com.ibadahku.app",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**",
+      "dist-desktop/**",
+      "package.json",
+      "!node_modules/**"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "public/icons/icon-512.png"
+    },
+    "nsis": {
+      "artifactName": "Ibadahku-Setup-${version}.${ext}",
+      "include": "electron/installer.nsh"
+    }
   }
 }
