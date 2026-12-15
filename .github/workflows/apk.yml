@@ -38,9 +38,14 @@ jobs:
       - name: Siapkan kunci tanda tangan
         env:
           KUNCI_BASE64: ${{ secrets.APK_KEYSTORE_BASE64 }}
+          KUNCI_SANDI: ${{ secrets.APK_KEYSTORE_PASSWORD }}
         run: |
           if [ -n "$KUNCI_BASE64" ]; then
-            echo "$KUNCI_BASE64" | base64 -d > "$RUNNER_TEMP/rilis.jks"
+            # Spasi dan baris baru hasil tempel dibuang sebelum didekode
+            printf '%s' "$KUNCI_BASE64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/rilis.jks" \
+              || { echo "::error::APK_KEYSTORE_BASE64 bukan base64 yang valid. Salin ulang isi rilis.jks dalam base64."; exit 1; }
+            keytool -list -keystore "$RUNNER_TEMP/rilis.jks" -storepass "$KUNCI_SANDI" >/dev/null \
+              || { echo "::error::Keystore tidak terbaca. Periksa APK_KEYSTORE_BASE64 dan APK_KEYSTORE_PASSWORD."; exit 1; }
             echo "APK_KEYSTORE=$RUNNER_TEMP/rilis.jks" >> "$GITHUB_ENV"
           fi
 
