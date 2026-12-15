@@ -72,8 +72,9 @@ jobs:
           versi=$(node -p "require('./package.json').version")
           berkas="Ibadahku-$versi.apk"
           cp android/app/build/outputs/apk/debug/app-debug.apk "$berkas"
-          if gh release view "v$versi" >/dev/null 2>&1; then
-            gh release upload "v$versi" "$berkas" --clobber
-          else
-            gh release create "v$versi" "$berkas" --target "$GITHUB_SHA" --title "Ibadahku $versi" --notes "Lihat CHANGELOG.md untuk daftar perubahan."
+          # Rilis dibuat bersama workflow desktop; yang kalah cepat cukup menambahkan berkasnya
+          if ! gh release view "v$versi" >/dev/null 2>&1; then
+            gh release create "v$versi" --target "$GITHUB_SHA" --title "Ibadahku $versi" \
+              --notes "Lihat CHANGELOG.md untuk daftar perubahan." || true
           fi
+          gh release upload "v$versi" "$berkas" --clobber

@@ -1,0 +1,53 @@
+name: Desktop
+
+on:
+  push:
+    branches: [development]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Ambil data Al-Qur'an, hadis, dan doa
+        run: npm run seed:fetch
+
+      - name: Build installer Windows
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run dist:desktop -- --publish never
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ibadahku-windows
+          path: release/Ibadahku-Setup-*.exe
+          if-no-files-found: error
+
+      - name: Terbitkan ke Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          versi=$(node -p "require('./package.json').version")
+          berkas=$(ls release/Ibadahku-Setup-*.exe | head -n 1)
+          # Rilis dibuat bersama workflow APK; yang kalah cepat cukup menambahkan berkasnya
+          if ! gh release view "v$versi" >/dev/null 2>&1; then
+            gh release create "v$versi" --target "$GITHUB_SHA" --title "Ibadahku $versi" \
+              --notes "Lihat CHANGELOG.md untuk daftar perubahan." || true
+          fi
+          gh release upload "v$versi" "$berkas" --clobber
