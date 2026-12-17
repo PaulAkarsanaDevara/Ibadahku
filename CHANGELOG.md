@@ -2,6 +2,11 @@
 
 Semua perubahan penting pada Ibadahku dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+
+### Diperbaiki
+- Di aplikasi Android, adzan kini diputar langsung oleh aplikasi saat waktu sholat, jadi suaranya tidak lagi bergantung pada pengaturan notifikasi HP. Ditambah tombol tes adzan dan pengingat bila izin alarm atau penghemat baterai menghalangi.
+
 ## [0.32.0] - 2026-11-27
 
 ### Ditambahkan

@@ -1,45 +1,24 @@
 import { LocalNotifications, type LocalNotificationSchema } from '@capacitor/local-notifications';
+import { AdzanNative, type ItemAdzanNative } from './adzan';
 import type { ItemNotif } from '@/services/notification';
 import type { WaktuSholat } from '@/types';
 
-// Suara dan prioritas kanal Android tidak bisa diubah setelah dibuat; ganti id bila perlu diubah
-const KANAL_ADZAN = 'adzan';
-const KANAL_SUBUH = 'adzan-subuh';
 // Android membatasi 500 alarm per aplikasi
 const BATAS_JADWAL = 450;
+// Prioritas kanal Android tidak bisa diubah setelah dibuat; ganti id bila perlu diubah
 const KANAL_PENGINGAT = 'pengingat';
 
 let kanalSiap: Promise<unknown> | null = null;
 
 function siapkanKanal() {
-  kanalSiap ??= Promise.all([
-    LocalNotifications.createChannel({
-      id: KANAL_ADZAN,
-      name: 'Adzan',
-      description: 'Waktu sholat dengan suara adzan',
-      sound: 'adzan.mp3',
-      importance: 5,
-      visibility: 1,
-      vibration: true,
-    }),
-    LocalNotifications.createChannel({
-      id: KANAL_SUBUH,
-      name: 'Adzan Subuh',
-      description: 'Waktu Subuh dengan suara adzan Subuh',
-      sound: 'adzan_subuh.mp3',
-      importance: 5,
-      visibility: 1,
-      vibration: true,
-    }),
-    LocalNotifications.createChannel({
-      id: KANAL_PENGINGAT,
-      name: 'Pengingat',
-      description: 'Pengingat sholat, iqamah, dzikir, dan puasa sunnah',
-      importance: 4,
-      visibility: 1,
-      vibration: true,
-    }),
-  ]).catch((e: unknown) => {
+  kanalSiap ??= LocalNotifications.createChannel({
+    id: KANAL_PENGINGAT,
+    name: 'Pengingat',
+    description: 'Pengingat sholat, iqamah, dzikir, dan puasa sunnah',
+    importance: 4,
+    visibility: 1,
+    vibration: true,
+  }).catch((e: unknown) => {
     kanalSiap = null;
     throw e;
   });
@@ -54,26 +33,36 @@ function idDari(teks: string) {
 }
 
 async function pasang(items: ItemNotif[], pakaiAdzan: (waktu: WaktuSholat) => boolean) {
+  // Adzan diputar pemutar native lewat alarm sendiri; sisanya lewat notifikasi terjadwal
+  const adzan: ItemAdzanNative[] = [];
+  const biasa: ItemNotif[] = [];
+  for (const i of items) {
+    if (i.at <= Date.now()) continue;
+    if (i.waktuAdzan !== undefined && pakaiAdzan(i.waktuAdzan)) {
+      adzan.push({
+        id: idDari(i.tag),
+        at: i.at,
+        subuh: i.waktuAdzan === 'subuh',
+        judul: i.judul,
+        body: i.body,
+      });
+    } else biasa.push(i);
+  }
+  await AdzanNative.jadwalkan({ items: adzan });
+
   await LocalNotifications.cancelAll();
-  if (items.length === 0) return;
+  if (biasa.length === 0) return;
   await siapkanKanal();
 
-  const notifications = items
-    .filter((i) => i.at > Date.now())
-    .slice(0, BATAS_JADWAL)
-    .map((i): LocalNotificationSchema => {
-      const adzan = i.waktuAdzan !== undefined && pakaiAdzan(i.waktuAdzan);
-      return {
-        id: idDari(i.tag),
-        title: i.judul,
-        body: i.body,
-        channelId: !adzan ? KANAL_PENGINGAT : i.waktuAdzan === 'subuh' ? KANAL_SUBUH : KANAL_ADZAN,
-        schedule: { at: new Date(i.at), allowWhileIdle: true },
-        // Bila adzan sudah berbunyi dari notifikasi, ketukan tidak memutarnya lagi
-        extra: { url: adzan ? '/sholat' : (i.url ?? '/sholat') },
-      };
-    });
-  if (notifications.length > 0) await LocalNotifications.schedule({ notifications });
+  const notifications = biasa.slice(0, BATAS_JADWAL).map((i): LocalNotificationSchema => ({
+    id: idDari(i.tag),
+    title: i.judul,
+    body: i.body,
+    channelId: KANAL_PENGINGAT,
+    schedule: { at: new Date(i.at), allowWhileIdle: true },
+    extra: { url: i.url ?? '/sholat' },
+  }));
+  await LocalNotifications.schedule({ notifications });
 }
 
 let antrean: Promise<void> = Promise.resolve();

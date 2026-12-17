@@ -13,6 +13,7 @@ import Switch from '@/components/Switch';
 import PengingatPelacak from '@/features/pelacak/PengingatPelacak';
 import AdzanStatusCard from '@/features/prayer/AdzanStatusCard';
 import AdzanLatarSettings from './AdzanLatarSettings';
+import AdzanApkSettings from './AdzanApkSettings';
 import {
   OPSI_AKHIR,
   OPSI_IQAMAH,
@@ -301,25 +302,28 @@ export default function NotifSettings() {
         </ul>
       )}
       <AdzanStatusCard />
-      <button
-        onClick={ujiAdzan}
-        className="mt-2 min-h-[44px] text-sm text-brand-700 dark:text-brand-300"
-      >
-        {memutar ? 'Hentikan' : 'Tes suara adzan'}
-      </button>
-      {hasilUji === 'tidak-ada' && (
+      {diApk ? (
+        <AdzanApkSettings />
+      ) : (
+        <button
+          onClick={ujiAdzan}
+          className="mt-2 min-h-[44px] text-sm text-brand-700 dark:text-brand-300"
+        >
+          {memutar ? 'Hentikan' : 'Tes suara adzan'}
+        </button>
+      )}
+      {!diApk && hasilUji === 'tidak-ada' && (
         <p className="text-sm text-red-700 dark:text-red-400">
           File adzan belum tersedia di aplikasi ini.
         </p>
       )}
-      {hasilUji === 'gagal' && (
+      {!diApk && hasilUji === 'gagal' && (
         <p className="text-sm text-red-700 dark:text-red-400">Adzan tidak bisa diputar.</p>
       )}
       {diApk ? (
         <p className="mt-1 text-xs leading-relaxed text-stone-500">
-          Untuk waktu yang pengingatnya aktif, adzan berbunyi lewat notifikasi meski aplikasi
-          ditutup. Suaranya mengikuti volume dan mode senyap HP. Geser notifikasi untuk
-          menghentikannya.
+          Untuk waktu yang pengingatnya aktif, adzan diputar langsung oleh aplikasi meski ditutup,
+          memakai volume alarm HP. Ketuk "Hentikan adzan" di notifikasinya untuk menghentikan.
         </p>
       ) : DESKTOP ? (
         <p className="mt-1 text-xs leading-relaxed text-stone-500">

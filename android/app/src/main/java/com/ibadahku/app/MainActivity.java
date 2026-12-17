@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(KompasPlugin.class);
         registerPlugin(WidgetPlugin.class);
+        registerPlugin(AdzanPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

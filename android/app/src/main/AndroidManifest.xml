@@ -35,6 +35,22 @@
                 android:resource="@xml/widget_jadwal_info" />
         </receiver>
 
+        <receiver android:name=".AdzanReceiver" android:exported="false" />
+
+        <receiver android:name=".AdzanBootReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+            </intent-filter>
+        </receiver>
+
+        <service
+            android:name=".AdzanService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -54,4 +70,10 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Pengingat waktu sholat harus tepat waktu; izin ini aktif otomatis di Android 13 ke atas -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- Adzan diputar layanan latar depan agar tidak bergantung pada suara kanal notifikasi -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 </manifest>
